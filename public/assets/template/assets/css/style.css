@@ -9351,3 +9351,353 @@ select {
   border-color: #cbd5e1 !important;
   color: #0f172a;
 }
+
+/* ==========================================================================
+   EXIT INTENT POP-UP STYLES (DARK & DAY MODE SUPPORT)
+   ========================================================================== */
+.neo-exit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.neo-exit-overlay.is-open {
+  display: flex;
+  opacity: 1;
+}
+
+.neo-exit-modal {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  background: linear-gradient(145deg, #121724 0%, #090c14 100%);
+  border: 1px solid rgba(0, 255, 255, 0.32);
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(0, 255, 255, 0.18);
+  overflow: hidden;
+  transform: scale(0.94);
+  animation: neoExitPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes neoExitPopIn {
+  to {
+    transform: scale(1);
+  }
+}
+
+.neo-exit-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.neo-exit-close:hover {
+  background: var(--primary-color, #00ffff);
+  border-color: var(--primary-color, #00ffff);
+  color: #000000;
+  transform: rotate(90deg);
+}
+
+.neo-exit-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.neo-exit-grid.has-media {
+  grid-template-columns: 280px 1fr;
+}
+
+.neo-exit-media {
+  background: #070a10;
+  min-height: 260px;
+}
+
+.neo-exit-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.neo-exit-body {
+  padding: 36px 34px;
+  text-align: center;
+}
+
+.neo-exit-grid.has-media .neo-exit-body {
+  text-align: left;
+}
+
+.neo-exit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 50px;
+  background: rgba(0, 255, 255, 0.12);
+  border: 1px solid rgba(0, 255, 255, 0.35);
+  color: var(--primary-color, #00ffff);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.neo-exit-title {
+  font-family: var(--prosto-one), var(--montserrat), sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.3;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.neo-exit-highlight {
+  color: var(--primary-color, #00ffff);
+  text-shadow: 0 0 18px rgba(0, 255, 255, 0.45);
+}
+
+.neo-exit-desc {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.neo-exit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.neo-exit-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 14px;
+  text-transform: none;
+}
+
+.neo-exit-input::placeholder {
+  color: #94a3b8;
+}
+
+.neo-exit-input:focus {
+  border-color: var(--primary-color, #00ffff);
+  box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.16);
+}
+
+.neo-exit-error {
+  color: #ff6b6b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.neo-exit-submit-btn,
+.neo-exit-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00e5ff 0%, #00ffff 100%);
+  color: #05080d !important;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(0, 255, 255, 0.28);
+}
+
+.neo-exit-submit-btn:hover,
+.neo-exit-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 255, 255, 0.45);
+}
+
+.neo-exit-coupon-wrap {
+  background: rgba(0, 255, 255, 0.06);
+  border: 1px dashed rgba(0, 255, 255, 0.45);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.neo-exit-coupon-label {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.neo-exit-coupon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.neo-exit-coupon-code {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--primary-color, #00ffff);
+  background: transparent;
+}
+
+.neo-exit-copy-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.neo-exit-copy-btn:hover {
+  background: var(--primary-color, #00ffff);
+  color: #000000;
+}
+
+.neo-exit-dismiss-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 12px;
+  color: #94a3b8;
+  text-decoration: underline;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.neo-exit-dismiss-link:hover {
+  color: #ffffff;
+}
+
+/* Day / Light Mode Overrides for Exit Intent Pop-up */
+[data-theme="light"] .neo-exit-overlay {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+[data-theme="light"] .neo-exit-modal {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="light"] .neo-exit-close {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+[data-theme="light"] .neo-exit-close:hover {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="light"] .neo-exit-badge {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+  color: #0284c7;
+}
+
+[data-theme="light"] .neo-exit-title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .neo-exit-highlight {
+  color: #0284c7;
+  text-shadow: none;
+}
+
+[data-theme="light"] .neo-exit-desc {
+  color: #475569;
+}
+
+[data-theme="light"] .neo-exit-input {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+[data-theme="light"] .neo-exit-submit-btn,
+[data-theme="light"] .neo-exit-cta-btn {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28);
+}
+
+[data-theme="light"] .neo-exit-coupon-wrap {
+  background: #f0f9ff;
+  border-color: #0284c7;
+}
+
+[data-theme="light"] .neo-exit-coupon-code {
+  color: #0284c7;
+}
+
+[data-theme="light"] .neo-exit-copy-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+[data-theme="light"] .neo-exit-copy-btn:hover {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="light"] .neo-exit-dismiss-link {
+  color: #64748b;
+}
+
+[data-theme="light"] .neo-exit-dismiss-link:hover {
+  color: #0f172a;
+}
+
+@media (max-width: 767px) {
+  .neo-exit-grid.has-media {
+    grid-template-columns: 1fr;
+  }
+  .neo-exit-media {
+    max-height: 190px;
+    min-height: 160px;
+  }
+  .neo-exit-body {
+    padding: 26px 20px;
+  }
+}

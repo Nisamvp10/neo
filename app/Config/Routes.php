@@ -148,6 +148,16 @@ $routes->get('dashboard','admin\AuthController::login');
         $routes->post('coupen-code/save','CoupenCodeController::save');
         $routes->get('coupen-code/edit/(:any)','CoupenCodeController::getinfo/$1');
         $routes->get('coupen-code/delete/(:any)','CoupenCodeController::delete/$1');
+        //exit intent popup
+        $routes->get('exit-popup','ExitPopupController::index');
+        $routes->post('exit-popup/list','ExitPopupController::list');
+        $routes->post('exit-popup/save','ExitPopupController::save');
+        $routes->get('exit-popup/edit/(:any)','ExitPopupController::getInfo/$1');
+        $routes->post('exit-popup/toggle/(:any)','ExitPopupController::toggleStatus/$1');
+        $routes->delete('exit-popup/delete/(:any)','ExitPopupController::delete/$1');
+        $routes->post('exit-popup/leads','ExitPopupController::leads');
+        $routes->delete('exit-popup/lead-delete/(:any)','ExitPopupController::deleteLead/$1');
+        $routes->get('exit-popup/leads-export','ExitPopupController::exportLeads');
           
 });
 $routes->group('', ['filter' => 'auth'], function($routes)
@@ -297,4 +307,8 @@ $routes->get('promo','CommonController::promo');
 //collection
 $routes->get('collections/(:any)','CollectionsController::index/$1');
 $routes->get('for-business','BusinessController::index');
+// Exit Intent Pop-up public endpoints
+$routes->get('exit-popup/config','ExitPopupController::config');
+$routes->post('exit-popup/track','ExitPopupController::track');
+$routes->post('exit-popup/submit','ExitPopupController::submit');
 //$routes->get('collections/category/neon-sign','CollectionsController::neonSign');

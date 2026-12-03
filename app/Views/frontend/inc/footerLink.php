@@ -58,6 +58,8 @@
         });
     </script>
     <script src="<?=base_url('public/assets/js/cart.js');?>"></script>
+    <?= view('frontend/inc/exit_popup') ?>
+    <script src="<?=base_url('public/assets/template/');?>assets/js/exit-popup.js"></script>
     </body>
  
  </html>

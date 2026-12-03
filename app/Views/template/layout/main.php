@@ -164,6 +164,12 @@ if (!empty($userData)){
                             <span>Coupen Code</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/exit-popup') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/exit-popup') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-window-stack"></i></span>
+                            <span>Exit Intent Pop-up</span>
+                        </a>
+                    </li>
                     
                 <?php 
                 if(haspermission('','news')) { ?>
