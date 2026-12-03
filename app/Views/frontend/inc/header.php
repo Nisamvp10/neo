@@ -113,12 +113,11 @@
                 <div class="shipping__item d-none d-sm-flex align-items-center">
                     <div class="menu__right d-flex align-items-center">
                         <div class="thumb shipping-icon-box">
-                            <i class="fa-regular fa-cart-shopping"></i>
+                            <i class="fa-regular fa-phone"></i>
                         </div>
                         <div class="content">
                             <p>
-                                <strong>Free Shipping</strong>
-                                <span>on order over Rs 100</span>
+                                <span><?= getappdata('phone') ?></span>
                             </p>
                         </div>
                     </div>
