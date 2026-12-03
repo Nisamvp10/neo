@@ -74,7 +74,7 @@ class CategoryController extends Controller{
             'level' => $level
         ];
          if(!empty($imagePath)) {
-            $data['cate_image'] = $imagePath;
+            $data['cate_image'] = str_replace(base_url(),'',$imagePath);
         }
 
         if($id)
@@ -117,6 +117,7 @@ class CategoryController extends Controller{
             $status = true;
             foreach($categories as &$category){
                 $category['encrypted_id'] = encryptor($category['id']);
+                $category['cate_image'] = validImg($category['cate_image']);
             }
         }else {
             $status = false;

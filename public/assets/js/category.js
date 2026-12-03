@@ -60,7 +60,6 @@ let rowsPerPage = 10;
 let allData = [];
 
 function renderExpertiseTable(response) {
-
     let html = '';
     allData = response;
     if (response.categories.length === 0) {
@@ -78,6 +77,7 @@ function renderExpertiseTable(response) {
                 <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
                     <tr>
                         <th class="px-4 py-3 text-left font-medium">S/N</th>
+                        <th class="px-4 py-3 text-left font-medium">IMG</th>
                         <th class="px-4 py-3 text-left font-medium">Category</th>
                         <th class="px-4 py-3 text-center font-medium">Actions</th>
                     </tr>
@@ -86,7 +86,7 @@ function renderExpertiseTable(response) {
         paginatedData.forEach(function (item, idx) {
             html += `<tr>
                 <td class="px-2 py-2 whitespace-nowrap border border-gray-300">${start + idx + 1}</td>
-                
+                <td class="px-2 py-2 text-gray-700 break-words max-w-x border border-gray-300 font-extralight"><img width="50px" src="${item.cate_image}"</td>
                 <td class="px-2 py-2 text-gray-700 break-words max-w-x border border-gray-300 font-extralight">${item.category}</td>
                 <td class="px-2 py-2 whitespace-nowrap border border-gray-300">
                     <button class="btn btn-sm btn-primary edit-expertise"  onclick="openModal('${item.encrypted_id}')">Edit</button>
