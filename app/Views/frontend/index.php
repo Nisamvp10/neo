@@ -323,7 +323,7 @@
                 <div class="row align-items-center main-border">
                     <div class="col-lg-6">
                         <div class="image position-relative">
-                            <img class="radius-10" src="<?=base_url('public/assets/template/');?>assets/images/abt.png" alt="image">
+                            <img class="radius-10" src="<?=base_url('public/assets/template/');?>assets/images/abt.jpeg" alt="image">
                             
                         </div>
                     </div>

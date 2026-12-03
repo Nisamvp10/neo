@@ -4,45 +4,45 @@
 
 
   <!-- Header area start here -->
-    <div class="top__header top-header-one pt-30 pb-30">
+    <div class="top__header top-header-one neo-top-header">
         <div class="container">
             <div class="top__wrapper">
                 <a href="<?=base_url();?>" class="main__logo">
                     <img src="<?=base_url('public/assets/template/');?>assets/images/logo.png" alt="logo__image">
                 </a>
-                <div class="search__wrp">
-                    <input placeholder="Search for" aria-label="Search">
-                    <button><i class="fa-solid fa-search"></i></button>
-                </div>
+
+                <form action="<?=base_url('products/search');?>" class="search__wrp" method="GET">
+                    <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <input type="text" name="search" placeholder="Search for neon signs..." aria-label="Search">
+                </form>
+
                 <div class="account__wrap">
+                    <?php $accountUrl = (function_exists('isUserLoggedIn') && isUserLoggedIn()) ? base_url('my-account') : base_url('login'); ?>
                     <div class="account d-flex align-items-center">
                         <div class="user__icon">
-                            <a href="#0">
+                            <a href="<?= $accountUrl ?>" aria-label="My Account">
                                 <i class="fa-regular fa-user"></i>
                             </a>
                         </div>
-                        <a href="#0" class="acc__cont">
-                            <span class="text-white">
-                                My Account
-                            </span>
+                        <a href="<?= $accountUrl ?>" class="acc__cont">
+                            <small class="acc-welcome">Welcome</small>
+                            <span class="acc-title">My Account</span>
                         </a>
                     </div>
-                    <div class="cart d-flex align-items-center justify-content-end">
-                        <span class="cart__icon relative">
-                            <span class="absolute badge-count" id="cartCount">0</span>
+
+                    <span class="header-v-divider d-none d-md-inline-block" aria-hidden="true"></span>
+
+                    <a href="<?=base_url('cart');?>" class="cart d-flex align-items-center" aria-label="Shopping Cart">
+                        <span class="cart__icon">
                             <i class="fa-regular fa-cart-shopping"></i>
                         </span>
-                        <a href="<?=base_url('cart');?>" class="c__one ">
-                            <span class="text-white">
-                                Rs 
-                            </span>
-                        </a>
-                        <span class="one">
-                            0.00
-                        </span>
-                    </div>
+                        <span class="badge-count" id="cartCount">0</span>
+                        <span class="c__one d-none"><span>Rs</span></span>
+                        <span class="one d-none">0.00</span>
+                    </a>
+
                     <!-- Day / Dark Mode Toggle Switch -->
-                    <div class="theme-switch-container d-flex align-items-center">
+                    <div class="theme-switch-container d-none d-lg-flex align-items-center">
                         <button class="theme-toggle-btn js-theme-toggle" type="button" aria-label="Toggle Day and Dark Mode" title="Toggle Day / Dark Mode">
                             <span class="theme-toggle-track">
                                 <span class="theme-toggle-thumb">
@@ -53,23 +53,16 @@
                             <span class="theme-mode-text d-none d-xl-inline-block">Dark</span>
                         </button>
                     </div>
+
                     <div class="flag__wrap d-none">
                         <div class="flag">
                             <img src="<?=base_url('public/assets/template/');?>assets/images/us.png" alt="flag">
                         </div>
                         <select name="flag">
-                            <option value="0">
-                                Usa
-                            </option>
-                            <option value="1">
-                                Canada
-                            </option>
-                            <option value="2">
-                                Australia
-                            </option>
-                            <option value="3">
-                                Germany
-                            </option>
+                            <option value="0">Usa</option>
+                            <option value="1">Canada</option>
+                            <option value="2">Australia</option>
+                            <option value="3">Germany</option>
                         </select>
                     </div>
                 </div>
@@ -77,53 +70,55 @@
         </div>
     </div>
 
-     <header class="header-section">
+    <header class="header-section neo-nav-header">
         <div class="container">
-            <div class="header-wrapper pl-65">
-                <div class="d-flex align-items-center gap-3 d-lg-none">
-                    <button class="theme-toggle-btn-compact js-theme-toggle" type="button" aria-label="Toggle Theme" title="Toggle Day / Dark Mode">
-                        <i class="fa-solid fa-moon icon-dark"></i>
-                        <i class="fa-solid fa-sun icon-light"></i>
+            <div class="header-wrapper">
+                <div class="header-nav-left d-flex align-items-center">
+                    <button id="openButton" type="button" class="side-bar-btn d-none d-lg-inline-flex align-items-center" aria-label="Open Menu">
+                        <i class="fa-sharp fa-light fa-bars"></i>
+                        <span class="menu-btn-label">MENU</span>
                     </button>
-                    <div class="header-bar">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-                </div>
-                <ul class="main-menu">
-                    <li class="d-none d-lg-block"><button id="openButton" class="side-bar-btn"><i
-                                class="fa-sharp text-white fa-light mr-60 fa-bars"></i></button>
-                    </li>
-                
-                    <li>
-                        <a href="<?=base_url('collections/customize')?>">Customise Your Neon Light</a>
-                    </li>
-                 
-                    <li>
-                        <a href="<?=base_url('collections/category/neon-sign')?>">Neon Sign</a>
-                    </li>
-                     
-                    <li>
-                        <!-- <a href="#">Vibro Series</a> -->
-                         <a href="<?=base_url('collections/all')?>">Best Seller</a>
-                    </li>
-                     
-                    <li>
-                        <a href="<?=base_url('for-business');?>">Business Logo</a>
-                    </li>
 
-                     
-                </ul>
+                    <div class="d-flex align-items-center gap-3 d-lg-none">
+                        <div class="header-bar-wrap d-flex align-items-center gap-2">
+                            <div class="header-bar" role="button" tabindex="0" aria-label="Toggle Mobile Navigation">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span class="menu-btn-label-mobile" onclick="document.querySelector('.header-bar').click()">MENU</span>
+                        </div>
+                        <button class="theme-toggle-btn-compact js-theme-toggle" type="button" aria-label="Toggle Theme" title="Toggle Day / Dark Mode">
+                            <i class="fa-solid fa-moon icon-dark"></i>
+                            <i class="fa-solid fa-sun icon-light"></i>
+                        </button>
+                    </div>
+
+                    <ul class="main-menu">
+                        <li>
+                            <a href="<?=base_url('collections/customize')?>">Customise Your Neon Light</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('collections/category/neon-sign')?>">Neon Sign</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('collections/all')?>">Best Seller</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('for-business');?>">Business Logo</a>
+                        </li>
+                    </ul>
+                </div>
+
                 <div class="shipping__item d-none d-sm-flex align-items-center">
-                   
                     <div class="menu__right d-flex align-items-center">
-                        <div class="thumb">
-                            <img src="<?=base_url('public/assets/template/')?>assets/images/shipping.png" alt="image">
+                        <div class="thumb shipping-icon-box">
+                            <i class="fa-regular fa-cart-shopping"></i>
                         </div>
                         <div class="content">
                             <p>
-                                Free Shipping <br> on order <strong>over Rs 100</strong>
+                                <strong>Free Shipping</strong>
+                                <span>on order over Rs 100</span>
                             </p>
                         </div>
                     </div>

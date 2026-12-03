@@ -236,6 +236,8 @@ $routes->get('what-not-to-do','ResearchController::whtnottodo');
 $routes->get('gallery','GalleryController::index');
 // products 
 $routes->get('products','ProductController::index');
+$routes->get('products/search','ProductController::index');
+
 $routes->get('productlist','ProductController::details');
 $routes->get('product-details','ProductController::singleDetails');
 $routes->get('product-details/(:segment)','ProductController::singleDetails/$1');

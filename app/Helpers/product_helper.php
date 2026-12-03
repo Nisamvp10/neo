@@ -4,10 +4,9 @@ use App\Models\CategoryModel;
 use App\Models\SizechartModel;
 use App\Models\ProductFontsModel;
 if(!function_exists('getCollections')){
-    function getCollections($slug){
+    function getCollections($slug = 'all',$search=''){
         $productManageModel = new ProductManageModel();
         $categoryModel = new CategoryModel();
-
         if($slug == "all"){
             $db = \Config\Database::connect();
             $builder = $db->table('product_management as pm');
@@ -95,10 +94,17 @@ if(!function_exists('getCollections')){
                 'left'
             );
 
+               if(!empty($search)){
+               $builder->groupStart()
+                    ->like('pm.product_title', $search)
+                    ->orLike('pm.description', $search) // add more columns as needed
+                    ->orLike('c.category', $search)
+                ->groupEnd();
+            }
+
             $builder->where('pm.product_status', 1);
             $builder->groupBy('pm.id');
-
-            return $builder->get()->getResult();
+           return  $builder->get()->getResult();
         }
 
         $category = $productManageModel->getproductBycategory($slug);

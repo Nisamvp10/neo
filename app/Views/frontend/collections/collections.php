@@ -8,7 +8,7 @@
 <?= view('frontend/sections/categories'); ?>
  
 
-    <section class="product-area pt-130 pb-130 ">
+    <section class="product-area pt-50 pb-50">
             <div class="container">
                 <div
                     class="product__wrp pb-30 mb-65 bor-bottom d-flex flex-wrap align-items-center justify-content-xl-between justify-content-center">
