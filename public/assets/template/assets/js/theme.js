@@ -22,7 +22,7 @@
         } catch (e) { }
 
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return THEME_LIGHT;
+            return THEME_DARK;
         }
         return THEME_DARK;
     }

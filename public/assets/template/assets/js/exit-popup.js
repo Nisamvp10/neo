@@ -382,9 +382,6 @@
                 popupConfig = popup;
                 bindEvents(popup);
 
-                setTimeout(function () {
-                    openPopup();
-                }, 20000);
             })
             .catch(function () { });
     }

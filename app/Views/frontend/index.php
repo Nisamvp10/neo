@@ -35,7 +35,7 @@
                                     </h1>
 
                                     <div class="hero-btn-group wow fadeInUp" data-wow-delay=".3s">
-                                        <a class="hero-btn-primary" href="<?= !empty($ban->url) ? $ban->url : base_url('') ?>">
+                                        <a class="btn-one" href="<?= !empty($ban->url) ? $ban->url : base_url('') ?>">
                                             <span><?= !empty($ban->button_title) ? esc($ban->button_title) : 'Shop Now' ?></span>
                                             <i class="fa-solid fa-arrow-right-long"></i>
                                         </a>

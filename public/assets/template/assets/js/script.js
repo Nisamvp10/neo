@@ -95,7 +95,7 @@
 
 	// Product slider area start here ***
 	var swiper = new Swiper(".product__slider", {
-		spaceBetween: 24,
+		spaceBetween: 15,
 		speed: 600,
 		loop: true,
 		autoplay: {
@@ -114,19 +114,19 @@
 		breakpoints: {
 			320: {
 				slidesPerView: 1,
-				spaceBetween: 16,
+				spaceBetween: 15,
 			},
 			575: {
 				slidesPerView: 2,
-				spaceBetween: 20,
+				spaceBetween: 15,
 			},
 			992: {
 				slidesPerView: 3,
-				spaceBetween: 24,
+				spaceBetween: 15,
 			},
 			1200: {
 				slidesPerView: 4,
-				spaceBetween: 24,
+				spaceBetween: 15,
 			},
 		},
 	});
@@ -153,27 +153,27 @@
 		breakpoints: {
 			320: {
 				slidesPerView: 1.2,
-				spaceBetween: 16,
+				spaceBetween: 15,
 				centeredSlides: true,
 			},
 			576: {
 				slidesPerView: 2,
-				spaceBetween: 20,
+				spaceBetween: 15,
 				centeredSlides: false,
 			},
 			992: {
 				slidesPerView: 3,
-				spaceBetween: 24,
+				spaceBetween: 15,
 				centeredSlides: false,
 			},
 			1200: {
 				slidesPerView: 4,
-				spaceBetween: 24,
+				spaceBetween: 15,
 				centeredSlides: false,
 			},
 			1400: {
 				slidesPerView: 5,
-				spaceBetween: 24,
+				spaceBetween: 15,
 				centeredSlides: false,
 			},
 		},
