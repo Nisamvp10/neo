@@ -9605,6 +9605,10 @@ select {
   color: #ffffff;
 }
 
+#neoExitLeadForm .neo-exit-input-group {
+  margin-bottom: 15px;
+}
+
 /* Day / Light Mode Overrides for Exit Intent Pop-up */
 [data-theme="light"] .neo-exit-overlay {
   background: rgba(15, 23, 42, 0.6);
@@ -9693,10 +9697,12 @@ select {
   .neo-exit-grid.has-media {
     grid-template-columns: 1fr;
   }
+
   .neo-exit-media {
     max-height: 190px;
     min-height: 160px;
   }
+
   .neo-exit-body {
     padding: 26px 20px;
   }
