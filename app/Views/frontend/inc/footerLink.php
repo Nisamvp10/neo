@@ -98,6 +98,8 @@
     <script src="<?=base_url('public/assets/js/cart.js');?>"></script>
     <?= view('frontend/inc/exit_popup') ?>
     <script src="<?=base_url('public/assets/template/');?>assets/js/exit-popup.js"></script>
+    <?= view('frontend/inc/chatbot') ?>
+    <script src="<?=base_url('public/assets/template/');?>assets/js/chatbot.js"></script>
     </body>
  
  </html>

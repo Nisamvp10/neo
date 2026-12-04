@@ -170,6 +170,12 @@ if (!empty($userData)){
                             <span>Exit Intent Pop-up</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/chatbot') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/chatbot') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-robot"></i></span>
+                            <span>AI Sales Chatbot</span>
+                        </a>
+                    </li>
                     
                 <?php 
                 if(haspermission('','news')) { ?>

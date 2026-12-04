@@ -158,6 +158,24 @@ $routes->get('dashboard','admin\AuthController::login');
         $routes->post('exit-popup/leads','ExitPopupController::leads');
         $routes->delete('exit-popup/lead-delete/(:any)','ExitPopupController::deleteLead/$1');
         $routes->get('exit-popup/leads-export','ExitPopupController::exportLeads');
+        //ai chatbot admin
+        $routes->get('chatbot','ChatbotController::index');
+        $routes->get('chatbot/stats','ChatbotController::stats');
+        $routes->post('chatbot/conversations','ChatbotController::conversations');
+        $routes->get('chatbot/conversation/(:any)','ChatbotController::conversationDetail/$1');
+        $routes->delete('chatbot/conversation/(:any)','ChatbotController::deleteConversation/$1');
+        $routes->post('chatbot/unanswered','ChatbotController::unanswered');
+        $routes->post('chatbot/resolve-unanswered/(:any)','ChatbotController::resolveUnanswered/$1');
+        $routes->post('chatbot/faqs','ChatbotController::faqs');
+        $routes->post('chatbot/faq/save','ChatbotController::saveFaq');
+        $routes->post('chatbot/faq/toggle/(:any)','ChatbotController::toggleFaq/$1');
+        $routes->delete('chatbot/faq/(:any)','ChatbotController::deleteFaq/$1');
+        $routes->post('chatbot/documents','ChatbotController::documents');
+        $routes->post('chatbot/document/upload','ChatbotController::uploadDocument');
+        $routes->post('chatbot/document/toggle/(:any)','ChatbotController::toggleDocument/$1');
+        $routes->delete('chatbot/document/(:any)','ChatbotController::deleteDocument/$1');
+        $routes->get('chatbot/settings','ChatbotController::getSettings');
+        $routes->post('chatbot/settings/save','ChatbotController::saveSettings');
           
 });
 $routes->group('', ['filter' => 'auth'], function($routes)
@@ -316,4 +334,7 @@ $routes->get('for-business','BusinessController::index');
 $routes->get('exit-popup/config','ExitPopupController::config');
 $routes->post('exit-popup/track','ExitPopupController::track');
 $routes->post('exit-popup/submit','ExitPopupController::submit');
+// AI Chatbot public endpoints
+$routes->get('chatbot/init','ChatbotController::init');
+$routes->post('chatbot/message','ChatbotController::message');
 //$routes->get('collections/category/neon-sign','CollectionsController::neonSign');
