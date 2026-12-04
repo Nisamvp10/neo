@@ -111,7 +111,7 @@
                     <button type="button" class="premium-swiper-btn premium-next" aria-label="Next Product">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                    <a href="<?= base_url(''); ?>" class="premium-view-all-btn ms-2">
+                    <a href="<?= base_url('products'); ?>" class="premium-view-all-btn ms-2">
                         <span>View All</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
@@ -210,7 +210,7 @@
                             </a>
                         </li>
                         <li class="nav-item wow fadeInUp" data-wow-delay=".2s">
-                            <a href="#<?= base_url(''); ?>" class="nav-link px-4 bor-left bor-right">
+                            <a href="<?= base_url('products'); ?>" class="nav-link px-4 bor-left bor-right">
                                 View All Products
                             </a>
                         </li>
@@ -337,7 +337,7 @@
                                 <p class="mt-30 mb-55">
                                     Every space has a story to tell, and at Neon Stories, we help you tell yours in bold, vibrant color. We believe that lighting isn't just about illumination; it's about expression, mood, and bringing your unique vision to life. Whether you are looking to elevate your bedroom, energize your workspace, or create an unforgettable backdrop for your next big event, we are here to craft the perfect glowing centerpiece.
                                 </p>
-                                <a class="btn-one" href="#"><span>More About us</span></a>
+                                <a class="btn-one" href="<?=base_url('about-us');?>"><span>More About us</span></a>
                             </div>
                         </div>
                     </div>
@@ -500,7 +500,7 @@
 
                             <!-- CTA Button -->
                             <div class="why-btn-wrap wow fadeInUp" data-wow-delay=".5s">
-                                <a class="why-btn-explore" href="<?= base_url(''); ?>">
+                                <a class="why-btn-explore" href="<?= base_url('about-us'); ?>">
                                     <span>Explore More</span>
                                     <i class="fa-solid fa-arrow-right-long"></i>
                                 </a>
@@ -544,7 +544,7 @@
                         <button type="button" class="gallery-swiper-btn gallery-next" aria-label="Next Slide">
                             <i class="fa-solid fa-chevron-right"></i>
                         </button>
-                        <a href="<?= base_url(''); ?>" class="gallery-view-all-btn ms-2">
+                        <a href="<?= base_url('products'); ?>" class="gallery-view-all-btn ms-2">
                             <span>View All</span>
                             <i class="fa-solid fa-arrow-right ms-1"></i>
                         </a>
