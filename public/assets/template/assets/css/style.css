@@ -3884,6 +3884,38 @@ input {
   margin: 25px;
 }
 
+/* Custom product information */
+.cust_info {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.cust_info p {
+  margin: 2px 0;
+}
+
+.cust_info strong {
+  color: #222;
+  font-weight: 600;
+}
+
+.custom-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.color-preview {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+}
+
 @media screen and (max-width: 768px) {
   .shopping-cart {
     display: block;
@@ -5767,8 +5799,8 @@ input#reviewcheck {
 }
 
 .color-preview {
-  width: 40px;
-  height: 40px;
+  width: 25px;
+  height: 25px;
   border-radius: 100%;
   border: 2px solid #ddd;
 }
@@ -5859,7 +5891,9 @@ button.theme-btn.style6:hover {
 }
 
 .cust_info p {
+  display: flex;
   font-size: 12px;
+  gap: 10px;
   line-height: 2em;
   min-width: 100px;
 }
