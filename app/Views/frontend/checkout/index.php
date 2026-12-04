@@ -1,7 +1,7 @@
 <?= view('frontend/inc/header') ?>
     <main class="main-area fix">
         <!-- breadcrumb-area -->
-   <section class="page-banner bg-image pt-130 pb-130" data-background="<?=base_url('public/assets/template/');?>assets/images/inner-banner.jpg">
+   <section class="page-banner bg-image pt-130 pb-130 d-none" data-background="<?=base_url('public/assets/template/');?>assets/images/inner-banner.jpg">
             <div class="container">
                 <h2 class="wow fadeInUp mb-15" data-wow-duration="1.1s" data-wow-delay=".1s">Checkout</h2>
                 <div class="breadcrumb-list wow fadeInUp" data-wow-duration="1.3s" data-wow-delay=".3s">
@@ -14,9 +14,9 @@
             </div>
         </section>
 
- <section class="checkout-area pt-130 pb-130">
+ <section class="checkout-area pt-150 pb-130 mt-10 ">
             <div class="container">
-                <div class="shopping-cart radius-10 bor sub-bg">
+                <div class="shopping-cart radius-10 bor sub-bg pe-50">
                     <div class="row">
                 <div class="col-lg-8  col-sm-12">
 
@@ -44,7 +44,7 @@
 
                                             <div class="form-group">
                                                 <label class="mb-10" for="name">Your Name *</label>
-                                                <input class="mb-20" name="name" placeholder="Enter your name" id="name" type="text">
+                                                <input class="mb-10" name="name" placeholder="Enter your name" id="name" type="text">
                                                 <div class="text-danger" id="nameError"></div>
                                             </div>
                                             <div class="form-group">
@@ -55,7 +55,7 @@
                                             
                                             <div class="form-group">
                                                 <label class="mb-10" for="email">Email Address *</label>
-                                                <input class="mb-20" name="email" placeholder="Enter your email" id="email" type="email">
+                                                <input class="mb-10" name="email" placeholder="Enter your email" id="email" type="email">
                                                 <div class="text-danger" id="emailError"></div>
                                             </div>
 
@@ -70,28 +70,28 @@
                                             <div class="col-sm-4">
                                                 <div class="form-group">
                                                     <label class="mb-10" for="state">State *</label>
-                                                    <input class="mb-20" placeholder="Enter your state" id="state" name="state" type="text">
+                                                    <input class="mb-10" placeholder="Enter your state" id="state" name="state" type="text">
                                                     <div class="text-danger" id="stateError"></div>
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group">
                                                     <label class="mb-10" for="city">Town / City *</label>
-                                                    <input class="mb-20" placeholder="Enter your city" id="city" name="city" type="text">
+                                                    <input class="mb-10" placeholder="Enter your city" id="city" name="city" type="text">
                                                     <div class="text-danger" id="cityError"></div>
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group">
                                                     <label class="mb-10" for="zipCode">ZIP Code *</label>
-                                                    <input class="mb-20" placeholder="Enter your zip code" id="zipCode" name="zipCode" type="number">
+                                                    <input class="mb-10" placeholder="Enter your zip code" id="zipCode" name="zipCode" type="number">
                                                     <div class="text-danger" id="zipCodeError"></div>
                                                 </div>
                                             </div>
                                             <div class="col-sm-12">
                                                 <div class="form-group">
                                                     <label class="mb-10" for="country">Country *</label>
-                                                    <input class="mb-20" placeholder="Enter your Country" id="country" name="country" type="text">
+                                                    <input class="mb-10" placeholder="Enter your Country" id="country" name="country" type="text">
                                                     <div class="text-danger" id="countryError"></div>
                                                 </div>
                                             </div>
@@ -129,7 +129,7 @@
                                 <i class="fa fa-plus float-right "></i>
                             </button>
 
-                            <div id="collapseTwo" class="collapse"
+                            <div id="collapseTwo" class="collapse c-cart"
                                 data-parent="#accordion">
                                 <div class="card-body">
                                     <div class="course-terms cart" id="cartItems"></div> <!-- course terms -->
@@ -182,6 +182,121 @@
     }
 
 
+
+
+    function updateCart() {
+
+      $.ajax({
+         url: App.getSiteurl() + "cart/update",
+         type: "POST",
+         data: $("#cartForm").serialize(),
+
+         beforeSend: function () {
+               $(".plus-minus-input button").prop("disabled", true);
+         },
+
+         success: function (data) {
+
+               if (data.status) {
+                  cartNotification();
+                  mycart();      // Reload cart
+                   toastr.success(data.message, '', {
+                        timeOut: 1500,
+                        extendedTimeOut: 500,
+                        positionClass: 'toast-bottom-right'
+                    });
+               } else {
+                  toastr.error(data.message, '', {
+                        timeOut: 1500,
+                        extendedTimeOut: 500,
+                        positionClass: 'toast-bottom-right'
+                    });
+               }
+
+         },
+
+         complete: function () {
+               $(".plus-minus-input button").prop("disabled", false);
+         }
+
+      });
+
+   }
+
+
+   function plusCartQty(btn){
+
+    let input = $("#" + $(btn).data("field"));
+
+    let qty = parseInt(input.val()) || 1;
+
+    input.val(qty + 1);
+
+    updateCart();
+
+}
+
+
+function minusCartQty(btn){
+
+    let input = $("#" + $(btn).data("field"));
+
+    let qty = parseInt(input.val()) || 1;
+
+    if(qty > 1){
+
+        input.val(qty - 1);
+
+        updateCart();
+
+    }
+
+}
+
+
+
+$(document).on("change", "input[name='quantity[]']", function(){
+
+    let qty = parseInt($(this).val());
+
+    if(qty < 1 || isNaN(qty)){
+        $(this).val(1);
+    }
+
+    updateCart();
+
+});
+
+
+
+   $(document).on('submit','#cartForm', function (e) {
+    e.preventDefault();
+    const formData = $(this).serialize();
+    $.ajax({
+        url: App.getSiteurl() + "cart/update",
+        method: 'POST',
+        data: $(this).serialize(),
+        success: function (data) {
+            if (data.status) {
+                toastr.success(data.message, '', {
+                        timeOut: 1500,
+                        extendedTimeOut: 500,
+                        positionClass: 'toast-bottom-right'
+                    });
+                cartNotification();
+                mycart();
+            } else {
+                 toastr.error(data.message, '', {
+                        timeOut: 1500,
+                        extendedTimeOut: 500,
+                        positionClass: 'toast-bottom-right'
+                    });
+            }
+        }
+    });
+});
+
+    // 
    $(document).on('submit','#cartForm', function (e) {
     e.preventDefault();
     const formData = $(this).serialize();

@@ -34,7 +34,7 @@
                         <p>Total</p>
                         <p class="cart_amount"><?= money_format_custom($totalAmt) ?></p> 
                     </div>
-                    <div class="checkout-btn cart__collaterals">
+                    <div class="checkout-btn cart__collaterals btn-neon w-100 text-center d-none d-lg-block">
                         <a href="<?= base_url('checkout') ?>" class="theme-btn style6 checkoutBtn tg-btn tg-btn-three black-btn">Proceed to
                             Checkout</a>
                     </div>

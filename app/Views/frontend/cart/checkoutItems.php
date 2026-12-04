@@ -69,8 +69,8 @@
                 </div>
                 
 
-                    <div class="checkout-btn cart__collaterals">
-                        <a href="javascript:void(0)" class="theme-btn style6 checkoutBtn tg-btn tg-btn-three black-btn">Place Order <?=money_format_custom($totalAmt)?></a>
+                    <div class="checkout-btn cart__collaterals btn-neon w-100 d-block">
+                        <a href="javascript:void(0)" class="theme-btn style6 checkoutBtn tg-btn tg-btn-three black-btn text-black">Place Order <?=money_format_custom($totalAmt)?></a>
                     </div>
                 </div>
             </div>
