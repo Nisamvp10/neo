@@ -2,6 +2,8 @@
 namespace App\Controllers;
 use App\Models\UsersregistrationsModel;
 use App\Models\PasswordresetModel;
+use App\Services\CartService;
+use Config\GoogleAuth;
 class AuthController extends BaseController
 {
     protected $usersregistrationsModel;
@@ -11,8 +13,11 @@ class AuthController extends BaseController
         $this->passwordresetModel = new PasswordresetModel(); 
     }
     public function userLogin() {
-        $page ='Login';
-        return view('frontend/login',compact('page'));
+        $googleConfig          = new GoogleAuth();
+        $page                  = 'Login';
+        $googleClientId        = $googleConfig->clientId;
+        $googleRedirectEnabled = $googleConfig->isOAuthRedirectConfigured();
+        return view('frontend/login', compact('page', 'googleClientId', 'googleRedirectEnabled'));
     }
      public function createAccount() {
         $page ='Create New Account';
@@ -28,8 +33,24 @@ class AuthController extends BaseController
         }
         $rules = [
             'name' => 'required|min_length[2]',
-            'email' => 'required|valid_email|is_unique[usersregistrations.email]',
-            'phone' => 'required|numeric|exact_length[10]|is_unique[usersregistrations.phone]',
+            'email' => [
+                'rules' =>  'required|valid_email|is_unique[usersregistrations.email]',
+                'errors' => [
+                        'required' => 'Email is required.',
+                        'valid_email' => 'Please enter a valid email address.',
+                        'is_unique' => 'This email address already exists.'
+                    ]
+            ],
+            'phone' => [ 
+                'rules' => 'required|numeric|exact_length[10]|is_unique[usersregistrations.phone]',
+                    'errors' => [
+                        'required' => 'Phone number is required.',
+                        'numeric' => 'Phone number must contain only numbers.',
+                        'exact_length' => 'Phone number must be exactly 10 digits.',
+                        'is_unique' => 'This phone number already exists.'
+                    ]
+
+            ],
             'password' => 'required|min_length[6]|max_length[50]',
             'reviewcheck'   => 'required'
         ];
@@ -409,5 +430,235 @@ class AuthController extends BaseController
         $session = session();
         $session->remove('user');
         return  redirect()->to(base_url(''));
+    }
+
+    /**
+     * Sign in or register a user using a Google Identity Services ID token (POST auth/google-token)
+     */
+    public function googleTokenLogin()
+    {
+        $googleConfig = new GoogleAuth();
+        if (!$googleConfig->isConfigured()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Google Sign-In is not configured on the server.',
+            ]);
+        }
+
+        $payload = $this->request->getJSON(true);
+        if (!is_array($payload)) {
+            $payload = $this->request->getPost();
+        }
+        $credential = trim((string) ($payload['credential'] ?? ''));
+
+        if ($credential === '') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Missing Google credential token.',
+            ]);
+        }
+
+        $tokenInfoUrl = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($credential);
+        $ch = curl_init($tokenInfoUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 15,
+        ]);
+        $rawBody  = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr  = curl_error($ch);
+        curl_close($ch);
+
+        if ($rawBody === false || $httpCode !== 200) {
+            log_message('error', 'Google tokeninfo failed: HTTP ' . $httpCode . ' ' . $curlErr);
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unable to verify Google token. Please try again.',
+            ]);
+        }
+
+        $googleUser = json_decode($rawBody, true);
+        if (!is_array($googleUser)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid response from Google verification.',
+            ]);
+        }
+
+        $aud           = (string) ($googleUser['aud'] ?? '');
+        $iss           = (string) ($googleUser['iss'] ?? '');
+        $exp           = (int) ($googleUser['exp'] ?? 0);
+        $emailVerified = filter_var($googleUser['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        if (
+            $aud !== $googleConfig->clientId ||
+            !in_array($iss, ['accounts.google.com', 'https://accounts.google.com'], true) ||
+            !$emailVerified ||
+            $exp <= time()
+        ) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Google authentication could not be verified.',
+            ]);
+        }
+
+        $user = $this->usersregistrationsModel->findOrCreateGoogleUser($googleUser);
+        if (!$user) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create or load user account.',
+            ]);
+        }
+
+        if ((int) ($user['status'] ?? 1) === 0) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Your account is blocked. Please contact our team.',
+            ]);
+        }
+
+        $this->setUserSession($user);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Logged in with Google successfully!',
+            'url'     => $this->getPostLoginRedirectUrl(),
+        ]);
+    }
+
+    /**
+     * Redirect user to Google OAuth 2.0 consent screen (GET auth/google)
+     */
+    public function googleRedirect()
+    {
+        $googleConfig = new GoogleAuth();
+        if (!$googleConfig->isOAuthRedirectConfigured()) {
+            session()->setFlashdata('auth_error', 'Google OAuth redirect requires google.clientSecret in .env.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $state = bin2hex(random_bytes(16));
+        session()->set('google_oauth_state', $state);
+
+        $params = http_build_query([
+            'client_id'     => $googleConfig->clientId,
+            'redirect_uri'  => $googleConfig->getRedirectUri(),
+            'response_type' => 'code',
+            'scope'         => 'openid email profile',
+            'state'         => $state,
+            'prompt'        => 'select_account',
+            'access_type'   => 'online',
+        ]);
+
+        return redirect()->to('https://accounts.google.com/o/oauth2/v2/auth?' . $params);
+    }
+
+    /**
+     * Handle Google OAuth 2.0 callback (GET auth/google/callback)
+     */
+    public function googleCallback()
+    {
+        $googleConfig = new GoogleAuth();
+        if (!$googleConfig->isOAuthRedirectConfigured()) {
+            session()->setFlashdata('auth_error', 'Google OAuth is not configured.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $error = $this->request->getGet('error');
+        if (!empty($error)) {
+            session()->setFlashdata('auth_error', 'Google sign-in was cancelled.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $state      = (string) $this->request->getGet('state');
+        $savedState = (string) session()->get('google_oauth_state');
+        session()->remove('google_oauth_state');
+
+        if ($state === '' || $savedState === '' || !hash_equals($savedState, $state)) {
+            session()->setFlashdata('auth_error', 'Invalid Google login state. Please try again.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $code = trim((string) $this->request->getGet('code'));
+        if ($code === '') {
+            session()->setFlashdata('auth_error', 'Authorization code missing from Google response.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $ch = curl_init('https://oauth2.googleapis.com/token');
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_POSTFIELDS     => http_build_query([
+                'code'          => $code,
+                'client_id'     => $googleConfig->clientId,
+                'client_secret' => $googleConfig->clientSecret,
+                'redirect_uri'  => $googleConfig->getRedirectUri(),
+                'grant_type'    => 'authorization_code',
+            ]),
+        ]);
+        $tokenBody = curl_exec($ch);
+        $httpCode  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        $tokenData = $tokenBody ? json_decode($tokenBody, true) : null;
+        if ($httpCode !== 200 || empty($tokenData['access_token'])) {
+            session()->setFlashdata('auth_error', 'Failed to exchange Google authorization code.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $userInfoCh = curl_init('https://openidconnect.googleapis.com/v1/userinfo');
+        curl_setopt_array($userInfoCh, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $tokenData['access_token']],
+        ]);
+        $profileBody = curl_exec($userInfoCh);
+        $profileCode = (int) curl_getinfo($userInfoCh, CURLINFO_HTTP_CODE);
+        curl_close($userInfoCh);
+
+        $googleUser = $profileBody ? json_decode($profileBody, true) : null;
+        if ($profileCode !== 200 || !is_array($googleUser) || empty($googleUser['email'])) {
+            session()->setFlashdata('auth_error', 'Could not retrieve Google profile details.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $user = $this->usersregistrationsModel->findOrCreateGoogleUser($googleUser);
+        if (!$user) {
+            session()->setFlashdata('auth_error', 'Unable to register Google user account.');
+            return redirect()->to(base_url('login'));
+        }
+
+        if ((int) ($user['status'] ?? 1) === 0) {
+            session()->setFlashdata('auth_error', 'Your account is blocked. Please contact our team.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $this->setUserSession($user);
+        return redirect()->to($this->getPostLoginRedirectUrl());
+    }
+
+    private function setUserSession(array $user): void
+    {
+        session()->set('user', [
+            'isLoggedIn' => true,
+            'userId'     => $user['id'],
+            'name'       => $user['name'],
+            'email'      => $user['email'],
+            'phone'      => $user['phone'] ?? '',
+        ]);
+    }
+
+    private function getPostLoginRedirectUrl(): string
+    {
+        try {
+            $cart = (new CartService())->getMyCart();
+            if (!empty($cart)) {
+                return base_url('checkout');
+            }
+        } catch (\Throwable $e) {}
+
+        return base_url('my-account');
     }
 }

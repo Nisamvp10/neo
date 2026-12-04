@@ -45,6 +45,7 @@
   --container: 1420px;
 
   --bg-light-dark: #09121b;
+  --placeholder-color: #717171;
 }
 
 :root[data-theme="light"] {
@@ -81,6 +82,7 @@
   --container: 1420px;
 
   --bg-light-dark: #f1f5f9;
+  --placeholder-color: #000;
 }
 
 * {
@@ -4888,11 +4890,79 @@ a.category__image img {
   height: 650px;
   margin-bottom: -10px;
 }
+.form-wrapper{
+  width:50%;
+  margin:0 auto;
+  border:1px #d1d1d1 solid;
+  border-radius:15px;
+  padding:50px;
+}
+.form-wrapper p.subtg{
+  font-size:12px;
+  text-align: center;
+    line-height: 22px;
+    padding-bottom: 35px;
+}
+.login__form input::placeholder{
+  color:var(--placeholder-color);
+  opacity:1;
+}
+.login__form{
+  display:grid;
+  gap:25px;
+}
+.form__grp,.form-clt {
+  position:relative;
+}
+.form__grp span.formIcon{
+  position: absolute;
+    top: 4px;
+    padding: 5px 15px;
+    border-right: 1px #ddd solid;
+}
+.form__grp input {
+    width: 100%;
+    min-height: 45px;
+    border-radius: 25px;
+    padding: 5px 25px 5px 65px;
+    font-size: 14px;
+    color: #666666;
+}
+.toggle-password{
+  cursor:pointer;
+}
+.login__form button[type="submit"]{
+  padding: 10px;
+  border-radius: 25px;
+    text-align: center;
+    display: block;
+    font-size: 16px;
+  margin-bottom: 15px;
+}
+.account__switch a {
+    color: var(--primary-color);
+    padding-left: 10px;
+}
+.account__check-remember {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+input#reviewcheck {
+    max-width: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+}
 
 .login-area {
   overflow: hidden;
 }
-
+.account__check{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
 .login__image {
   position: relative;
 }
@@ -10386,4 +10456,228 @@ select {
     height: 36px;
     border-radius: 10px;
   }
+}
+
+/* ==========================================================================
+   GOOGLE SIGN-IN & LOGIN FORM RESPONSIVE / THEME STYLES
+   ========================================================================== */
+.login__form-social {
+  margin-bottom: 22px;
+}
+
+.google-signin-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.google-gsi-slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.google-custom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: #131620;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.google-custom-btn:hover {
+  border-color: var(--primary-color, #00ffff);
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.google-auth-status {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--primary-color, #00ffff);
+  font-weight: 500;
+}
+
+.login-or-divider {
+  position: relative;
+  text-align: center;
+  margin: 22px 0 6px;
+}
+
+.login-or-divider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.login-or-divider span {
+  position: relative;
+  z-index: 1;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  background-color: var(--black, #06080d);
+}
+
+/* Day Mode overrides for login card & Google Sign-In */
+[data-theme="light"] .form-wrapper {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.07);
+}
+
+[data-theme="light"] .google-custom-btn {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .google-custom-btn:hover {
+  background-color: #f8fafc;
+  border-color: #0c9f9f;
+  box-shadow: 0 4px 14px rgba(12, 159, 159, 0.15);
+}
+
+[data-theme="light"] .login-or-divider::before {
+  background: #e2e8f0;
+}
+
+[data-theme="light"] .login-or-divider span {
+  background-color: #ffffff;
+  color: #64748b;
+}
+
+[data-theme="light"] .google-auth-status {
+  color: #0c9f9f;
+}
+
+@media (max-width: 991px) {
+  .form-wrapper {
+    width: 80%;
+    padding: 36px 28px;
+  }
+}
+
+@media (max-width: 575px) {
+  .form-wrapper {
+    width: 100%;
+    padding: 28px 20px;
+  }
+}
+
+/* ==========================================================================
+   MINIMAL PROGRESS BAR & COUNTER PRELOADER (REFERENCE DESIGN)
+   ========================================================================== */
+.pace {
+  display: none !important;
+}
+
+#preloader.neo-preloader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: #152838;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999999;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+#preloader.neo-preloader::before,
+#preloader.neo-preloader::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Prevent Pace.on('done') from cutting off before counter hits 100% */
+#preloader.neo-preloader.isdone {
+  display: flex !important;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+#preloader.neo-preloader.neo-preloader-done {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.neo-preloader-inner {
+  width: min(320px, 76vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.neo-preloader-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.neo-preloader-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #52a29b 0%, #37b1a6 100%);
+  box-shadow: 0 0 10px rgba(240, 207, 134, 0.25);
+  transition: width 0.08s linear;
+}
+
+.neo-preloader-percent {
+  margin-top: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Day / Light Mode Preloader Override */
+[data-theme="light"] #preloader.neo-preloader {
+  background-color: #f8fafc;
+}
+
+[data-theme="light"] .neo-preloader-track {
+  background-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .neo-preloader-bar {
+  background: linear-gradient(90deg, #c99441 0%, #e6bc70 100%);
+  box-shadow: none;
+}
+
+[data-theme="light"] .neo-preloader-percent {
+  color: #b47d2e;
 }

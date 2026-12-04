@@ -290,6 +290,9 @@ $routes->group('', ['filter' => 'userauth'], function($routes)
 });
 //Register
 $routes->get('login','AuthController::userLogin');
+$routes->post('auth/google-token','AuthController::googleTokenLogin');
+$routes->get('auth/google','AuthController::googleRedirect');
+$routes->get('auth/google/callback','AuthController::googleCallback');
 $routes->post('register','AuthController::register');
 $routes->post('user-login','AuthController::login');
 $routes->get('user-logout','AuthController::logout');

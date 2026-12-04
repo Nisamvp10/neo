@@ -170,17 +170,72 @@ That enables us to create 100% customized Neon Signs as per your preference. Jus
 
 
         <!-- Preloader area start -->
-    <div class="loading d-none">
-        <span class="text-capitalize">L</span>
-        <span>o</span>
-        <span>a</span>
-        <span>d</span>
-        <span>i</span>
-        <span>n</span>
-        <span>g</span>
+    <div id="preloader" class="neo-preloader" aria-live="polite" aria-label="Loading">
+        <div class="neo-preloader-inner">
+            <div class="neo-preloader-track">
+                <div class="neo-preloader-bar" id="neoPreloaderBar"></div>
+            </div>
+            <div class="neo-preloader-percent" id="neoPreloaderPercent">0%</div>
+        </div>
     </div>
+    <div class="loading d-none" aria-hidden="true"></div>
+    <script>
+        (function () {
+            var preloader = document.getElementById('preloader');
+            var bar = document.getElementById('neoPreloaderBar');
+            var label = document.getElementById('neoPreloaderPercent');
+            if (!preloader || !bar || !label) return;
 
-    <div id="preloader"></div>
+            var current = 0;
+            var target = 68;
+            var loaded = document.readyState === 'complete';
+            var finished = false;
+
+            if (document.readyState === 'interactive') {
+                target = 85;
+            } else if (loaded) {
+                target = 100;
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                if (!loaded && target < 88) target = 88;
+            });
+
+            window.addEventListener('load', function () {
+                loaded = true;
+                target = 100;
+            });
+
+            // Safety fallback in case a third-party asset stalls
+            setTimeout(function () {
+                loaded = true;
+                target = 100;
+            }, 4500);
+
+            function tick() {
+                if (finished) return;
+
+                var step = loaded ? Math.max(2.2, (target - current) * 0.18) : Math.max(0.35, (target - current) * 0.06);
+                current = Math.min(target, current + step);
+
+                var pct = Math.round(current);
+                bar.style.width = pct + '%';
+                label.textContent = pct + '%';
+
+                if (loaded && pct >= 100) {
+                    finished = true;
+                    setTimeout(function () {
+                        preloader.classList.add('neo-preloader-done');
+                    }, 180);
+                    return;
+                }
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        })();
+    </script>
     <!-- Preloader area end -->
 
     <!-- Mouse cursor area start here -->
