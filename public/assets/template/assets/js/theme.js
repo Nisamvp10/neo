@@ -81,7 +81,7 @@
 
             var tooltipEl = btn.querySelector('.floating-theme-tooltip');
             if (tooltipEl) {
-                tooltipEl.textContent = isLight ? 'Dark Mode' : 'Day Mode';
+                tooltipEl.textContent = isLight ? '' : '';
             }
         }
     }

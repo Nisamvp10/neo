@@ -7387,7 +7387,7 @@ textarea.form-control-neon {
 
 .premium-card-img {
 
-  width: auto;
+  width: 100%;
   max-width: 100%;
   object-fit: contain;
   margin: 0 auto;
@@ -8626,8 +8626,7 @@ select {
 .floating-theme-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
+  padding: 10px;
   background: rgba(14, 18, 28, 0.88);
   border: 1px solid rgba(0, 255, 255, 0.35);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 255, 255, 0.25);
@@ -10737,9 +10736,10 @@ select {
   color: #b47d2e;
 }
 
-#wa-widget-send-button{
-  z-index:999!important;
+#wa-widget-send-button {
+  z-index: 999 !important;
 }
+
 /* ==========================================================================
    AI SALES CHATBOT WIDGET STYLES (DARK & DAY MODE + RESPONSIVE)
    ========================================================================== */
@@ -10772,7 +10772,7 @@ select {
   cursor: pointer;
   z-index: 10042;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, opacity 0.25s ease;
-  overflow:hidden;
+  overflow: hidden;
 }
 
 .neo-chat-launcher:hover {
