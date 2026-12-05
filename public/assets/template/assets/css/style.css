@@ -10737,6 +10737,9 @@ select {
   color: #b47d2e;
 }
 
+#wa-widget-send-button{
+  z-index:999!important;
+}
 /* ==========================================================================
    AI SALES CHATBOT WIDGET STYLES (DARK & DAY MODE + RESPONSIVE)
    ========================================================================== */
@@ -10747,7 +10750,7 @@ select {
 
 .neo-chatbot-root {
   position: fixed;
-  z-index: 10040;
+  z-index: 99999999;
   font-family: var(--montserrat), sans-serif;
 }
 
@@ -10769,6 +10772,7 @@ select {
   cursor: pointer;
   z-index: 10042;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, opacity 0.25s ease;
+  overflow:hidden;
 }
 
 .neo-chat-launcher:hover {
@@ -10809,6 +10813,8 @@ select {
 }
 
 .neo-chat-launcher-icon {
+  position: relative;
+  overflow: hidden;
   font-size: 22px;
   line-height: 1;
 }
@@ -10886,6 +10892,7 @@ select {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  overflow: hidden;
 }
 
 .neo-chat-online-dot {
@@ -11476,11 +11483,15 @@ select {
 
   .neo-chat-window {
     inset: 0;
-    width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
+    width: 90%;
+    max-width: 90%;
+    height: 90dvh;
+    max-height: 80dvh;
     border-radius: 0;
+    top: 120px;
+    margin: 0 auto;
+    border-radius: 15px 15px 0px 0px;
+    margin-bottom: 50px;
   }
 }
 

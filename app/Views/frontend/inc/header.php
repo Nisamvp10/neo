@@ -73,13 +73,13 @@
     <header class="header-section neo-nav-header">
         <div class="container">
             <div class="header-wrapper">
-                <div class="header-nav-left d-flex align-items-center">
+                <div class="header-nav-left w-100 d-flex align-items-center">
                     <button id="openButton" type="button" class="side-bar-btn d-none d-lg-inline-flex align-items-center" aria-label="Open Menu">
                         <i class="fa-sharp fa-light fa-bars"></i>
                         <span class="menu-btn-label">MENU</span>
                     </button>
 
-                    <div class="d-flex align-items-center gap-3 d-lg-none">
+                    <div class="d-flex align-items-center gap-3 justify-content-between w-100 d-lg-none">
                         <div class="header-bar-wrap d-flex align-items-center gap-2">
                             <div class="header-bar" role="button" tabindex="0" aria-label="Toggle Mobile Navigation">
                                 <span></span>

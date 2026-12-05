@@ -74,7 +74,8 @@
       "marginLeft":"0",
       "marginBottom":"100",
       "marginRight":"25",
-      "position":"right"
+      "position":"right",
+      "z-index":"9999"
   },
   "brandSetting":{
       "brandName":"<?= getappdata('company_name') ?>",

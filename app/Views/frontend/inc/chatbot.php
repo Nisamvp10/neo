@@ -4,9 +4,9 @@
     <button type="button" id="neoChatLauncher" class="neo-chat-launcher" aria-label="Open Neon AI Assistant" title="Chat with Neon AI">
         <span class="neo-chat-launcher-glow" aria-hidden="true"></span>
         <span class="neo-chat-launcher-icon">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+           <img src="<?=base_url('public/assets/template/assets/images/aidp.webp');?>" width="100%" />
         </span>
-        <span class="neo-chat-launcher-badge">AI</span>
+        <!-- <span class="neo-chat-launcher-badge">AI</span> -->
     </button>
 
     <!-- Chat Window -->
@@ -14,8 +14,9 @@
         <div class="neo-chat-header">
             <div class="neo-chat-brand">
                 <div class="neo-chat-avatar">
-                    <i class="fa-solid fa-sparkles"></i>
-                    <span class="neo-chat-online-dot"></span>
+                    <!-- <i class="fa-solid fa-sparkles"></i>
+                    <span class="neo-chat-online-dot"></span> -->
+                    <img src="<?=base_url('public/assets/template/assets/images/aidp.webp');?>" width="100%" />
                 </div>
                 <div>
                     <h4 id="neoChatBotTitle" class="neo-chat-title">Neon AI Assistant</h4>
