@@ -14,8 +14,9 @@ family=Anton&
 family=Dancing+Script:wght@400;500;600&
 display=swap" rel="stylesheet">
 <main>
-     <section class="page-banner bg-image pt-130 pb-130" data-background="<?=base_url('public/assets/template/assets/images/inner-banner.jpg')?>">
-            <div class="container">
+     <section class="page-banner bg-image pt-130 pb-130 position-relative" data-background="<?=base_url('public/assets/template/assets/images/inner-banner.jpg')?>">
+        <div class="bread-overlay"></div>
+            <div class="container position-relative z-index-9">
                 <h2 class="wow fadeInUp mb-15" data-wow-duration="1.1s" data-wow-delay=".1s"><?=$pageTitle?></h2>
                 <div class="breadcrumb-list wow fadeInUp" data-wow-duration="1.3s" data-wow-delay=".3s">
                   <a href="#" class="primary-hover"><i class="fa-solid fa-house me-1"></i> Home <i
