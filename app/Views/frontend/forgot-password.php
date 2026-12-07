@@ -9,7 +9,7 @@
                    <div class="form-wrapper">
                        <div class="login__form-wrap">
 
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="login__left-side">
                             <div class="login__left-content">
                                 <h4 class="title text-center pb-3">Forgot Password</h4>
@@ -17,7 +17,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="login__form-wrap">
                           
                             <form id="forgotPasswordForm" method="POST" class="contact-form-items login__form">

@@ -16,7 +16,7 @@
                             </div>
                         </div>
                     
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="login__form-wrap">
                           
                            <form id="verifyOtpForm" method="POST" class="contact-form-items login__form">
