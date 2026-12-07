@@ -357,9 +357,18 @@ if (!empty($orders)) {
                                                     </span>
                                                 </td>
                                                 <td style="text-align: right;">
-                                                    <a href="<?= base_url('order-details?order=' . $orderNum) ?>" class="kk-view-order-btn">
-                                                        <i class="fa fa-truck"></i> Track Order
-                                                    </a>
+                                                    <div class="kk-action-group">
+                                                        <a href="<?= base_url('order-details?order=' . $orderNum) ?>" class="kk-view-order-btn">
+                                                            <i class="fa fa-truck"></i> Track Order
+                                                        </a>
+                                                        <a href="<?= base_url('invoice/' . rawurlencode($order['order_number'] ?? '')) ?>"
+                                                           target="_blank"
+                                                           rel="noopener noreferrer"
+                                                           class="kk-view-order-btn kk-invoice-btn"
+                                                           title="Preview &amp; Download Invoice">
+                                                            <i class="fa-solid fa-file-invoice"></i> Download Invoice
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                             <?php endforeach; ?>
@@ -576,6 +585,11 @@ $(document).ready(function () {
         }
     });
 
+    // Support direct navigation back to Order History tab via #orders hash
+    if (window.location.hash === '#orders' || window.location.hash === '#pane-orders') {
+        $('#tab-orders').trigger('click');
+    }
+
     // Password visibility toggle
     $('.toggle-password-btn').on('click', function() {
         var targetId = $(this).data('target');
@@ -696,3 +710,23 @@ $(document).ready(function () {
     });
 });
 </script>
+<style>
+    .kk-action-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .kk-invoice-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    @media (max-width: 575px) {
+        .kk-action-group {
+            justify-content: flex-start;
+        }
+    }
+</style>

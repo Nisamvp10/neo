@@ -71,4 +71,44 @@ class CustomerOrderModel extends Model
         $result = $builder->get()->getResultArray();
         return $result;
     }
+
+    /**
+     * Fetch complete order and item details for a specific customer's invoice preview.
+     */
+    public function getCustomerOrderInvoice(string $orderNumber, int $userId): ?array
+    {
+        if ($orderNumber === '' || $userId <= 0) {
+            return null;
+        }
+
+        $order = $this->db->table('customer_orders as co')
+            ->select('co.*, ur.name as customer_name, ur.email as customer_email, ur.phone as customer_phone,
+                sa.full_name as sa_full_name, sa.phone as sa_phone, sa.email as sa_email,
+                sa.address_line1 as sa_address_line1, sa.address_line2 as sa_address_line2,
+                sa.city as sa_city, sa.state as sa_state, sa.postal_code as sa_postal_code, sa.country as sa_country')
+            ->join('usersregistrations as ur', 'ur.id = co.user_id', 'left')
+            ->join('shipping_addresses as sa', 'sa.id = co.address_id', 'left')
+            ->where('co.order_number', $orderNumber)
+            ->where('co.user_id', $userId)
+            ->get()
+            ->getRowArray();
+
+        if (!$order) {
+            return null;
+        }
+
+        $items = $this->db->table('customer_orders_items as coi')
+            ->select('coi.id as item_id, coi.product_id, coi.qty as quantity, coi.price as unit_price, coi.subtotal as total,
+                pm.product_title, pm.product_image, p.sku')
+            ->join('product_management as pm', 'pm.id = coi.product_id', 'left')
+            ->join('products as p', 'p.id = pm.product_id', 'left')
+            ->where('coi.customer_order_id', (int) $order['id'])
+            ->orderBy('coi.id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $order['items'] = $items ?: [];
+
+        return $order;
+    }
 }

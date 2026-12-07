@@ -5,7 +5,6 @@ use App\Models\UsersregistrationsModel;
 use App\Models\CustomerOrderModel;
 use App\Models\CustomerOrderItemsModel;
 use App\Models\ShippingAddressModel;
-use Mpdf\Mpdf;
 
 class MyAccountController extends Controller
 {
@@ -130,84 +129,66 @@ class MyAccountController extends Controller
     }
     function invoice($orderId){
         $thisUser = session('user');
-        $userId = $thisUser['userId'];
-        if(!$userId){
-            return redirect()->to(base_url('my-account'));
-        }
-        $orderId = $orderId;
-        $purchaseInvoice = $this->customerOrdersModel->salesHistory(null,null,null,null,null,$orderId);
-
-        $purchaseHistory = [];
-        $invoiceNo = '';
-        foreach ($purchaseInvoice as &$purchase) {
-            $purchaseOrderId = $purchase['orderId'];
-            if(!isset($purchaseHistory[$purchaseOrderId])) {
-                $invoiceNo = $purchase['order_number'];
-                $purchaseHistory[$purchaseOrderId] = [
-                    'orderId'   => encryptor($purchaseOrderId),
-                    'inoicenumber'  => $purchase['order_number'],
-                    'orderDate'     => $purchase['orderDate'],
-                    'payment'       => $purchase['payment_status'],
-                    'orderStatus'   => $purchase['status'],
-                    'paymentMethod' => $purchase['payment_method'],
-                    'note'          => '',
-                    'tax'           => $purchase['tax'],
-                    'discount'      => $purchase['discount'],
-                    'customer'      => $purchase['customerName'],
-                    'phone'         => $purchase['customerPhone'],
-                    'email'         => $purchase['customerEmail'],
-                    'totalAmount'  => $purchase['total_amount'],
-                    'shippingAddress' => $purchase['shipping_address'],
-                    // 'shippingAddress' => json_encode([
-                    // 'name' => $purchase['shipping_full_name'], 
-                    // 'phone' => $purchase['shipping_phone'],
-                    // 'address' => $purchase['shipping_address_line1'].','.$purchase['shipping_city'].', '.$purchase['shipping_state'].', '.$purchase['shipping_postal_code'].', '.$purchase['shipping_country'],
-                    // ]),
-                    'items'         => []
-                ];
-                if(!empty($purchase['product_title'])) {
-                    $purchaseHistory[$purchaseOrderId]['items'][] = [
-                        'product'   => $purchase['product_title'],
-                        'sku'       => $purchase['sku'],
-                        'price'     => $purchase['unit_price'],
-                        'quantity'  => $purchase['quantity'],
-                        'total'     => $purchase['total'],
-                    ];
-                }
-            }else{
-                if(!empty($purchase['product_title'])) {
-                    $purchaseHistory[$purchaseOrderId]['items'][] = [
-                        'product'   => $purchase['product_title'],
-                        'sku'       => $purchase['sku'],
-                        'price'     => $purchase['unit_price'],
-                        'quantity'  => $purchase['quantity'],
-                        'total'     => $purchase['total'],
-                    ];
-                }
-            }
+        $userId = (int) ($thisUser['userId'] ?? 0);
+        if ($userId <= 0) {
+            return redirect()->to(base_url('login'));
         }
 
-        $result = array_values($purchaseHistory);
+        $orderNumber = trim(urldecode((string) $orderId));
+        $order = $this->customerOrdersModel->getCustomerOrderInvoice($orderNumber, $userId);
 
-         $mpdf = new Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4',
-            'orientation' => 'P',
-            'default_font_size' => 10,
-            'default_font' => 'dejavusans',
+        if (!$order) {
+            return view('frontend/myaccount/invoice', [
+                'order'       => null,
+                'orderNumber' => $orderNumber,
+                'shipping'    => [],
+                'customer'    => [],
+                'company'     => [],
+            ]);
+        }
+
+        helper(['moneyformat', 'settings']);
+
+        $decodedShipping = json_decode((string) ($order['shipping_address'] ?? ''), true);
+        if (!is_array($decodedShipping)) {
+            $decodedShipping = [];
+        }
+
+        $shipping = [
+            'name'    => $decodedShipping['name']    ?? ($order['sa_full_name'] ?? ($order['customer_name'] ?? 'Customer')),
+            'email'   => $decodedShipping['email']   ?? ($order['sa_email'] ?? ($order['customer_email'] ?? '')),
+            'phone'   => $decodedShipping['phone']   ?? ($order['sa_phone'] ?? ($order['customer_phone'] ?? '')),
+            'address' => trim(($decodedShipping['address'] ?? ($order['sa_address_line1'] ?? '')) . (!empty($order['sa_address_line2']) && empty($decodedShipping['address']) ? ', ' . $order['sa_address_line2'] : '')),
+            'city'    => $decodedShipping['city']    ?? ($order['sa_city'] ?? ''),
+            'state'   => $decodedShipping['state']   ?? ($order['sa_state'] ?? ''),
+            'post'    => $decodedShipping['post']    ?? ($decodedShipping['postal_code'] ?? ($decodedShipping['pincode'] ?? ($order['sa_postal_code'] ?? ''))),
+            'country' => $decodedShipping['country'] ?? ($order['sa_country'] ?? ''),
+        ];
+
+        $customer = [
+            'name'  => $order['customer_name']  ?? ($shipping['name'] ?? 'Customer'),
+            'email' => $order['customer_email'] ?? ($shipping['email'] ?? ''),
+            'phone' => $order['customer_phone'] ?? ($shipping['phone'] ?? ''),
+        ];
+
+        $company = [
+            'name'    => getappdata('company_name') ?: 'Neon Stories',
+            'logo'    => getappdata('applogo') ?: '',
+            'address' => getappdata('address') ?: '',
+            'city'    => getappdata('city') ?: '',
+            'state'   => getappdata('state') ?: '',
+            'zip'     => getappdata('zip_code') ?: '',
+            'phone'   => getappdata('phone') ?: '',
+            'email'   => getappdata('email') ?: '',
+        ];
+
+        return view('frontend/myaccount/invoice', [
+            'order'       => $order,
+            'orderNumber' => $order['order_number'] ?? $orderNumber,
+            'shipping'    => $shipping,
+            'customer'    => $customer,
+            'company'     => $company,
         ]);
-
-        $html = view('admin/sales/invoice', compact('result'));
-        
-         $mpdf->WriteHTML($html);
-
-        if (ob_get_length()) {
-            ob_end_clean();
-        }
-
-        $invType = ( getappdata('invoice_type') == 'on') ? 'D' : 'I';
-        $mpdf->Output("invoice_$invoiceNo.pdf", $invType);
-        exit;
     }
 
     public function getShippingAddress() {
