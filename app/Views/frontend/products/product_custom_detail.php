@@ -159,7 +159,7 @@ $pricedata = findProductPrice($product['id']);
                                             <h3>Fonts</h3>
                                         </div>
                                       <?php if(!empty($productFonts)):?>
-                                            <div class="d-grid gap-3" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+                                            <div class="d-grid gap-3 fonts-grid">
                                                 <?php foreach($productFonts as $key => $font):?>
                                                 <div class="font-style <?=($defaultFontId==$font['id'])?" active":""; ?> " data-font="<?= $font['font_name'] ?? ''; ?>">
                                                     <input type="radio" name="font_id" class="font_id fontRadio visually-hidden" data-font="<?= $font['font_name'] ?? ''; ?>" value="<?= $font['id'] ?? ''; ?>" <?= ($defaultFontId==$font['id']) ? 'checked' : '' ?>>

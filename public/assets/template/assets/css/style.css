@@ -11740,3 +11740,900 @@ select {
   }
 
 }
+
+/* ==========================================================================
+   CROSS-DEVICE RESPONSIVE SYSTEM (TABLET & MOBILE: 1199px DOWN TO 320px)
+   Desktop (>= 1200px / 1280px / 1440px+) remains untouched.
+   ========================================================================== */
+
+/* Shared fluid helper classes extracted from inline styles */
+.fonts-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tracking-input-group {
+  width: 50%;
+}
+
+/* Global overflow safety & media containment below desktop */
+@media (max-width: 1199px) {
+
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  main,
+  .main-area {
+    overflow-x: clip;
+  }
+
+  img,
+  svg,
+  canvas,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+
+  #canvas,
+  .preview-box canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .hero-banner-section {
+    padding-top: 136px;
+  }
+}
+
+/* Small Laptops & Large Tablets Landscape (<= 1024px) */
+@media (max-width: 1024px) {
+  .container-custom {
+    width: min(var(--container), calc(100% - 32px));
+  }
+
+  .hero-banner-slide {
+    height: 520px;
+  }
+
+  .hero-slide-content {
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+
+  .hero-main-title {
+    font-size: clamp(2rem, 4.6vw, 3.1rem);
+  }
+
+  .premium-showcase-section {
+    padding: 56px 0 72px;
+  }
+
+  .about-hero {
+    min-height: 460px;
+    padding: 48px 0;
+  }
+
+  .hero-content {
+    width: 55%;
+  }
+
+  .hero-image {
+    width: 48%;
+    right: -18px;
+    height: 360px;
+    top: 40px;
+  }
+
+  .story-grid,
+  .why-grid,
+  .team-grid,
+  .mission-grid,
+  .order-grid {
+    gap: 36px;
+  }
+
+  .process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-members {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-card.large {
+    grid-row: span 1;
+    height: 380px;
+  }
+}
+
+/* Standard Tablets Portrait (768px - 991px) */
+@media (max-width: 991px) {
+  .breadcrumb__area {
+    margin-top: 120px;
+  }
+
+  .hero-banner-section {
+    padding-top: 120px;
+  }
+
+  .fonts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px !important;
+  }
+
+  /* Prevent fixed header overlap & stack about/business hero cleanly */
+  .about-hero .container-custom {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .hero-content {
+    width: 100%;
+    text-align: left;
+  }
+
+  .hero-content p {
+    max-width: 100%;
+  }
+
+  .hero-image {
+    position: relative;
+    width: 100%;
+    right: auto;
+    top: auto;
+    height: 320px;
+    transform: none;
+  }
+
+  .hero-image img {
+    transform: none;
+  }
+
+  .story-grid,
+  .why-grid,
+  .team-grid,
+  .mission-grid,
+  .order-grid,
+  .enquiry-box {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .story-image,
+  .order-image {
+    height: 340px;
+  }
+
+  .mission-image {
+    height: 280px;
+  }
+
+  .enquiry-info {
+    padding: 36px 28px;
+  }
+
+  .enquiry-form {
+    border-left: 0;
+    border-top: 1px solid #202b31;
+    padding: 36px 28px;
+  }
+
+  .cta-box {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+    padding: 32px 24px;
+    gap: 18px;
+  }
+
+  .shop-single {
+    padding: 64px 0 !important;
+  }
+
+  .checkout-area {
+    padding-top: 145px !important;
+    padding-bottom: 64px !important;
+  }
+
+  .checkout-area .shopping-cart.pe-50 {
+    padding: 24px 20px !important;
+  }
+
+  .order-history,
+  .order-history2 {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .order-history table,
+  .order-history2 table {
+    min-width: 540px;
+    margin-bottom: 0;
+  }
+
+  .dashboard-navigation-sidebar .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Keep fixed mobile checkout bar anchored cleanly at bottom above safe area */
+  .checkout-btn-fix.is-fixed {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: rgba(10, 12, 18, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(0, 240, 255, 0.2);
+    z-index: 990;
+  }
+
+  [data-theme="light"] .checkout-btn-fix.is-fixed {
+    background: rgba(255, 255, 255, 0.96);
+    border-top-color: #cbd5e1;
+  }
+}
+
+/* Foldables & Large Phablets (576px - 767px) */
+@media (max-width: 767px) {
+  .top__header.neo-top-header {
+    padding: 10px 0;
+  }
+
+  .top__header.neo-top-header .top__wrapper {
+    row-gap: 8px;
+    gap: 10px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap .account .user__icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-section.neo-nav-header {
+    top: 106px;
+  }
+
+  .neo-nav-header .header-bar {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 8px;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .neo-nav-header .side-bar-btn {
+    min-height: 44px;
+    padding: 6px 4px;
+  }
+
+  .breadcrumb__area {
+    margin-top: 158px;
+  }
+
+  .hero-banner-section {
+    padding-top: 158px;
+  }
+
+  .hero-banner-slide {
+    min-height: 460px;
+    height: auto;
+    padding: 48px 0 64px;
+  }
+
+  .hero-slide-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .hero-btn-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .hero-btn-group a {
+    justify-content: center;
+    min-height: 46px;
+    width: 100%;
+  }
+
+  .banner-nav-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .product-details-single .image img {
+    width: 100%;
+    height: auto;
+  }
+
+  .shop-slider-thumb .slide-smoll img {
+    height: 72px !important;
+    object-fit: cover;
+  }
+
+  .tracking-input-group {
+    width: 72%;
+  }
+
+  .contact__info-wrap,
+  .contact__form-wrap {
+    padding: 24px 18px !important;
+  }
+
+  .checkout-area {
+    padding-top: 172px !important;
+  }
+
+  .footer__wrp {
+    gap: 28px;
+  }
+
+  .footer__copy-text {
+    text-align: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 72px;
+  }
+}
+
+/* Standard & Large Smartphones (<= 575px: 390px, 412px, 428px, 430px) */
+@media (max-width: 575px) {
+
+  .container,
+  .container-custom {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .container-custom {
+    width: 100%;
+  }
+
+  .side_bar {
+    width: min(400px, 88vw);
+    max-width: 88vw;
+    padding: 68px 22px 28px;
+  }
+
+  .side_bar button {
+    right: 16px;
+    top: 16px;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+
+  .top__header.neo-top-header {
+    padding: 8px 0;
+  }
+
+  .top__header.neo-top-header .top__wrapper .main__logo img {
+    max-width: 112px;
+    height: 32px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .search__wrp input {
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap {
+    gap: 8px;
+  }
+
+  .header-section.neo-nav-header {
+    top: 98px;
+  }
+
+  .breadcrumb__area {
+    margin-top: 148px;
+  }
+
+  .hero-banner-section {
+    padding-top: 148px;
+  }
+
+  .hero-banner-slide {
+    min-height: 410px;
+    padding: 36px 0 56px;
+  }
+
+  .banner-nav-btn {
+    display: none !important;
+  }
+
+  .hero-pill-badge {
+    max-width: 100%;
+    font-size: 10px;
+    padding: 6px 12px;
+  }
+
+  .hero-main-title {
+    font-size: clamp(1.65rem, 7.2vw, 2.15rem);
+    line-height: 1.18;
+  }
+
+  .premium-showcase-section {
+    padding: 40px 0 52px;
+  }
+
+  .premium-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .premium-controls-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .premium-card-image-wrap {
+    height: 215px;
+    padding: 16px;
+  }
+
+  .premium-card-title {
+    font-size: 15px;
+  }
+
+  .btn-card-details {
+    min-height: 44px;
+  }
+
+  .why-portal-wrapper {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .service-card-item {
+    padding: 22px 18px;
+  }
+
+  .service-promo-card {
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  /* About, Business Logo & Neon Sign Pages */
+  .section {
+    padding: 48px 0;
+  }
+
+  .about-hero {
+    min-height: auto;
+    padding: 36px 0 42px;
+  }
+
+  .hero-content h1,
+  .hero-title {
+    font-size: clamp(30px, 8.5vw, 42px);
+    line-height: 1.08;
+    margin-bottom: 16px;
+  }
+
+  .hero-image {
+    height: 230px;
+    border-radius: 16px;
+  }
+
+  .story-image,
+  .order-image,
+  .mission-image {
+    height: 220px;
+    border-radius: 16px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat {
+    padding: 18px 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .stat:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .stat:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .stat span {
+    font-size: 11px;
+  }
+
+  .mission-content,
+  .process-grid,
+  .works-grid,
+  .benefits,
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .team-members {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .member-image {
+    height: 170px;
+  }
+
+  .works-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .work-card,
+  .work-card.large {
+    height: 250px;
+  }
+
+  .enquiry-section {
+    padding: 48px 0;
+  }
+
+  .enquiry-info,
+  .enquiry-form {
+    padding: 24px 18px;
+  }
+
+  .enquiry-info h2 {
+    font-size: 26px;
+  }
+
+  .cta-box {
+    padding: 24px 18px;
+  }
+
+  .cta-box h2 {
+    font-size: 22px;
+  }
+
+  .faq-button {
+    padding: 16px 18px;
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .faq-answer p {
+    font-size: 12px;
+    padding: 0 18px 16px;
+  }
+
+  /* Product Detail & Neon Customizer */
+  .shop-single {
+    padding: 40px 0 !important;
+  }
+
+  .fonts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+  }
+
+  .font-style {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .board-size-list {
+    min-height: 44px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .color-wrap {
+    grid-template-columns: repeat(auto-fit, minmax(40px, 44px)) !important;
+    gap: 10px !important;
+  }
+
+  .color_list,
+  .color_list_btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .shop-singe-tab .nav-pills {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .shop-singe-tab .nav-link h4 {
+    font-size: 15px;
+  }
+
+  .shop-single .btn-two {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* Cart, Checkout, Auth & Tracking */
+  .cart-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px;
+    padding: 14px !important;
+  }
+
+  .cart-image {
+    width: 100%;
+    text-align: center;
+  }
+
+  .cart-image img {
+    width: 100% !important;
+    max-width: 220px;
+    height: 150px !important;
+    object-fit: cover;
+    margin: 0 auto;
+  }
+
+  .cart-details {
+    width: 100%;
+  }
+
+  .product-title {
+    font-size: 16px !important;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .plus-minus-input button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .plus-minus-input input {
+    width: 48px !important;
+    height: 40px;
+    text-align: center;
+  }
+
+  .removeFromCart {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .checkout-area {
+    padding-top: 160px !important;
+    padding-bottom: 48px !important;
+  }
+
+  .checkout-area .shopping-cart.pe-50 {
+    padding: 18px 14px !important;
+  }
+
+  .couponcodeInput {
+    font-size: 16px !important;
+    min-height: 46px;
+  }
+
+  button.applyCoupon {
+    min-width: 88px !important;
+    min-height: 46px;
+    font-size: 13px !important;
+  }
+
+  #trackOrderForm>div {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tracking-input-group {
+    width: 100% !important;
+  }
+
+  #trackingNumber {
+    border-radius: 10px !important;
+    min-height: 46px;
+  }
+
+  #trackOrderForm button[type="submit"] {
+    width: 100%;
+    border-radius: 10px !important;
+    min-height: 46px;
+  }
+
+  .status-text {
+    font-size: 22px !important;
+  }
+
+  .login__area .container {
+    padding: 14px !important;
+    margin-top: 16px !important;
+  }
+
+  .form-wrapper {
+    padding: 24px 16px !important;
+  }
+
+  /* AI Chatbot Window & Floating Controls */
+  .neo-chat-window {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    top: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    height: min(74dvh, 560px) !important;
+    max-height: 76dvh !important;
+    margin: 0 !important;
+    border-radius: 18px !important;
+  }
+
+  .neo-chat-launcher {
+    right: 14px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  .scroll-up {
+    right: 76px !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+  }
+
+  .floating-theme-switch {
+    left: 14px !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Exit Intent Modal */
+  .neo-exit-overlay {
+    padding: 12px !important;
+  }
+
+  .neo-exit-modal {
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 16px !important;
+  }
+
+  .neo-exit-close {
+    top: 10px !important;
+    right: 10px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .neo-exit-title {
+    font-size: 22px !important;
+  }
+
+  .neo-exit-coupon-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .neo-exit-copy-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .footer__item a {
+    padding: 4px 0;
+    display: inline-block;
+  }
+}
+
+/* Extra-Small & Small Compact Smartphones (<= 430px & <= 375px) */
+@media (max-width: 430px) {
+  .addOn-wrap {
+    grid-template-columns: 1fr !important;
+  }
+
+  .team-members {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 375px) {
+  .top__header.neo-top-header .top__wrapper {
+    gap: 6px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .main__logo img {
+    max-width: 98px;
+    height: 28px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap .cart {
+    padding: 4px 8px 4px 6px !important;
+    gap: 6px !important;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap .cart .cart__icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap .cart .badge-count {
+    min-width: 28px !important;
+    height: 28px !important;
+    font-size: 12px !important;
+  }
+
+  .header-section.neo-nav-header {
+    top: 94px;
+  }
+
+  .breadcrumb__area {
+    margin-top: 144px;
+  }
+
+  .hero-banner-section {
+    padding-top: 144px;
+  }
+
+  .hero-main-title {
+    font-size: 1.5rem;
+  }
+
+  .premium-section-title {
+    font-size: 1.4rem;
+  }
+
+  .premium-swiper-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .premium-view-all-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .neo-chat-quick-actions {
+    gap: 6px;
+  }
+
+  .neo-chat-quick-btn {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+}

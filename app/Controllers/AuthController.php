@@ -99,7 +99,7 @@ class AuthController extends BaseController
         }
         $rules = [
             'username' => 'required',
-            'pwd' => 'required|min_length[6]|max_length[50]',
+            'password' => 'required|min_length[6]|max_length[50]',
         ];
         if(!$this->validate($rules)){
             return $this->response->setJSON([
@@ -110,7 +110,7 @@ class AuthController extends BaseController
         $userModel = new UsersregistrationsModel();
         $user = $userModel->where('email', $this->request->getPost('username'))->orWhere('phone', $this->request->getPost('username'))->first();
         if($user){
-            if(password_verify($this->request->getPost('pwd'), $user['password'])){
+            if(password_verify($this->request->getPost('password'), $user['password'])){
                 if($user['status'] ==0) {
                     return $this->response->setJSON([
                         'success' => false,
@@ -178,7 +178,7 @@ class AuthController extends BaseController
             <p>OTP: " . $otp . "</p>
             <p>This OTP will expire in 10 minutes.</p>
             <p>Thank you,</p>
-            <p>Royal Alliance Ayurveda</p>";
+            <p>Robin Food</p>";
             $emailService->setTo($email);
             $emailService->setSubject($subject);
             $emailService->setMessage($message);
@@ -431,6 +431,7 @@ class AuthController extends BaseController
         $session->remove('user');
         return  redirect()->to(base_url(''));
     }
+
 
     /**
      * Sign in or register a user using a Google Identity Services ID token (POST auth/google-token)

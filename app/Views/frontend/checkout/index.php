@@ -18,7 +18,7 @@
             <div class="container">
                 <div class="shopping-cart radius-10 bor sub-bg pe-50">
                     <div class="row">
-                <div class="col-lg-8  col-sm-12">
+                <div class="col-lg-8  col-sm-12 order-2 order-lg-1">
 
 
 
@@ -141,7 +141,7 @@
                     </div>
                     <!--  -->
                 </div>
-                <div class="col-lg-4 col-sm-12">
+                <div class="col-lg-4 col-sm-12 order-1 order-lg-2">
                     <div class="" id="cartSubtotal"> </div>
                 </div>
             </div>

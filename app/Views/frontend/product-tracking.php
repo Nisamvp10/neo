@@ -33,7 +33,7 @@
                   
                  <form action="<?= base_url('track-order') ?>" id="trackOrderForm" method="post">
                     <div class="col-md-12 d-flex align-items-center justify-content-center m-auto w-100">
-                        <div class="form-group w-50 mb-0">
+                        <div class="form-group tracking-input-group mb-0">
                             <input type="number" style="border-radius: 10px 0 0 10px" class="form-control" id="trackingNumber" name="trackingNumber" placeholder="Enter Tracking Number">
                         </div>
                          <div class="">
@@ -95,7 +95,6 @@
             padding: 15px;
         }
     </style>
-</head>
 
 
 <div class="container py-5">
@@ -103,7 +102,7 @@
     <div class="tracking-card">
 
         <!-- Top Info -->
-        <div class="d-flex justify-content-between p-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 p-3">
             <div><strong>Order ID :<span id="orderId"></span></strong> </div>
             <div><strong>Order Date :<span id="orderDate"></span></strong> </div>
         </div>
@@ -111,7 +110,7 @@
         <!-- Gradient Header -->
         <div class="tracking-header">
 
-            <div class="d-flex justify-content-between">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
                 <div>
                     <!-- <strong>ats (amazon transportation services)</strong><br> -->
                     Tracking ID: <span id="awb"></span>

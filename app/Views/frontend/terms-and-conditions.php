@@ -25,8 +25,8 @@
         .terms-hero::before {
             content: "";
             position: absolute;
-            width: 700px;
-            height: 700px;
+            width: min(700px, 140vw);
+            height: min(700px, 140vw);
             right: -250px;
             top: -300px;
 
@@ -41,8 +41,8 @@
         .terms-hero::after {
             content: "";
             position: absolute;
-            width: 500px;
-            height: 500px;
+            width: min(500px, 110vw);
+            height: min(500px, 110vw);
             left: -300px;
             bottom: -350px;
 
@@ -339,6 +339,72 @@
             background: transparent;
             color: var(--cyan);
             box-shadow: 0 0 30px rgba(0, 240, 255, .25);
+        }
+
+        @media (max-width: 991px) {
+            .terms-hero {
+                min-height: 300px;
+                padding: 48px 0;
+            }
+            .terms-section {
+                padding: 56px 0;
+            }
+            .terms-layout {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .terms-sidebar {
+                position: static;
+            }
+            .cta-box {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+                padding: 32px 24px;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .terms-hero {
+                min-height: 240px;
+                padding: 36px 0;
+            }
+            .hero-inner h1 {
+                font-size: clamp(30px, 8.5vw, 42px);
+                margin-bottom: 16px;
+            }
+            .terms-sidebar {
+                padding: 18px 16px;
+            }
+            .terms-nav a {
+                font-size: 12px;
+                padding: 10px 10px;
+            }
+            .intro-card {
+                padding: 20px 18px;
+                margin-bottom: 28px;
+            }
+            .terms-block {
+                padding-bottom: 28px;
+                margin-bottom: 28px;
+            }
+            .terms-block h2 {
+                font-size: 20px;
+            }
+            .terms-block p,
+            .terms-block li {
+                font-size: 13px;
+            }
+            .cta-section {
+                padding: 10px 0 56px;
+            }
+            .cta-box {
+                padding: 24px 18px;
+            }
+            .cta-box h2 {
+                font-size: 22px;
+            }
         }
 
     </style>

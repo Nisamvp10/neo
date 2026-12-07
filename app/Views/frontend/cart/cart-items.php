@@ -180,7 +180,8 @@
     <div class="text-center py-5">
 
         <img src="<?= base_url('assets/images/empty-cart.png') ?>"
-             style="width:180px;"
+             class="img-fluid"
+             style="max-width:180px;"
              alt="Empty Cart">
 
         <h4 class="mt-4">Your Cart is Empty</h4>
