@@ -159,7 +159,7 @@ p {
 
 span {
   display: inline-block;
-  color: var(--bs-form-valid-color);
+  /* color: var(--bs-form-valid-color); */
 }
 
 del {
@@ -12422,6 +12422,7 @@ select {
   .checkout-btn-fix a {
     display: block !important;
     width: 100%;
+    color: var(--white) !important;
   }
 
   /* Sticky button after scrolling */
@@ -12692,18 +12693,18 @@ select {
   }
 
   /* Keep fixed mobile checkout bar anchored cleanly at bottom above safe area */
-  .checkout-btn-fix.is-fixed {
-    top: auto !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-    background: rgba(10, 12, 18, 0.96);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(0, 240, 255, 0.2);
-    z-index: 990;
-  }
+    .checkout-btn-fix.is-fixed {
+        top: auto !important;
+        bottom: 15px !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 88% !important;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        background: rgba(10, 12, 18, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(0, 240, 255, 0.2);
+        z-index: 990;
+    }
 
   [data-theme="light"] .checkout-btn-fix.is-fixed {
     background: rgba(255, 255, 255, 0.96);
@@ -13170,8 +13171,12 @@ select {
   }
 
   .checkout-area .shopping-cart.pe-50 {
-    padding: 18px 14px !important;
+    padding: 18px 0px !important;
   }
+  .checkout__item-left {
+    padding: 30px 10px;
+    border-radius: 10px;
+}
 
   .couponcodeInput {
     font-size: 16px !important;

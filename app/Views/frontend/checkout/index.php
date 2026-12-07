@@ -34,7 +34,7 @@
                             </button>
 
                             <div id="collapseaddress" class="collapse show" data-parent="#accordion">
-                                <div class="card-body">
+                                <div class="card-body p-0 p-md-3">
                                     <!-- create a form here user email address with shipping address -->
                                     <form action="" id="addShippingAddressForm2">
                                         <label class="d-flex justify-content-end logbtn"  data-toggle="modal" data-target="#loginModal">Login</label>

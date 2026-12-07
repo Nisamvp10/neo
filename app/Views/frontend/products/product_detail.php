@@ -228,7 +228,10 @@ $pricedata = findProductPrice($product['id']);
                                                 <input type="text" placeholder="Enter Discount Code">
                                             </div> -->
                                         </div>
-                                            <button type="submit" class="d-block text-center btn-two mt-40" id="cart-btn"><span><i class="fa-solid fa-basket-shopping pe-2"></i>add to cart</span></button>
+                                        <div class="d-sm-flex align-items-center justify-content-between">
+                                            <button type="submit" class="d-block text-center btn-two mt-0 mb-xs-5" id="cart-btn"><span><i class="fa-solid fa-basket-shopping pe-2"></i>add to cart</span></button>
+                                            <!-- <a href="<?=base_url('checkout');?>" class="btn-card-details w-auto" ><span><i class="fa fa-money pe-2"></i>Proceed to Checkout</span></a> -->
+                                           </div>
                                         </form>
                                     </div>
                                 </div>
