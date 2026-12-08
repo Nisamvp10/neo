@@ -14,7 +14,7 @@ family=Anton&
 family=Dancing+Script:wght@400;500;600&
 display=swap" rel="stylesheet">
 <main>
-     <section class="page-banner bg-image pt-130 pb-130 position-relative" data-background="<?=base_url('public/assets/template/assets/images/inner-banner.jpg')?>">
+     <section class="page-banner bg-image d-none pt-130 pb-130 position-relative" data-background="<?=base_url('public/assets/template/assets/images/inner-banner.jpg')?>">
         <div class="bread-overlay"></div>
             <div class="container position-relative z-index-9">
                 <h2 class="wow fadeInUp mb-15" data-wow-duration="1.1s" data-wow-delay=".1s"><?=$pageTitle?></h2>
@@ -27,13 +27,13 @@ display=swap" rel="stylesheet">
             </div>
         </section>
 
-          <section class="shop-single pt-130 pb-130">
+          <section class="shop-single<?= (($product['product_type'] ?? 1) != 1) ? ' neo-custom-shop-single' : ' pt-150 pb-130 '; ?>">
             <div class="container">
                 <!-- product-details area start here -->
                  <?php if( $product['product_type'] == 1): ?>
                     <?= view('frontend/products/product_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages]); ?>
                 <?php else: ?>
-                     <?= view('frontend/products/product_custom_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages]); ?>
+                     <?= view('frontend/products/product_custom_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages,'productFonts' => $productFonts ?? []]); ?>
                 <?php endif ?>
                 <!-- product-details area end here -->
 
@@ -192,9 +192,19 @@ $('#typeofGrapgy').on('keyup change',function(){
     $('.sizeItem').each(function(){
         let width = parseFloat($(this).data('width'));
         let height = parseFloat($(this).data('height'));
-        let newWidth = (width * len).toFixed(1);
-        $(this).find('.sizeText').text(newWidth +' X ' +height);
+        if (isNaN(width) || isNaN(height)) {
+            return;
+        }
+        let rawNewWidth = width * len;
+        let displayWidth = Number.isInteger(rawNewWidth) ? String(rawNewWidth) : rawNewWidth.toFixed(1).replace(/\.0$/, '');
+        let displayHeight = Number.isInteger(height) ? String(height) : height.toFixed(1).replace(/\.0$/, '');
 
+        if ($(this).find('.sizeWidthVal').length) {
+            $(this).find('.sizeWidthVal').text(displayWidth);
+            $(this).find('.sizeHeightVal').text(displayHeight);
+        } else {
+            $(this).find('.sizeText').text(rawNewWidth.toFixed(1) + ' X ' + height);
+        }
     });
 
 
@@ -296,6 +306,47 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
             {
                 drawText();
             }
+
+            if ($('#neoCustomDetailRoot').length) {
+                calculatePrice();
+            }
+        });
+
+        // Prevent add-on info icon click from toggling the checkbox and show add-on details
+        $(document).on('click', '.js-addon-info-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            let info = $(this).data('info');
+            if (info) {
+                if (typeof toastr !== 'undefined') {
+                    toastr.info(info, 'Add-On Info', { timeOut: 3000 });
+                } else {
+                    alert(info);
+                }
+            }
+        });
+
+        // Enlarged canvas lightbox for PREVIEW link
+        $(document).on('click', '#neoPreviewFocusBtn', function (e) {
+            const c = document.getElementById('canvas');
+            const modal = document.getElementById('neoPreviewModal');
+            const modalImg = document.getElementById('neoPreviewModalImg');
+            if (c && modal && modalImg) {
+                e.preventDefault();
+                drawText();
+                try {
+                    modalImg.src = c.toDataURL('image/png');
+                    modal.classList.add('is-open');
+                } catch (err) {
+                    c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+
+        $(document).on('click', '#neoPreviewModalClose, #neoPreviewModal', function (e) {
+            if (e.target === this || e.target.id === 'neoPreviewModalClose') {
+                $('#neoPreviewModal').removeClass('is-open');
+            }
         });
 
         function loadBackground(imageUrl)
@@ -321,8 +372,11 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
         let text =
             $('#typeofGrapgy').val().trim() || 'Neon Preview';
 
-        let font =
-            $('.fontRadio:checked').data('font') || 'Arial';
+        let checkedFont = $('.fontRadio:checked');
+        let rawFont = checkedFont.data('css-font') || checkedFont.data('font') || 'Arial';
+        let fontSpec = (String(rawFont).indexOf("'") !== -1 || String(rawFont).indexOf('"') !== -1 || String(rawFont).indexOf(',') !== -1)
+            ? rawFont
+            : "'" + rawFont + "'";
 
         let color =
             $('.colorRadio:checked').data('color') || '#00ffff';
@@ -345,7 +399,7 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
 
         while(fontSize > 20)
         {
-            ctx.font =fontSize +"px '" +font +"'";
+            ctx.font = fontSize + "px " + fontSpec;
 
             if(ctx.measureText(text).width <= maxWidth)
             {

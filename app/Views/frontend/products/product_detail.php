@@ -102,7 +102,7 @@ $pricedata = findProductPrice($product['id']);
     cursor:pointer;
 }
 </style>
-<div class="product-details-single pb-40">
+<div class="product-details-single pb-40 d-none">
     <div class="row g-4">
         <div class="col-lg-5">
             <div class="image img">
@@ -129,7 +129,7 @@ $pricedata = findProductPrice($product['id']);
         </div>
         <div class="col-lg-7">
             <div class="content h24">
-                <h3 class="pb-2 primary-color"><?= $product['product_title'] ?? ''; ?></h3>
+                <h3 class="pb-2 primary-color"><?= $product['product_title'] ?? ''; ?> 123 </h3>
                 <div class="star primary-color pb-2">
                     <span><i class="fa-solid fa-star sm-font"></i></span>
                     <span><i class="fa-solid fa-star sm-font"></i></span>
@@ -139,11 +139,11 @@ $pricedata = findProductPrice($product['id']);
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between">
 
-                                    <h2 class="pb-3" id="productSellingPrice"><?= money_format_custom($pricedata['salesPrice']); ?></h2>
+                                    <h2 class="custTitle" id="productSellingPrice"><?= money_format_custom($pricedata['salesPrice']); ?></h2>
                                     <?=($pricedata['discountAmount'] >0 ?'<span class="pb-3 text-decoration-line-through total_price" id="productPrice">'.money_format_custom($pricedata['price']).'</span>'  :'') ;?>
                                 </div>
-                                <h4 class="pb-2 primary-color">Product Description</h4>
-                                <p class="text-justify mb-10">
+                                <!-- <h4 class="pb-2 primary-color">Product Description</h4> -->
+                                <p class="text-justify mb-10 d-none">
                                     <?= $product['short_description'] ?? ''; ?>
                                  </p>
                               
