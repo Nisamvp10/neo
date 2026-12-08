@@ -53,7 +53,7 @@ if ($comparePrice > 0) {
 }
 $pricedata = findProductPrice($product['id']);
 
-// Map common neon font names cleanly so font selector tiles and canvas render authentic distinct styles
+// Decorative fonts are loaded strictly for the live neon-sign text customizer preview (.neo-font-btn & #canvas)
 $fontFamilyMap = [
     'passionate' => "'Passionate', 'Great Vibes', cursive",
     'delight'    => "'Delight', 'Dancing Script', cursive",
@@ -77,7 +77,7 @@ $resolveFontFamily = static function (string $fontName) use ($fontFamilyMap): st
     if (isset($fontFamilyMap[$normalized])) {
         return $fontFamilyMap[$normalized];
     }
-    return "'" . addslashes($fontName) . "', 'Poppins', sans-serif";
+    return "'" . addslashes($fontName) . "', sans-serif";
 };
 
 $formatDimension = static function ($val): string {
@@ -92,9 +92,25 @@ $formatDimension = static function ($val): string {
 };
 ?>
 
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bebas+Neue&family=Caveat:wght@600&family=Cinzel:wght@600&family=Dancing+Script:wght@600&family=Lobster&family=Orbitron:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bebas+Neue&family=Caveat:wght@600&family=Cinzel:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Orbitron:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;1,600&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet">
 
 <style>
+    @font-face {
+        font-family: 'Delight';
+        src: url('<?= base_url('public/assets/template/assets/fonts/Delight.ttf'); ?>') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: 'Passionate';
+        src: url('<?= base_url('public/assets/template/assets/fonts/Passionate.woff2'); ?>') format('woff2'),
+             url('<?= base_url('public/assets/template/assets/fonts/Passionate.woff'); ?>') format('woff'),
+             url('<?= base_url('public/assets/template/assets/fonts/Passionate.ttf'); ?>') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }
 <?php if (!empty($productFonts)): ?>
     <?php foreach ($productFonts as $fontItem):
         $uploadedFont = trim((string) ($fontItem['font_file'] ?? ''));
@@ -110,27 +126,48 @@ $formatDimension = static function ($val): string {
     <?php endif; endforeach; ?>
 <?php endif; ?>
 
-    /* Strictly scoped to Product Custom Details Page only */
+    /* Product Custom Details Page — Neon Stories Color Palette + Reference Hierarchy */
     .shop-single.neo-custom-shop-single {
-        background: #000000 !important;
-        color: #ffffff;
-        padding: 44px 0 72px !important;
+        background: #05080D !important;
+        color: #FFFFFF;
+        padding: 48px 0 70px !important;
+        font-family: var(--font-body);
+    }
+
+    [data-theme="light"] .shop-single.neo-custom-shop-single {
+        background: #F1F5F9 !important;
+        color: #05080D;
     }
 
     #neoCustomDetailRoot {
-        color: #ffffff;
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 22.4px;
+        font-weight: 400;
+        color: #FFFFFF;
     }
 
+    [data-theme="light"] #neoCustomDetailRoot {
+        color: #05080D;
+    }
+
+    /* Live Preview Card (Dark backdrop preserved for glowing neon sign visibility) */
     #neoCustomDetailRoot .neo-cust-preview-box {
         margin-top: 0;
         padding: 0;
-        border: none;
-        border-radius: 10px;
-        background: #07070a;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        background: #05080D;
         overflow: hidden;
         position: sticky;
         top: 132px;
         width: 100%;
+        box-shadow: 0 12px 32px rgba(5, 8, 13, 0.35);
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-preview-box {
+        border-color: #CBD5E1;
+        box-shadow: 0 12px 32px rgba(5, 8, 13, 0.12);
     }
 
     #neoCustomDetailRoot #canvas {
@@ -138,78 +175,128 @@ $formatDimension = static function ($val): string {
         max-width: 100% !important;
         height: auto !important;
         display: block;
-        border-radius: 10px;
+        border-radius: 16px;
     }
 
+    /* Typography Hierarchy */
     #neoCustomDetailRoot .neo-cust-title {
-        font-family: 'Poppins', var(--montserrat), sans-serif;
-        font-size: clamp(24px, 2.4vw, 30px);
+        font-family: var(--font-heading);
+        font-size: clamp(28px, 2.8vw, 32px);
+        line-height: 36px;
         font-weight: 700;
-        line-height: 1.2;
-        color: #ffffff !important;
-        margin: 0 0 6px;
+        color: #FFFFFF !important;
+        margin: 0 0 12px;
+        text-transform: none;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-title {
+        color: #05080D !important;
+    }
+
+    /* Trust Signals & Rating Strip near Title */
+    #neoCustomDetailRoot .neo-cust-trust-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
     }
 
     #neoCustomDetailRoot .neo-cust-rating-row {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 6px;
     }
 
     #neoCustomDetailRoot .neo-cust-stars {
         display: inline-flex;
         align-items: center;
-        gap: 2px;
+        gap: 3px;
         color: #f5b50a;
         font-size: 13px;
     }
 
     #neoCustomDetailRoot .neo-cust-review-text {
-        color: #e2e8f0;
-        font-size: 12.5px;
-        font-weight: 600;
+        color: #94A3B8;
+        font-size: 13px;
+        line-height: 19.6px;
+        font-weight: 500;
     }
 
+    #neoCustomDetailRoot .neo-trust-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 4px;
+        background: rgba(12, 159, 159, 0.14);
+        border: 1px solid rgba(55, 177, 166, 0.45);
+        color: #1CE8E8;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-trust-badge {
+        background: rgba(12, 159, 159, 0.1);
+        color: #0C9F9F;
+        border-color: rgba(12, 159, 159, 0.35);
+    }
+
+    /* Price Block */
     #neoCustomDetailRoot .neo-cust-price-row {
         display: flex;
         align-items: baseline;
-        gap: 10px;
-        margin-bottom: 16px;
+        gap: 12px;
+        margin-bottom: 24px;
     }
 
     #neoCustomDetailRoot .neo-cust-price {
-        color: #16c74c !important;
-        font-size: 19px;
+        font-family: var(--font-heading);
+        color: #37B1A6 !important;
+        font-size: 24px;
+        line-height: 28px;
         font-weight: 700;
-        line-height: 1.2;
         margin: 0;
     }
 
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-price {
+        color: #0C9F9F !important;
+    }
+
     #neoCustomDetailRoot .neo-cust-compare-price {
-        color: #94a3b8;
-        font-size: 14px;
+        color: #94A3B8;
+        font-size: 15px;
+        line-height: 22.4px;
+        font-weight: 400;
         text-decoration: line-through;
     }
 
+    /* Spacing & Field Groups (Base 4px: 12 / 15 / 20 / 24) */
     #neoCustomDetailRoot .neo-cust-field-block {
-        margin-bottom: 18px;
+        margin-bottom: 24px;
     }
 
     #neoCustomDetailRoot .neo-cust-label-row {
         display: flex;
         align-items: center;
-        gap: 7px;
-        margin-bottom: 8px;
+        gap: 8px;
+        margin-bottom: 12px;
     }
 
     #neoCustomDetailRoot .neo-cust-label {
         display: block;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #ffffff;
-        margin: 0 0 8px;
-        letter-spacing: 0.1px;
+        font-family: var(--font-body);
+        font-size: 13px;
+        line-height: 19.6px;
+        font-weight: 500;
+        color: #FFFFFF;
+        margin: 0 0 12px;
+        text-transform: none;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-label {
+        color: #05080D;
     }
 
     #neoCustomDetailRoot .neo-cust-label-row .neo-cust-label {
@@ -217,82 +304,110 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .neo-info-help {
-        width: 17px;
-        height: 17px;
-        border-radius: 50%;
-        background: #ffffff;
-        color: #000000;
+        width: 18px;
+        height: 18px;
+        border-radius: 99px;
+        background: #334155;
+        color: #FFFFFF;
         font-size: 11px;
-        font-weight: 800;
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: help;
         flex-shrink: 0;
+        transition: all 0.25s ease-in-out;
     }
 
+    #neoCustomDetailRoot .neo-info-help:hover {
+        background: #0C9F9F;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-info-help {
+        background: #CBD5E1;
+        color: #05080D;
+    }
+
+    /* Custom Text Input */
     #neoCustomDetailRoot .neo-cust-textarea {
         width: 100%;
-        min-height: 82px;
-        background: #000000;
-        border: 1px solid rgba(255, 255, 255, 0.78);
-        border-radius: 7px;
-        color: #ffffff;
-        padding: 12px 14px;
+        min-height: 84px;
+        background: rgba(15, 20, 30, 0.72);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        color: #FFFFFF;
+        padding: 15px 16px;
+        font-family: var(--font-body);
         font-size: 15px;
-        line-height: 1.4;
+        line-height: 22.4px;
+        font-weight: 400;
         outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        transition: all 0.25s ease-in-out;
         resize: vertical;
         cursor: text;
     }
 
     #neoCustomDetailRoot .neo-cust-textarea::placeholder {
-        color: rgba(255, 255, 255, 0.42);
+        color: #94A3B8;
     }
 
     #neoCustomDetailRoot .neo-cust-textarea:focus {
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 2px rgba(147, 0, 245, 0.28);
+        border-color: #1CE8E8;
+        box-shadow: 0 0 18px rgba(28, 232, 232, 0.35);
     }
 
-    /* Pick Your Font Scrollable Grid */
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-textarea {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+        color: #05080D;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-textarea:focus {
+        border-color: #0C9F9F;
+        box-shadow: 0 0 14px rgba(12, 159, 159, 0.25);
+    }
+
+    /* Pick Your Font Scrollable Grid (Decorative fonts kept strictly inside preview tiles) */
     #neoCustomDetailRoot .neo-fonts-scroll-box {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 9px;
-        max-height: 238px;
+        gap: 12px;
+        max-height: 244px;
         overflow-y: auto;
         padding-right: 8px;
     }
 
     #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar {
-        width: 3px;
+        width: 4px;
     }
 
     #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.08);
+        background: #334155;
         border-radius: 4px;
     }
 
     #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar-thumb {
-        background: #84cc16;
+        background: #0BABAB;
         border-radius: 4px;
     }
 
+    [data-theme="light"] #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar-track {
+        background: #E2E8F0;
+    }
+
     #neoCustomDetailRoot .font-style.neo-font-btn {
-        background: #000000;
-        border: 1px solid rgba(255, 255, 255, 0.72);
-        border-radius: 6px;
-        min-height: 38px;
-        padding: 6px 8px;
+        background: #05080D;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        min-height: 44px;
+        padding: 8px 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
         cursor: pointer;
-        transition: all 0.2s ease;
-        color: #ffffff;
+        transition: all 0.25s ease-in-out;
+        color: #FFFFFF;
         overflow: hidden;
     }
 
@@ -301,8 +416,8 @@ $formatDimension = static function ($val): string {
         cursor: pointer;
         width: 100%;
         color: inherit;
-        font-size: 14px;
-        line-height: 1.15;
+        font-size: 15px;
+        line-height: 1.2;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -310,14 +425,24 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .font-style.neo-font-btn:hover {
-        border-color: #c084fc;
+        border-color: #37B1A6;
     }
 
     #neoCustomDetailRoot .font-style.neo-font-btn.active {
-        background: var(--primary-color) !important;
-        border-color: var(--primary-glow) !important;
-        color: #ffffff !important;
-        box-shadow: 0 0 14px rgba(147, 0, 245, 0.45);
+        background: #0C9F9F !important;
+        border-color: #1CE8E8 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 0 16px rgba(28, 232, 232, 0.35);
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .font-style.neo-font-btn {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+        color: #05080D;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .font-style.neo-font-btn:hover {
+        border-color: #0C9F9F;
     }
 
     /* Colour Swatches */
@@ -325,297 +450,438 @@ $formatDimension = static function ($val): string {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 9px;
-        margin-top: 2px;
+        gap: 12px;
+        margin-top: 4px;
     }
 
     #neoCustomDetailRoot .neo-color-swatch {
-        width: 28px !important;
-        height: 28px !important;
-        border-radius: 50% !important;
-        border: 2px solid rgba(255, 255, 255, 0.28) !important;
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 99px !important;
+        border: 2px solid #334155 !important;
         cursor: pointer;
         display: inline-block;
-        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        transition: all 0.25s ease-in-out;
         position: relative;
         margin: 0;
     }
 
+    [data-theme="light"] #neoCustomDetailRoot .neo-color-swatch {
+        border-color: #CBD5E1 !important;
+    }
+
     #neoCustomDetailRoot .neo-color-swatch:hover {
-        transform: scale(1.1);
+        transform: scale(1.08);
+        border-color: #37B1A6 !important;
     }
 
     #neoCustomDetailRoot .neo-color-swatch.active {
-        border: 2.5px solid #ffffff !important;
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 0 12px rgba(255, 255, 255, 0.45);
-        transform: scale(1.12);
+        border: 2.5px solid #FFFFFF !important;
+        box-shadow: 0 0 0 2px #0C9F9F, 0 0 14px rgba(28, 232, 232, 0.35);
+        transform: scale(1.1);
     }
 
     /* Size Selector 3-Column Card Grid */
     #neoCustomDetailRoot .neo-size-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
+        gap: 12px;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-size-card {
-        background: #000000;
-        border: 1px solid #ffffff;
-        border-radius: 6px;
+        background: #05080D;
+        border: 1px solid #334155;
+        border-radius: 12px;
         padding: 0;
         margin: 0;
         overflow: hidden;
         cursor: pointer;
-        transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+        transition: all 0.25s ease-in-out;
         display: block;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-size-card:hover {
-        transform: translateY(-1px);
-        border-color: #d8b4fe;
+        border-color: #37B1A6;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-size-card.active {
-        background: #000000;
-        border-color: var(--primary-glow);
-        box-shadow: 0 0 12px rgba(0, 229, 245, 0.35);
+        background: #05080D;
+        border-color: #1CE8E8;
+        box-shadow: 0 0 16px rgba(28, 232, 232, 0.35);
     }
 
     #neoCustomDetailRoot .neo-size-card-head {
-        background: #ffffff;
-        color: #000000;
+        background: rgba(255, 255, 255, 0.94);
+        color: #05080D;
         text-align: center;
+        font-family: var(--font-body);
         font-size: 13px;
-        font-weight: 700;
-        padding: 6px 8px;
-        line-height: 1.2;
-        transition: background 0.2s ease, color 0.2s ease;
+        line-height: 19.6px;
+        font-weight: 600;
+        padding: 8px 10px;
+        transition: all 0.25s ease-in-out;
+        text-transform: none;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-size-card.active .neo-size-card-head {
-        background: var(--primary-color);
-        color: #ffffff;
+        background: #0C9F9F;
+        color: #FFFFFF;
     }
 
     #neoCustomDetailRoot .neo-size-card-row {
         text-align: center;
-        padding: 6px 8px;
-        font-size: 12px;
+        padding: 8px 10px;
+        font-size: 13px;
+        line-height: 19.6px;
         font-weight: 500;
-        color: #ffffff;
-        border-top: 1px solid rgba(255, 255, 255, 0.38);
-        line-height: 1.3;
+        color: #FFFFFF;
+        border-top: 1px solid #334155;
     }
 
-    /* Add Ons 2-Column Grid */
+    [data-theme="light"] #neoCustomDetailRoot .board-size-list.neo-size-card {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .board-size-list.neo-size-card.active {
+        background: #FFFFFF;
+        border-color: #0C9F9F;
+        box-shadow: 0 0 16px rgba(28, 232, 232, 0.35);
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-size-card-head {
+        background: #E2E8F0;
+        color: #05080D;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-size-card-row {
+        color: #05080D;
+        border-top-color: #E2E8F0;
+    }
+
+    /* Add-ons 2-Column Card Grid */
     #neoCustomDetailRoot .addOn-wrap.neo-addon-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 2px;
+        gap: 12px;
+        margin-top: 4px;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card {
-        background: #000000;
-        border: 1px solid rgba(255, 255, 255, 0.78);
-        border-radius: 6px;
-        padding: 10px 30px 10px 12px;
+        background: #05080D;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 12px 34px 12px 15px;
         margin: 0;
         display: flex;
         align-items: flex-start;
-        gap: 10px;
+        gap: 12px;
         position: relative;
         cursor: pointer;
-        transition: all 0.2s ease;
-        min-height: 54px;
+        transition: all 0.25s ease-in-out;
+        min-height: 58px;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card:hover {
-        border-color: #c084fc;
+        border-color: #37B1A6;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card.active {
-        background: rgb(0 188 212 / 14%);
-        border-color: var(--primary-color);
-        color: #ffffff;
-        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
+        background: rgba(12, 159, 159, 0.14);
+        border-color: #1CE8E8;
+        color: #FFFFFF;
+        box-shadow: 0 0 16px rgba(55, 177, 166, 0.51);
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .board-size-list.neo-addon-card {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .board-size-list.neo-addon-card.active {
+        background: rgba(12, 159, 159, 0.08);
+        border-color: #0C9F9F;
+        color: #05080D;
     }
 
     #neoCustomDetailRoot .neo-addon-radio {
-        width: 15px;
-        height: 15px;
-        border-radius: 50%;
-        border: 1.5px solid #ffffff;
+        width: 16px;
+        height: 16px;
+        border-radius: 99px;
+        border: 1.5px solid #94A3B8;
         margin-top: 2px;
         flex-shrink: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s ease;
+        transition: all 0.25s ease-in-out;
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card.active .neo-addon-radio {
-        border-color: var(--primary-glow);
-        background: var(--primary-color);
-        box-shadow: inset 0 0 0 3px #000000;
+        border-color: #1CE8E8;
+        background: #0C9F9F;
+        box-shadow: inset 0 0 0 3px #05080D;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .board-size-list.neo-addon-card.active .neo-addon-radio {
+        border-color: #0C9F9F;
+        box-shadow: inset 0 0 0 3px #FFFFFF;
     }
 
     #neoCustomDetailRoot .neo-addon-body {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
     }
 
     #neoCustomDetailRoot .neo-addon-name {
-        color: #ffffff;
-        font-size: 12.5px;
+        color: #FFFFFF;
+        font-size: 13px;
+        line-height: 19.6px;
         font-weight: 500;
-        line-height: 1.3;
         margin: 0;
     }
 
     #neoCustomDetailRoot .neo-addon-price {
-        color: #e2e8f0;
-        font-size: 12px;
+        color: #94A3B8;
+        font-size: 13px;
+        line-height: 19.6px;
         font-weight: 600;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-addon-name {
+        color: #05080D;
     }
 
     #neoCustomDetailRoot .neo-addon-info {
         position: absolute;
-        right: 8px;
-        bottom: 8px;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: var(--primary-color);
-        color: #ffffff;
-        font-size: 10px;
-        font-weight: 700;
+        right: 10px;
+        bottom: 10px;
+        width: 18px;
+        height: 18px;
+        border-radius: 99px;
+        background: #0C9F9F;
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         border: none;
         padding: 0;
+        transition: all 0.25s ease-in-out;
     }
 
-    /* Bottom Preview Link, Quantity & Add to Cart */
+    /* Bottom Action Row: Secondary text link + ONE Primary Teal CTA + Trust Strip */
     #neoCustomDetailRoot .neo-cust-bottom-bar {
-        margin-top: 14px;
+        margin-top: 20px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 15px;
     }
 
     #neoCustomDetailRoot .neo-preview-link {
-        display: inline-block;
-        color: #ffffff;
-        font-size: 12.5px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #94A3B8;
+        font-family: var(--font-body);
+        font-size: 13px;
+        line-height: 19.6px;
+        font-weight: 500;
         text-decoration: underline;
-        text-underline-offset: 3px;
+        text-underline-offset: 4px;
         cursor: pointer;
         align-self: flex-start;
+        transition: all 0.25s ease-in-out;
+        text-transform: none;
     }
 
     #neoCustomDetailRoot .neo-preview-link:hover {
-        color: #c084fc;
+        color: #1CE8E8;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-preview-link:hover {
+        color: #0C9F9F;
     }
 
     #neoCustomDetailRoot .neo-cust-cta-row {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 15px;
         flex-wrap: wrap;
+    }
+
+    #neoCustomDetailRoot .cart-quantity {
+        padding-right: 0;
     }
 
     #neoCustomDetailRoot .cart-quantity .quantity {
         display: inline-flex;
         align-items: center;
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        border-radius: 8px;
+        border: 1px solid #334155;
+        border-radius: 99px;
         overflow: hidden;
-        background: #0a0a0d;
+        background: #05080D;
+        height: 48px;
     }
 
     #neoCustomDetailRoot .cart-quantity .quantity input[type="button"] {
-        width: 40px;
-        height: 44px;
+        width: 42px;
+        height: 48px;
         background: transparent;
         border: none;
-        color: #ffffff;
+        color: #FFFFFF;
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
+        transition: all 0.25s ease-in-out;
+    }
+
+    #neoCustomDetailRoot .cart-quantity .quantity input[type="button"]:hover {
+        color: #1CE8E8;
     }
 
     #neoCustomDetailRoot .cart-quantity .quantity input.qty {
-        width: 46px;
-        height: 44px;
+        width: 44px;
+        height: 48px;
         background: transparent;
         border: none;
-        border-left: 1px solid rgba(255, 255, 255, 0.2);
-        border-right: 1px solid rgba(255, 255, 255, 0.2);
-        color: #ffffff;
+        border-left: 1px solid #334155;
+        border-right: 1px solid #334155;
+        color: #FFFFFF;
         text-align: center;
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 0;
     }
 
+    [data-theme="light"] #neoCustomDetailRoot .cart-quantity .quantity {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .cart-quantity .quantity input[type="button"],
+    [data-theme="light"] #neoCustomDetailRoot .cart-quantity .quantity input.qty {
+        color: #05080D;
+        border-color: #E2E8F0;
+    }
+
+    /* Single Dominant Primary CTA */
     #neoCustomDetailRoot .neo-cust-add-btn {
-        flex: 1 1 220px;
-        min-height: 46px;
+        flex: 1 1 240px;
+        min-height: 48px;
+        padding: 12px 24px;
         border: none;
-        border-radius: 8px;
-        background: var(--primary-color);
-        color: #ffffff;
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
+        border-radius: 99px;
+        background: #0C9F9F;
+        color: #FFFFFF;
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 22.4px;
+        font-weight: 600;
+        text-transform: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
+        transition: all 0.25s ease-in-out;
+        box-shadow: 0 6px 20px rgba(55, 177, 166, 0.51);
         margin-top: 0 !important;
     }
 
     #neoCustomDetailRoot .neo-cust-add-btn:hover {
-        background: var(--primary-glow);
-        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
+        background: #0BABAB;
+        box-shadow: 0 0 18px rgba(28, 232, 232, 0.35);
     }
 
-    /* Tabs compatibility inside dark customizer page */
+    /* Trust Signals Bar Below CTA */
+    #neoCustomDetailRoot .neo-cust-trust-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+        padding-top: 20px;
+        border-top: 1px solid #334155;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-cust-trust-grid {
+        border-top-color: #E2E8F0;
+    }
+
+    #neoCustomDetailRoot .neo-trust-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid #334155;
+        background: rgba(15, 20, 30, 0.5);
+        font-size: 13px;
+        line-height: 19.6px;
+        font-weight: 500;
+        color: #CBD5E1;
+    }
+
+    #neoCustomDetailRoot .neo-trust-item i {
+        color: #37B1A6;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-trust-item {
+        background: #FFFFFF;
+        border-color: #E2E8F0;
+        color: #05080D;
+    }
+
+    [data-theme="light"] #neoCustomDetailRoot .neo-trust-item i {
+        color: #0C9F9F;
+    }
+
+    /* Tabs compatibility inside customizer page */
     .shop-single.neo-custom-shop-single .shop-singe-tab {
         margin-top: 48px;
     }
 
     .shop-single.neo-custom-shop-single .shop-singe-tab .nav-pills {
-        border-color: rgba(255, 255, 255, 0.16);
+        border-color: #334155;
     }
 
     .shop-single.neo-custom-shop-single .shop-singe-tab .nav-link h4 {
-        color: #94a3b8;
+        color: #94A3B8;
+        font-family: var(--font-heading);
     }
 
     .shop-single.neo-custom-shop-single .shop-singe-tab .nav-link.active h4 {
-        color: #ffffff;
+        color: #1CE8E8;
     }
 
     .shop-single.neo-custom-shop-single .shop-singe-tab .tab-content p {
-        color: #cbd5e1;
+        color: #CBD5E1;
+        font-size: 15px;
+        line-height: 22.4px;
+    }
+
+    [data-theme="light"] .shop-single.neo-custom-shop-single .shop-singe-tab .nav-pills {
+        border-color: #CBD5E1;
+    }
+
+    [data-theme="light"] .shop-single.neo-custom-shop-single .shop-singe-tab .nav-link.active h4 {
+        color: #0C9F9F;
+    }
+
+    [data-theme="light"] .shop-single.neo-custom-shop-single .shop-singe-tab .tab-content p {
+        color: #334155;
     }
 
     /* Enlarged Preview Modal */
     .neo-preview-modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.85);
+        background: rgba(5, 8, 13, 0.85);
         backdrop-filter: blur(6px);
         z-index: 9999;
         display: none;
@@ -632,11 +898,11 @@ $formatDimension = static function ($val): string {
         position: relative;
         max-width: 780px;
         width: 100%;
-        background: #0a0a0f;
-        border: 1px solid rgba(168, 85, 247, 0.5);
-        border-radius: 14px;
+        background: #05080D;
+        border: 1px solid #37B1A6;
+        border-radius: 16px;
         padding: 16px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        box-shadow: 0 0 18px rgba(28, 232, 232, 0.35);
     }
 
     .neo-preview-modal-close {
@@ -645,21 +911,27 @@ $formatDimension = static function ($val): string {
         right: 12px;
         width: 38px;
         height: 38px;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background: rgba(0, 0, 0, 0.75);
-        color: #ffffff;
+        border-radius: 99px;
+        border: 1px solid #334155;
+        background: rgba(5, 8, 13, 0.85);
+        color: #FFFFFF;
         font-size: 18px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: all 0.25s ease-in-out;
+    }
+
+    .neo-preview-modal-close:hover {
+        border-color: #1CE8E8;
+        color: #1CE8E8;
     }
 
     .neo-preview-modal-img {
         width: 100%;
         height: auto;
-        border-radius: 10px;
+        border-radius: 12px;
         display: block;
     }
 
@@ -672,7 +944,7 @@ $formatDimension = static function ($val): string {
 
     @media (max-width: 575px) {
         .shop-single.neo-custom-shop-single {
-            padding: 28px 0 56px !important;
+            padding: 32px 0 48px !important;
         }
 
         #neoCustomDetailRoot .neo-fonts-scroll-box {
@@ -687,15 +959,16 @@ $formatDimension = static function ($val): string {
 
         #neoCustomDetailRoot .neo-size-card-head {
             font-size: 12px;
-            padding: 5px 4px;
+            padding: 6px 4px;
         }
 
         #neoCustomDetailRoot .neo-size-card-row {
-            font-size: 11px;
-            padding: 5px 4px;
+            font-size: 12px;
+            padding: 6px 4px;
         }
 
-        #neoCustomDetailRoot .addOn-wrap.neo-addon-grid {
+        #neoCustomDetailRoot .addOn-wrap.neo-addon-grid,
+        #neoCustomDetailRoot .neo-cust-trust-grid {
             grid-template-columns: 1fr;
         }
     }
@@ -734,17 +1007,28 @@ $formatDimension = static function ($val): string {
         <!-- Right Column: Custom Neon Configuration Panel -->
         <div class="col-lg-6">
             <div class="content">
-                <h1 class="neo-cust-title"><?= esc($product['product_title'] ?? 'Customise Neon Sign'); ?></h1>
+                <h1 class="neo-cust-title"><?= esc($product['product_title'] ?? 'Customise neon sign'); ?></h1>
 
-                <div class="neo-cust-rating-row">
-                    <div class="neo-cust-stars" aria-label="5 out of 5 stars">
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
+                <!-- Trust Signals Near Product Title -->
+                <div class="neo-cust-trust-top">
+                    <div class="neo-cust-rating-row">
+                        <div class="neo-cust-stars" aria-label="5 out of 5 stars">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <span class="neo-cust-review-text">(5.0 Verified reviews)</span>
                     </div>
-                    <span class="neo-cust-review-text">(5.0)</span>
+                    <span class="neo-trust-badge">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>1 year warranty</span>
+                    </span>
+                    <span class="neo-trust-badge">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Free shipping over ₹1,500</span>
+                    </span>
                 </div>
 
                 <div class="neo-cust-price-row">
@@ -755,20 +1039,20 @@ $formatDimension = static function ($val): string {
                 <form id="cartForm" method="POST" accept-charset="UTF-8" action="<?= site_url('cart/add') ?>">
                     <input type="hidden" name="product_id" value="<?= esc($product['id'] ?? ''); ?>">
 
-                    <!-- 1. Type Your Text* -->
+                    <!-- 1. Type your text* -->
                     <div class="neo-cust-field-block">
-                        <label for="typeofGrapgy" class="neo-cust-label">Type Your Text*</label>
+                        <label for="typeofGrapgy" class="neo-cust-label">Type your text*</label>
                         <textarea class="typeofGrapgy neo-cust-textarea"
                                   id="typeofGrapgy"
                                   rows="2"
                                   name="text"
-                                  placeholder="Type your custom text..."></textarea>
+                                  placeholder="Type your custom neon text..."></textarea>
                     </div>
 
-                    <!-- 2. Pick Your Font* -->
+                    <!-- 2. Pick your font* (Decorative font families scoped only inside live preview options) -->
                     <?php if (!empty($productFonts)): ?>
                         <div class="neo-cust-field-block">
-                            <label class="neo-cust-label">Pick Your Font*</label>
+                            <label class="neo-cust-label">Pick your font*</label>
                             <div class="neo-fonts-scroll-box">
                                 <?php foreach ($productFonts as $fIdx => $font):
                                     $fontName = (string) ($font['font_name'] ?? '');
@@ -796,10 +1080,10 @@ $formatDimension = static function ($val): string {
                         </div>
                     <?php endif; ?>
 
-                    <!-- 3. Select Your Colour* -->
+                    <!-- 3. Select your colour* -->
                     <?php if (!empty($productColor)): ?>
                         <div class="neo-cust-field-block">
-                            <label class="neo-cust-label">Select Your Colour*</label>
+                            <label class="neo-cust-label">Select your colour*</label>
                             <div class="color-wrap neo-color-swatches">
                                 <?php foreach ($productColor as $cIdx => $color):
                                     $isDefaultColor = ($cIdx === 0);
@@ -820,14 +1104,14 @@ $formatDimension = static function ($val): string {
                         </div>
                     <?php endif; ?>
 
-                    <!-- 4. Select Size* -->
+                    <!-- 4. Select size* -->
                     <?php if (!empty($productSize)): ?>
                         <div class="neo-cust-field-block">
                             <div class="neo-cust-label-row">
-                                <label class="neo-cust-label">Select Size*</label>
+                                <label class="neo-cust-label">Select size*</label>
                                 <span class="neo-info-help"
                                       title="Sign width dynamically scales based on the length of your typed text."
-                                      aria-label="Size info">?</span>
+                                      aria-label="Size guide">?</span>
                             </div>
                             <div class="neo-size-grid">
                                 <?php foreach ($productSize as $sIdx => $size):
@@ -857,10 +1141,10 @@ $formatDimension = static function ($val): string {
                         </div>
                     <?php endif; ?>
 
-                    <!-- 5. Add Ons -->
+                    <!-- 5. Add ons -->
                     <?php if (!empty($productAddon)): ?>
                         <div class="neo-cust-field-block">
-                            <label class="neo-cust-label">Add Ons</label>
+                            <label class="neo-cust-label">Add ons</label>
                             <div class="d-grid addOn-wrap neo-addon-grid">
                                 <?php foreach ($productAddon as $addon):
                                     $addonDesc = trim(strip_tags((string) ($addon['description'] ?? '')));
@@ -890,9 +1174,12 @@ $formatDimension = static function ($val): string {
                         </div>
                     <?php endif; ?>
 
-                    <!-- 6. PREVIEW + Qty & Add to Cart -->
+                    <!-- 6. Understated Preview Link + One Dominant Primary CTA -->
                     <div class="neo-cust-bottom-bar">
-                        <a href="#canvas" class="neo-preview-link" id="neoPreviewFocusBtn">PREVIEW</a>
+                        <a href="#canvas" class="neo-preview-link" id="neoPreviewFocusBtn">
+                            <i class="fa-regular fa-eye"></i>
+                            <span>View full preview</span>
+                        </a>
 
                         <div class="neo-cust-cta-row">
                             <div class="cart-quantity">
@@ -905,8 +1192,24 @@ $formatDimension = static function ($val): string {
 
                             <button type="submit" class="neo-cust-add-btn" id="cart-btn">
                                 <i class="fa-solid fa-basket-shopping"></i>
-                                <span>Add to Cart</span>
+                                <span>Add to cart</span>
                             </button>
+                        </div>
+
+                        <!-- Bottom Trust & Assurance Grid -->
+                        <div class="neo-cust-trust-grid">
+                            <div class="neo-trust-item">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>1-year warranty</span>
+                            </div>
+                            <div class="neo-trust-item">
+                                <i class="fa-solid fa-box-open"></i>
+                                <span>Safe insured shipping</span>
+                            </div>
+                            <div class="neo-trust-item">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>Low power LED</span>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -915,10 +1218,10 @@ $formatDimension = static function ($val): string {
     </div>
 </div>
 
-<!-- Enlarged Canvas Preview Lightbox Modal (triggered by PREVIEW link) -->
+<!-- Enlarged Canvas Preview Lightbox Modal (triggered by View full preview) -->
 <div id="neoPreviewModal" class="neo-preview-modal-backdrop" role="dialog" aria-modal="true" aria-label="Neon Preview">
     <div class="neo-preview-modal-dialog">
-        <button type="button" class="neo-preview-modal-close" id="neoPreviewModalClose" aria-label="Close Preview">&times;</button>
-        <img id="neoPreviewModalImg" src="" alt="Neon Live Preview" class="neo-preview-modal-img">
+        <button type="button" class="neo-preview-modal-close" id="neoPreviewModalClose" aria-label="Close preview">&times;</button>
+        <img id="neoPreviewModalImg" src="" alt="Neon live preview" class="neo-preview-modal-img">
     </div>
 </div>

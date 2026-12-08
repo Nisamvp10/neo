@@ -1,88 +1,116 @@
-@import url("https://fonts.googleapis.com/css2?family=Prosto+One&amp;display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&amp;display=swap");
-
-@font-face {
-  font-family: 'Poppins';
-  src: url('../fonts/Poppins-Medium.woff');
-}
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap");
 
 :root,
 :root[data-theme="dark"] {
-  --prosto-one: "Prosto One", sans-serif;
-  --montserrat: "Montserrat", sans-serif;
-  --poppins: 'Poppins', sans-serif;
+  --font-heading: "Stolzl", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Euclid Circular", "Euclid Circular A", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --prosto-one: var(--font-heading);
+  --montserrat: var(--font-heading);
+  --poppins: var(--font-body);
+  --tg-heading-font-family: var(--font-heading);
+  --tg-body-font-family: var(--font-body);
+  --heading-font-style: normal;
+
   --primary-color: #37b1a6;
-  --primary-glow: rgb(11 171 171 / 71%);
-  --secondary-color: #000000;
-  --site-bg: #06080d;
-  --sub-bg: #121622;
-  --card-bg: #121622;
-  --card-bg-gradient: linear-gradient(145deg, rgba(20, 25, 36, 0.95) 0%, rgba(12, 15, 22, 0.98) 100%);
-  --header-bg: #0e111a;
-  --top-header-bg: #080a0f;
-  --nav-bg: #10141e;
+  --primary-teal-deep: #0c9f9f;
+  --primary-teal-bright: #0babab;
+  --primary-cyan: #1ce8e8;
+  --primary-glow: #0284c7;
+  --glow-cyan-soft: 0 0 18px rgba(28, 232, 232, 0.35);
+  --glow-teal-soft: 0 6px 20px rgba(55, 177, 166, 0.51);
+
+  --secondary-color: #05080d;
+  --site-bg: #05080d;
+  --sub-bg: #0f141e;
+  --card-bg: #0f141e;
+  --card-bg-gradient: linear-gradient(145deg, rgba(15, 20, 30, 0.96) 0%, rgba(5, 8, 13, 0.98) 100%);
+  --header-bg: #05080d;
+  --top-header-bg: #05080d;
+  --nav-bg: #0b1019;
   --heading-color: #ffffff;
   --paragraph: #cbd5e1;
   --paragraph-light: #94a3b8;
   --span: #ffffff;
-  --border: #232a3b;
+  --border: #334155;
   --border-light: #334155;
   --white: #ffffff;
-  --black: #06080d;
+  --black: #05080d;
   --footer-color: #94a3b8;
-  --footer-bg: #07090e;
-  --border-1px: 1px solid #232a3b;
-  --border-2px: 2px solid #232a3b;
-  --transition: all 0.3s ease-in-out;
-  --border-6: #232a3b;
+  --footer-bg: #05080d;
+  --border-1px: 1px solid #334155;
+  --border-2px: 2px solid #334155;
+  --transition: all 0.25s ease-in-out;
+  --border-6: #334155;
 
-  --cyan: #00f0ff;
-  --blue: #008cff;
-  --purple: #a000ff;
-  --pink: #ff007f;
-  --white: #ffffff;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 99px;
+
+  --cyan: #1ce8e8;
+  --blue: #0284c7;
+  --purple: #0c9f9f;
+  --pink: #0babab;
   --muted: #94a3b8;
   --container: 1420px;
 
   --bg-light-dark: #09121b;
-  --placeholder-color: #717171;
+  --placeholder-color: #94a3b8;
+  --heading-font-weight: 500;
+  --heading-font-style: normal;
 }
 
 :root[data-theme="light"] {
+  --font-heading: "Stolzl", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Euclid Circular", "Euclid Circular A", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --prosto-one: var(--font-heading);
+  --montserrat: var(--font-heading);
+  --poppins: var(--font-body);
+  --tg-heading-font-family: var(--font-heading);
+  --tg-body-font-family: var(--font-body);
+
   --primary-color: #0c9f9f;
-  --primary-glow: rgba(2, 132, 199, 0.3);
+  --primary-teal-deep: #0c9f9f;
+  --primary-teal-bright: #0babab;
+  --primary-cyan: #1ce8e8;
+  --primary-glow: #0284c7;
+  --glow-cyan-soft: 0 0 18px rgba(28, 232, 232, 0.35);
+  --glow-teal-soft: 0 6px 20px rgba(55, 177, 166, 0.51);
+
   --secondary-color: #ffffff;
-  --site-bg: #f8fafc;
+  --site-bg: #f1f5f9;
   --sub-bg: #ffffff;
   --card-bg: #ffffff;
   --card-bg-gradient: #ffffff;
   --header-bg: #ffffff;
   --top-header-bg: #ffffff;
   --nav-bg: #ffffff;
-  --heading-color: #0f172a;
+  --heading-color: #05080d;
   --paragraph: #334155;
-  --paragraph-light: #64748b;
-  --span: #0f172a;
+  --paragraph-light: #94a3b8;
+  --span: #05080d;
   --border: #e2e8f0;
   --border-light: #cbd5e1;
-  --white: #0f172a;
-  --black: #ffffff;
+  --white: #05080d;
+  --black: #f1f5f9;
   --footer-color: #64748b;
-  --footer-bg: #f8fafc;
+  --footer-bg: #f1f5f9;
   --border-1px: 1px solid #e2e8f0;
-  --border-2px: 2px solid #e2e8f0;
-  --transition: all 0.3s ease-in-out;
+  --border-2px: 2px solid #cbd5e1;
+  --transition: all 0.25s ease-in-out;
   --border-6: #e2e8f0;
 
   --cyan: #0c9f9f;
-  --blue: #0369a1;
-  --purple: #7c3aed;
-  --pink: #db2777;
-  --muted: #64748b;
+  --blue: #0284c7;
+  --purple: #0babab;
+  --pink: #37b1a6;
+  --muted: #94a3b8;
   --container: 1420px;
 
   --bg-light-dark: #f1f5f9;
-  --placeholder-color: #000;
+  --placeholder-color: #94a3b8;
+  --heading-font-weight: 500;
+  --heading-font-style: normal;
 }
 
 * {
@@ -96,12 +124,13 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: var(--poppins);
+  font-family: var(--font-body);
   color: var(--paragraph);
-  background-color: var(--black);
-  line-height: 28px;
+  background-color: var(--site-bg);
+  font-size: 15px;
+  line-height: 22.4px;
   font-weight: 400;
-  text-transform: capitalize;
+  text-transform: none;
 }
 
 h1,
@@ -113,30 +142,48 @@ h6 {
   margin: 0;
   padding: 0;
   color: var(--heading-color);
-  font-family: var(--prosto-one);
+  font-family: var(--font-heading);
+  text-transform: none;
 }
 
-h1 {
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 50px;
+h1,
+.text-xl {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 48px;
 }
 
 h2 {
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 50px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 48px;
 }
 
-h3 {
-  font-size: 24px;
-  font-weight: 400;
+h3,
+.text-lg {
+  font-size: 32px;
+  font-weight: 600;
   line-height: 36px;
 }
 
 h4 {
   font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.text-base {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22.4px;
   font-weight: 400;
+}
+
+.text-sm {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 19.6px;
+  font-weight: 500;
 }
 
 h5 {
@@ -1521,6 +1568,20 @@ input {
 
 .primary-color {
   color: var(--primary-color);
+}
+
+.heading,
+.blockquote,
+.rte h1,
+.rte h2,
+.rte h3,
+.rte h4,
+.rte h5,
+.rte h6,
+.rte blockquote {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
 }
 
 .footer-color {
@@ -7224,8 +7285,12 @@ textarea.form-control-neon {
   font-family: var(--prosto-one), var(--montserrat), sans-serif;
   color: #ffffff;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 700;
+  font-weight: 500;
   margin-top: 8px;
+  letter-spacing: -.8px;
+  line-height: 1.11111;
+  text-transform: capitalize !important;
+  text-transform: capitalize !important;
 }
 
 .premium-controls-wrap {
@@ -7420,6 +7485,7 @@ textarea.form-control-neon {
   transition: color 0.3s ease;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  font-size: 22px;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -12210,8 +12276,8 @@ select {
 }
 
 .neo-custom-shop-single {
-  padding-top: 150px;
-  margin-top: 150px;
+  padding: 48px 0 70px !important;
+  margin-top: 0 !important;
 }
 
 .option-title h3 {
@@ -13387,5 +13453,132 @@ select {
   .neo-chat-quick-btn {
     font-size: 11px;
     padding: 7px 10px;
+  }
+}
+
+/* ==========================================================================
+   NEON STORIES DESIGN SYSTEM NORMALIZATION (REFERENCE TYPOGRAPHY, RADII,
+   SPACING, CLEAN GLOW & SENTENCE CASE)
+   ========================================================================== */
+body,
+p,
+li,
+input,
+textarea,
+select,
+label,
+button {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.section-title,
+.hero-main-title,
+.premium-section-title,
+.neo-cust-title {
+  font-family: var(--font-heading);
+  text-transform: none;
+}
+
+/* Enforce clean sentence case & fast 0.25s transitions on controls */
+.btn-one,
+.btn-one-light,
+.btn-two,
+.btn-card-details,
+.premium-view-all-btn,
+.neo-cust-add-btn,
+.checkoutBtn,
+.hero-btn-group a {
+  border-radius: var(--radius-pill) !important;
+  text-transform: none !important;
+  font-family: var(--font-body);
+  font-weight: 600;
+  transition: var(--transition) !important;
+}
+
+.btn-one,
+.hero-btn-primary,
+.neo-cust-add-btn {
+  background-color: var(--primary-color) !important;
+  color: #ffffff !important;
+  box-shadow: var(--glow-teal-soft);
+}
+
+.btn-one:hover,
+.hero-btn-primary:hover,
+.neo-cust-add-btn:hover {
+  background-color: var(--primary-teal-deep) !important;
+  color: #ffffff !important;
+  box-shadow: var(--glow-cyan-soft);
+}
+
+/* Standardize card & form control radii (12px - 16px) & toned-down glow */
+.premium-product-card,
+.category__item,
+.service-card-item,
+.cart-card,
+.form-wrapper,
+.neo-exit-modal,
+.neo-chat-window {
+  border-radius: var(--radius-lg) !important;
+  transition: var(--transition);
+}
+
+.premium-product-card:hover {
+  box-shadow: 0 12px 28px rgba(5, 8, 13, 0.28), 0 0 18px rgba(28, 232, 232, 0.35) !important;
+}
+
+.badge-premium-pill,
+.badge-discount-pill,
+.neo-trust-badge,
+.section-label {
+  border-radius: var(--radius-sm);
+}
+
+input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select,
+.board-size-list,
+.font-style,
+.cart-card .cart-image img {
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+/* Responsive heading scale preservation below desktop */
+@media (max-width: 991px) {
+
+  h1,
+  h2,
+  .text-xl {
+    font-size: 34px;
+    line-height: 40px;
+  }
+
+  h3,
+  .text-lg {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+
+@media (max-width: 575px) {
+
+  h1,
+  h2,
+  .text-xl {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  h3,
+  .text-lg {
+    font-size: 22px;
+    line-height: 28px;
   }
 }

@@ -149,8 +149,8 @@
                             </a>
 
                             <div class="premium-card-body">
-                                <h4 class="premium-card-title">
-                                    <a href="<?= base_url().'product-details/'.$row->slug;?>"><?=esc($row->product_title)?></a>
+                                <h4 class="premium-card-title ">
+                                    <a class="heading" href="<?= base_url().'product-details/'.$row->slug;?>"><?=esc($row->product_title)?></a>
                                 </h4>
                                 <div class="premium-price-box">
                                     <span class="premium-sales-price"><?=money_format_custom($priceData['salesPrice'])?></span>
@@ -201,7 +201,7 @@
                     class="product__wrp pb-30 mb-65 bor-bottom d-flex flex-wrap align-items-center justify-content-xl-between justify-content-center">
                     <div class="section-header d-flex align-items-center wow fadeInUp" data-wow-delay=".1s">
                         <span class="title-icon mr-10"></span>
-                        <h2>latest arrival products</h2>
+                        <h3 class="premium-section-title mb-0">latest arrival products</h3>
                     </div>
                     <ul class="nav nav-pills mt-4 mt-xl-0">
                         <li class="nav-item wow fadeInUp" data-wow-delay=".1s">
@@ -332,7 +332,7 @@
                             <div class="section-header">
                                 <div class="section-title-icon">
                                     <span class="title-icon mr-10"></span>
-                                    <h2>About Neon Stories</h2>
+                                    <h3 class="premium-section-title mb-0">About Neon Stories</h3>
                                 </div>
                                 <p class="mt-30 mb-55">
                                     Every space has a story to tell, and at Neon Stories, we help you tell yours in bold, vibrant color. We believe that lighting isn't just about illumination; it's about expression, mood, and bringing your unique vision to life. Whether you are looking to elevate your bedroom, energize your workspace, or create an unforgettable backdrop for your next big event, we are here to craft the perfect glowing centerpiece.
@@ -446,7 +446,7 @@
                             </div>
 
                             <!-- Main Title -->
-                            <h2 class="why-choose-title wow fadeInUp" data-wow-delay=".2s">
+                            <h3  class=" wow fadeInUp premium-section-title mb-3" data-wow-delay=".2s">
                                 Why Choose Neon Stories?
                             </h2>
 
@@ -533,9 +533,9 @@
                             <span class="text-uppercase fw-semibold" style="letter-spacing: 2px; color: var(--primary-color); font-size: 13px;">HANDPICKED SPOTLIGHT</span>
                             <span class="title-icon ml-10"></span>
                         </div>
-                        <h2 class="mb-0 wow fadeInUp" data-wow-delay=".2s" style="color: #ffffff; font-weight: 700;">
+                        <h3 class="mb-0 wow fadeInUp premium-section-title" data-wow-delay=".2s" style="color: #ffffff; font-weight: 700;">
                             Featured <span class="primary-color">Neon Collection</span>
-                        </h2>
+                        </h3>
                     </div>
                     <div class="gallery-nav-btns d-flex gap-2 mt-3 mt-md-0 wow fadeInUp" data-wow-delay=".3s">
                         <button type="button" class="gallery-swiper-btn gallery-prev" aria-label="Previous Slide">
@@ -623,7 +623,7 @@
                             </div>
                             <div class="section-header d-flex align-items-center wow fadeInUp" data-wow-delay=".1s">
                                 <span class="title-icon mr-10"></span>
-                                <h2>Customers Speak For Us</h2>
+                                <h3 class="premium-section-title ">Customers Speak For Us</h3>
                             </div>
                         </div>
                         <div class="arry-btn my-3 my-lg-0 d-flex">

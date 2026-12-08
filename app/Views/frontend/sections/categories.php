@@ -2,7 +2,7 @@
         <section class="category-area pt-5 pb-5 bg-light-dark sec-w">
             <div class="container">
                 <div class="sub-title wow fadeInUp text-center mb-65" data-wow-delay=".1s">
-                    <h3><span class="title-icon"></span> our top categories <span class="title-icon"></span>
+                    <h3 class="premium-section-title"><span class="title-icon"></span> our top categories <span class="title-icon"></span>
                     </h3>
                 </div>
                 <div class="swiper category__slider">

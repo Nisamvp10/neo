@@ -38,16 +38,16 @@ display=swap" rel="stylesheet">
                 <!-- product-details area end here -->
 
                 <!-- description review area start here -->
-                <div class="shop-singe-tab">
-                    <ul class="nav nav-pills mb-4 bor-top bor-bottom py-2">
+                <div class="shop-singe-tab pt-4">
+                    <ul class="nav nav-pills mb-4 bor-top bor-bottom py-2 gap-3">
                         <li class="nav-item">
                             <a href="#description" data-bs-toggle="tab" class="nav-link ps-0 pe-3 active">
-                                <h4 class="text-uppercase">description</h4>
+                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">Description</h4>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="#review" data-bs-toggle="tab" class="nav-link">
-                                <h4 class="text-uppercase">What’s in the box?</h4>
+                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">What&rsquo;s in the box?</h4>
                             </a>
                         </li>
                     </ul>

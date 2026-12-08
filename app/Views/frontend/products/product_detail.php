@@ -49,58 +49,54 @@ $pricedata = findProductPrice($product['id']);
 ?>
 
 <style>
-    .board-size-list{
-        padding: 10px;
-        border: 1px #d1d1d1 solid;
-        border-radius: 10px;
-        margin-right: 10px;
+    .board-size-list {
+        padding: 12px 15px;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        margin-right: 12px;
+        transition: all 0.25s ease-in-out;
     }
-    .board-size-list:last-child{
-        margin-right: 0px;
+    .board-size-list:last-child {
+        margin-right: 0;
     }
-    .board-size-list.active{
-        background: #1db3b3;
-        color: #fff;
+    .board-size-list.active {
+        background: #0C9F9F;
+        border-color: #0C9F9F;
+        color: #FFFFFF;
+        box-shadow: 0 0 18px rgba(28, 232, 232, 0.35);
     }
     .addOn-wrap {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin-top: 12px;
-        
     }
-    .color-wrap{
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+    .color-wrap {
+        grid-template-columns: repeat(auto-fit, 36px);
+        justify-content: flex-start;
         gap: 12px;
+        display: grid;
         margin-top: 12px;
     }
-    .color-wrap{
-        grid-template-columns: repeat(auto-fit, 40px);
-        justify-content: flex-start;
-        gap: 8px;
-        display: grid;
-    }
-    .color-wrap .color_list{
-      cursor: pointer;
-        border: 3px solid rgb(var(--section-background, var(--background)));
-        border-radius: var(--color-swatch-border-radius);
-        -webkit-tap-highlight-color: transparent;
-        background-position: center;
-        background-size: cover;
-        width: 35px;
-        height: 35px;
-        display: block;
-        position: relative;
+    .color-wrap .color_list {
+        cursor: pointer;
+        width: 36px;
+        height: 36px;
         display: flex;
         justify-content: center;
         align-items: center;
-        border-radius: 10px;
-        border: 1px #f1f1f1 solid;
+        border-radius: 99px;
+        border: 2px solid #CBD5E1;
+        transition: all 0.25s ease-in-out;
+    }
+    .color-wrap .color_list.active {
+        border-color: #1CE8E8;
+        box-shadow: 0 0 12px rgba(28, 232, 232, 0.35);
     }
     .sizeItem,
-.addonBox,
-.color_list{
-    cursor:pointer;
-}
+    .addonBox,
+    .color_list {
+        cursor: pointer;
+    }
 </style>
 <div class="product-details-single pb-40 d-none">
     <div class="row g-4">
@@ -155,7 +151,7 @@ $pricedata = findProductPrice($product['id']);
                                     <div class="details-area align-items-center">
                                         <?php if(!empty($productSize)):?>
                                         <div class="category flex-wrap mt-4 d-flex py-3 bor-top bor-bottom align-items-center">
-                                            <h4 class="pe-3">Size :</h4>
+                                            <h4 class="pe-3 text-sm mb-0">Size</h4>
                                             <?php foreach($productSize as $key=> $size):?>
                                                 <div class="board-size-list sizeItem <?=($defaultSizeId == $size['id']) ? 'active' : '' ?> ">
                                                 <input class="sizeRadio visually-hidden" type="radio" name="size_id" value="<?= $size['id'] ?? ''; ?>" id=""  <?= ($key == 0) ? 'checked' : '' ?>>
@@ -165,14 +161,14 @@ $pricedata = findProductPrice($product['id']);
                                         <?php endif;?>
                                       <?php if(!empty($productAddon)): ?>
                                         <div class="py-3 bor-bottom">
-                                            <h4 class="pe-3">Add On :</h4>
+                                            <h4 class="pe-3 text-sm mb-0">Add-ons</h4>
 
                                             <div class="d-grid addOn-wrap">
 
                                                 <?php foreach($productAddon as $addon): ?>
                                                     <label class="board-size-list m-0 addonBox primary-hover">
 
-                                                        <p><?= $addon['addon_name'] ?? ''; ?></p>
+                                                        <p class="mb-1"><?= $addon['addon_name'] ?? ''; ?></p>
 
                                                         <small class="d-block">
                                                             <?= money_format_custom($addon['addon_price'] ?? ''); ?>
@@ -191,7 +187,7 @@ $pricedata = findProductPrice($product['id']);
                                         <?php endif; ?>
                                         <?php if(!empty($productColor)):?>
                                         <div class=" py-3 bor-bottom">
-                                            <h4 class="pe-3">Color:</h4>
+                                            <h4 class="pe-3 text-sm mb-0">Color</h4>
                                             <div class="d-grid color-wrap">
                                            <?php foreach($productColor as $color): ?>
                                                 <label class="color_list m-0 primary-hover" style="background-color: <?= $color['color_code'] ?>" data-color="<?= strtolower($color['color_name']) ?>" >
@@ -202,7 +198,7 @@ $pricedata = findProductPrice($product['id']);
                                         </div>
                                         <?php endif;?>
                                         <div class="d-flex flex-wrap align-items-center py-3 bor-bottom">
-                                            <h4 class="pe-3">Share:</h4>
+                                            <h4 class="pe-3 text-sm mb-0">Share</h4>
                                             <div class="social-media">
                                                 <a href="#" class="mx-2 primary-color secondary-hover">
                                                     <i class="fa-brands fa-facebook-f"></i></a>
@@ -229,7 +225,7 @@ $pricedata = findProductPrice($product['id']);
                                             </div> -->
                                         </div>
                                         <div class="d-sm-flex align-items-center justify-content-between">
-                                            <button type="submit" class="d-block text-center btn-two mt-0 mb-xs-5" id="cart-btn"><span><i class="fa-solid fa-basket-shopping pe-2"></i>add to cart</span></button>
+                                            <button type="submit" class="d-block text-center btn-two mt-0 mb-xs-5" id="cart-btn" style="border-radius: 99px; background-color: #0C9F9F; color: #FFFFFF; border-color: #0C9F9F;"><span><i class="fa-solid fa-basket-shopping pe-2"></i>Add to cart</span></button>
                                             <!-- <a href="<?=base_url('checkout');?>" class="btn-card-details w-auto" ><span><i class="fa fa-money pe-2"></i>Proceed to Checkout</span></a> -->
                                            </div>
                                         </form>
