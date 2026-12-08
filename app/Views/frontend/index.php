@@ -223,7 +223,7 @@
                 </div>
                 <div class="tab-content">
                     <div id="latest-item" class="tab-pane fade show active">
-                        <div class="row g-4">
+                        <div class="row g-3 g-sm-4">
 
                             <?php
                                 $rowKey = 0;
@@ -233,13 +233,13 @@
 
                                 if (!empty($getProductList)) {
 
-                                    echo '<div class="row g-4">';
+                                    echo '<div class="row g-3 g-sm-4">';
 
                                     foreach ($getProductList as $row) {
 
                                     $priceData = findProductPrice($row->id);
                             ?>
-                                        <div class="col-xxl-3 col-xl-4 col-md-6 d-flex">
+                                        <div class="col-xxl-3 col-xl-4 col-md-6 d-flex col-6">
                                             <div class="premium-product-card w-100">
                                                 <div class="card-badges">
                                                     <?php 

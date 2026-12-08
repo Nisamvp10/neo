@@ -1,4 +1,4 @@
-<div class="row g-4">
+<div class="row g-2 g-sm-4">
 <?php
     $html = '';
     $rows = 1;
@@ -36,7 +36,7 @@
            }
        ?>
 
-         <div class="col-xxl-3 col-xl-4 col-md-6 d-flex">
+         <div class="col-xxl-3 col-xl-4 col-md-6 d-flex col-6">
             <div class="premium-product-card w-100">
                 <div class="card-badges">
                     <?php if (!empty($discountBadge) && $lowSalePrice > $sellingPrice): ?>
@@ -68,7 +68,7 @@
                         <?php endif; ?>
                     </div>
 
-                    <div class="premium-card-rating">
+                    <div class="premium-card-rating d-none">
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>

@@ -12915,6 +12915,11 @@ select {
     padding-right: 14px;
   }
 
+  .premium-card-title a {
+    font-size: 15px;
+    font-weight: 800 !important;
+  }
+
   .container-custom {
     width: 100%;
   }
@@ -13000,10 +13005,17 @@ select {
   }
 
   .premium-card-image-wrap {
-    height: 215px;
-    /* padding: 16px; */
+    height: auto;
+    padding: 0;
     border-radius: 15px;
     overflow: hidden;
+    margin: 0;
+  }
+
+  .premium-sales-price {
+    color: var(--black, #00ffff);
+    font-size: 13px;
+    font-weight: 700;
   }
 
   .premium-card-title {
@@ -13011,7 +13023,21 @@ select {
   }
 
   .btn-card-details {
-    min-height: 44px;
+    min-height: auto;
+    padding: 5px;
+    font-size: 12px;
+    max-height: 150px;
+  }
+
+  .gallery-featured-area .gallery__content {
+    padding: 18px 5px 0px 5px !important;
+
+  }
+
+  .gallery__item-price .price-sales {
+    color: var(--black, #00ffff);
+    font-size: 14px;
+    font-weight: 700;
   }
 
   .why-portal-wrapper {

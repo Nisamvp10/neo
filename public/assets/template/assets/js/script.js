@@ -113,7 +113,7 @@
 		},
 		breakpoints: {
 			320: {
-				slidesPerView: 1,
+				slidesPerView: 2,
 				spaceBetween: 15,
 			},
 			575: {
@@ -152,9 +152,9 @@
 		},
 		breakpoints: {
 			320: {
-				slidesPerView: 1.2,
+				slidesPerView: 2,
 				spaceBetween: 15,
-				centeredSlides: true,
+				centeredSlides: false,
 			},
 			576: {
 				slidesPerView: 2,
@@ -227,6 +227,9 @@
 				slidesPerView: 3,
 			},
 			500: {
+				slidesPerView: 2,
+			},
+			320: {
 				slidesPerView: 2,
 			},
 		},
