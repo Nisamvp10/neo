@@ -163,15 +163,21 @@ display=swap" rel="stylesheet">
 <script src="<?=base_url('public/assets/js/sweetalert.js');?>"></script>
 
 <script>
+    window.ADMIN_PRODUCT_FONTS = <?= json_encode($fonts ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    if ($('#custom_section').length && !$('#fontsSectionLoaded').length) {
+        $('#custom_section').append('<input type="hidden" id="fontsSectionLoaded" name="fonts_section_loaded" value="0">');
+    }
 
 // PRODUCT TYPE TOGGLE
 $('#product_type').change(function () {
     if ($(this).val() === 'custom') {
         $('#custom_section').show();
         $('#normal_section').hide();
+        $('#fontsSectionLoaded').val('1');
     } else {
         $('#normal_section').show();
         $('#custom_section').hide();
+        $('#fontsSectionLoaded').val('0');
     }
 }).trigger('change');
 
@@ -258,12 +264,14 @@ $('#addAddon').click(function () {
 
  $('#addFont').click(function(){
 
+        $('#fontsSectionLoaded').val('1');
         $('#fontContainer').append(`
 
             <div class="grid grid-cols-5 gap-3 border p-4 rounded-2xl font-item">
 
-             
-                    <select id="fonts" name="fonts[]" class="w-full border p-3 rounded border rounded-xl p-3 font-name" id="fonts">
+                <input type="hidden" name="font_row_id[]" value="">
+                <input type="hidden" name="font_name_fallback[]" value="">
+                <select name="fonts[]" class="w-full border p-3 rounded border rounded-xl p-3 font-name">
                         <option value="">Select Font</option>
                         <?php if(!empty($fonts)) { ?>
                             <?php foreach($fonts as $font) { ?>
@@ -272,9 +280,9 @@ $('#addAddon').click(function () {
                         <?php } ?>
                     </select>
 
-                <input type="number" name="font_base[]" placeholder="Base Price" class="border rounded-xl p-3 font-base">
+                <input type="number" step="any" name="font_base[]" placeholder="Base Price" class="border rounded-xl p-3 font-base">
 
-                <input type="number" name="font_extra[]" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
+                <input type="number" step="any" name="font_extra[]" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
 
                 <input type="file" name="font_file[]" class="border rounded-xl p-2">
 

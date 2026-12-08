@@ -78,15 +78,15 @@ class ProductController extends BaseController
         $page = "Products";
         $pageTitle = $product['product_title'];
         // product size
-        $productSize = $this->productSizeModel->where(['product_id' => $product['id']])->findAll();
+        $productSize = $this->productSizeModel->where(['product_id' => $product['id']])->orderBy('extra_price', 'ASC')->orderBy('id', 'ASC')->findAll();
         // product addon
-        $productAddon = $this->productAddonModel->where(['product_id' => $product['id']])->findAll();
+        $productAddon = $this->productAddonModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
         // product color
-        $productColor = $this->productColorModel->where(['product_id' => $product['id']])->findAll();
+        $productColor = $this->productColorModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
         // product variant images
-        $productVariantImages = $this->productVariantImagesModel->where(['product_id' => $product['id']])->findAll();
-        //product fonts
-        $productFonts = $this->productFontsModel->where(['product_id' => $product['id']])->findAll();
+        $productVariantImages = $this->productVariantImagesModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
+        // product fonts
+        $productFonts = $this->productFontsModel->where(['product_id' => $product['id']])->orderBy('base_price', 'ASC')->orderBy('id', 'ASC')->findAll();
      
 
         return view('frontend/products/productdetials',compact('product','page','pageTitle','productSize','productAddon','productColor','productVariantImages','productFonts'));

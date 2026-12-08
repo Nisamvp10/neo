@@ -1,0 +1,1938 @@
+<!-- DEBUG-VIEW START 8 APPPATH\Views\frontend\products\productdetials.php -->
+<!-- DEBUG-VIEW START 2 APPPATH\Views\frontend\inc\header.php -->
+
+<!-- DEBUG-VIEW START 1 APPPATH\Views\frontend\inc\headerLink.php -->
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+<script  id="debugbar_loader" data-time="1796730464.182003" src="http://localhost/neo/?debugbar"></script><script  id="debugbar_dynamic_script"></script><style  id="debugbar_dynamic_style"></style><script class="kint-rich-script">void 0===window.kintShared&&(window.kintShared=function(){"use strict";var e={dedupe:function(e,n){return[].forEach.call(document.querySelectorAll(e),function(e){e!==(n=n&&n.ownerDocument.contains(n)?n:e)&&e.parentNode.removeChild(e)}),n},runOnce:function(e){"complete"===document.readyState?e():window.addEventListener("load",e)}};return window.addEventListener("click",function(e){var n;e.target.classList.contains("kint-ide-link")&&((n=new XMLHttpRequest).open("GET",e.target.href),n.send(null),e.preventDefault())}),e}());
+void 0===window.kintRich&&(window.kintRich=function(){"use strict";var l={selectText:function(e){var t=window.getSelection(),a=document.createRange();a.selectNodeContents(e),t.removeAllRanges(),t.addRange(a)},toggle:function(e,t){var a=l.getChildren(e);a&&(e.classList.toggle("kint-show",t),1===a.childNodes.length)&&(a=a.childNodes[0].childNodes[0])&&a.classList&&a.classList.contains("kint-parent")&&l.toggle(a,t)},toggleChildren:function(e,t){var a=l.getChildren(e);if(a){var o=a.getElementsByClassName("kint-parent"),s=o.length;for(void 0===t&&(t=e.classList.contains("kint-show"));s--;)l.toggle(o[s],t)}},switchTab:function(e){var t=e.previousSibling,a=0;for(e.parentNode.getElementsByClassName("kint-active-tab")[0].classList.remove("kint-active-tab"),e.classList.add("kint-active-tab");t;)1===t.nodeType&&a++,t=t.previousSibling;for(var o=e.parentNode.nextSibling.childNodes,s=0;s<o.length;s++)s===a?(o[s].classList.add("kint-show"),1===o[s].childNodes.length&&(t=o[s].childNodes[0].childNodes[0])&&t.classList&&t.classList.contains("kint-parent")&&l.toggle(t,!0)):o[s].classList.remove("kint-show")},mktag:function(e){return"<"+e+">"},openInNewWindow:function(e){var t=window.open();t&&(t.document.open(),t.document.write(l.mktag("html")+l.mktag("head")+l.mktag("title")+"Kint ("+(new Date).toISOString()+")"+l.mktag("/title")+l.mktag('meta charset="utf-8"')+l.mktag('script class="kint-rich-script" nonce="'+l.script.nonce+'"')+l.script.innerHTML+l.mktag("/script")+l.mktag('style class="kint-rich-style" nonce="'+l.style.nonce+'"')+l.style.innerHTML+l.mktag("/style")+l.mktag("/head")+l.mktag("body")+'<input class="kint-note-input" placeholder="Take some notes!"><div class="kint-rich">'+e.parentNode.outerHTML+"</div>"+l.mktag("/body")),t.document.close())},sortTable:function(e,a){var t=e.tBodies[0];[].slice.call(e.tBodies[0].rows).sort(function(e,t){if(e=e.cells[a].textContent.trim().toLocaleLowerCase(),t=t.cells[a].textContent.trim().toLocaleLowerCase(),isNaN(e)||isNaN(t)){if(isNaN(e)&&!isNaN(t))return 1;if(isNaN(t)&&!isNaN(e))return-1}else e=parseFloat(e),t=parseFloat(t);return e<t?-1:t<e?1:0}).forEach(function(e){t.appendChild(e)})},showAccessPath:function(e){for(var t=e.childNodes,a=0;a<t.length;a++)if(t[a].classList&&t[a].classList.contains("access-path"))return t[a].classList.toggle("kint-show"),void(t[a].classList.contains("kint-show")&&l.selectText(t[a]))},showSearchBox:function(e){var t=e.querySelector(".kint-search");t&&(t.classList.toggle("kint-show"),t.classList.contains("kint-show")?(e.classList.add("kint-show"),t.focus(),t.select(),l.search(e.parentNode,t.value)):e.parentNode.classList.remove("kint-search-root"))},search:function(e,t){e.querySelectorAll(".kint-search-match").forEach(function(e){e.classList.remove("kint-search-match")}),e.classList.remove("kint-search-match"),e.classList.toggle("kint-search-root",t.length),t.length&&l.findMatches(e,t)},findMatches:function(e,t){var a,o,s,n=e.cloneNode(!0);if(n.querySelectorAll(".access-path").forEach(function(e){e.remove()}),-1!=n.textContent.toUpperCase().indexOf(t.toUpperCase())){for(r in e.classList.add("kint-search-match"),e.childNodes)if("DD"==e.childNodes[r].tagName){a=e.childNodes[r];break}if(a)if([].forEach.call(a.childNodes,function(e){"DL"==e.tagName?l.findMatches(e,t):"UL"==e.tagName&&(e.classList.contains("kint-tabs")?o=e.childNodes:e.classList.contains("kint-tab-contents")&&(s=e.childNodes))}),o&&s&&o.length==s.length)for(var r=0;r<o.length;r++){var i=!1;(i=-1!=o[r].textContent.toUpperCase().indexOf(t.toUpperCase())||((n=s[r].cloneNode(!0)).querySelectorAll(".access-path").forEach(function(e){e.remove()}),-1!=n.textContent.toUpperCase().indexOf(t.toUpperCase()))?!0:i)&&(o[r].classList.add("kint-search-match"),[].forEach.call(s[r].childNodes,function(e){"DL"==e.tagName&&l.findMatches(e,t)}))}}},getParentByClass:function(e,t){for(;;){if(!(e=e.parentNode)||!e.classList||e===document)return null;if(e.classList.contains(t))return e}return null},getParentHeader:function(e,t){for(var a=e.nodeName.toLowerCase();"dd"!==a&&"dt"!==a&&l.getParentByClass(e,"kint-rich");)a=(e=e.parentNode).nodeName.toLowerCase();return l.getParentByClass(e,"kint-rich")?(e="dd"===a&&t?e.previousElementSibling:e)&&"dt"===e.nodeName.toLowerCase()&&e.classList.contains("kint-parent")?e:void 0:null},getChildren:function(e){for(;(e=e.nextElementSibling)&&"dd"!==e.nodeName.toLowerCase(););return e},isFolderOpen:function(){if(l.folder&&l.folder.querySelector("dd.kint-foldout"))return l.folder.querySelector("dd.kint-foldout").previousSibling.classList.contains("kint-show")},initLoad:function(){l.style=window.kintShared.dedupe("style.kint-rich-style",l.style),l.script=window.kintShared.dedupe("script.kint-rich-script",l.script),l.folder=window.kintShared.dedupe(".kint-rich.kint-folder",l.folder);var t,e=document.querySelectorAll("input.kint-search");[].forEach.call(e,function(t){function e(e){window.clearTimeout(a),t.value!==o&&(a=window.setTimeout(function(){o=t.value,l.search(t.parentNode.parentNode,o)},500))}var a=null,o=null;t.removeEventListener("keyup",e),t.addEventListener("keyup",e)}),l.folder&&(t=l.folder.querySelector("dd"),[].forEach.call(document.querySelectorAll(".kint-rich.kint-file"),function(e){e.parentNode!==l.folder&&t.appendChild(e)}),document.body.appendChild(l.folder),l.folder.classList.add("kint-show"))},keyboardNav:{targets:[],target:0,active:!1,fetchTargets:function(){var e=l.keyboardNav.targets[l.keyboardNav.target];l.keyboardNav.targets=[],document.querySelectorAll(".kint-rich nav, .kint-tabs>li:not(.kint-active-tab)").forEach(function(e){l.isFolderOpen()&&!l.folder.contains(e)||0===e.offsetWidth&&0===e.offsetHeight||l.keyboardNav.targets.push(e)}),e&&-1!==l.keyboardNav.targets.indexOf(e)&&(l.keyboardNav.target=l.keyboardNav.targets.indexOf(e))},sync:function(e){var t=document.querySelector(".kint-focused");t&&t.classList.remove("kint-focused"),l.keyboardNav.active&&((t=l.keyboardNav.targets[l.keyboardNav.target]).classList.add("kint-focused"),e||l.keyboardNav.scroll(t))},scroll:function(e){var t,a;l.folder&&e===l.folder.querySelector("dt > nav")||(e=(t=function(e){return e.offsetTop+(e.offsetParent?t(e.offsetParent):0)})(e),l.isFolderOpen()?(a=l.folder.querySelector("dd.kint-foldout")).scrollTo(0,e-a.clientHeight/2):window.scrollTo(0,e-window.innerHeight/2))},moveCursor:function(e){for(l.keyboardNav.target+=e;l.keyboardNav.target<0;)l.keyboardNav.target+=l.keyboardNav.targets.length;for(;l.keyboardNav.target>=l.keyboardNav.targets.length;)l.keyboardNav.target-=l.keyboardNav.targets.length;l.keyboardNav.sync()},setCursor:function(e){if(!l.isFolderOpen()||l.folder.contains(e)){l.keyboardNav.fetchTargets();for(var t=0;t<l.keyboardNav.targets.length;t++)if(e===l.keyboardNav.targets[t])return l.keyboardNav.target=t,!0}return!1}},mouseNav:{lastClickTarget:null,lastClickTimer:null,lastClickCount:0,renewLastClick:function(){window.clearTimeout(l.mouseNav.lastClickTimer),l.mouseNav.lastClickTimer=window.setTimeout(function(){l.mouseNav.lastClickTarget=null,l.mouseNav.lastClickTimer=null,l.mouseNav.lastClickCount=0},250)}},style:null,script:null,folder:null};return window.addEventListener("click",function(e){var t=e.target;if(l.mouseNav.lastClickTarget&&l.mouseNav.lastClickTimer&&l.mouseNav.lastClickCount)if(t=l.mouseNav.lastClickTarget,1===l.mouseNav.lastClickCount)l.toggleChildren(t.parentNode),l.keyboardNav.setCursor(t),l.keyboardNav.sync(!0),l.mouseNav.lastClickCount++,l.mouseNav.renewLastClick();else{for(var a=t.parentNode.classList.contains("kint-show"),o=document.getElementsByClassName("kint-parent"),s=o.length;s--;)l.toggle(o[s],a);l.keyboardNav.setCursor(t),l.keyboardNav.sync(!0),l.keyboardNav.scroll(t),window.clearTimeout(l.mouseNav.lastClickTimer),l.mouseNav.lastClickTarget=null,l.mouseNav.lastClickTarget=null,l.mouseNav.lastClickCount=0}else if(l.getParentByClass(t,"kint-rich")){var n=t.nodeName.toLowerCase();if("dfn"===n&&l.selectText(t),"th"===n)e.ctrlKey||l.sortTable(t.parentNode.parentNode.parentNode,t.cellIndex);else if((t=l.getParentHeader(t))&&(l.keyboardNav.setCursor(t.querySelector("nav")),l.keyboardNav.sync(!0)),t=e.target,"li"===n&&"kint-tabs"===t.parentNode.className)"kint-active-tab"!==t.className&&l.switchTab(t),(t=l.getParentHeader(t,!0))&&(l.keyboardNav.setCursor(t.querySelector("nav")),l.keyboardNav.sync(!0));else if("nav"===n)"footer"===t.parentNode.nodeName.toLowerCase()?(l.keyboardNav.setCursor(t),l.keyboardNav.sync(!0),(t=t.parentNode).classList.toggle("kint-show")):(l.toggle(t.parentNode),l.keyboardNav.fetchTargets(),l.mouseNav.lastClickCount=1,l.mouseNav.lastClickTarget=t,l.mouseNav.renewLastClick());else if(t.classList.contains("kint-popup-trigger")){var r=t.parentNode;if("footer"===r.nodeName.toLowerCase())r=r.previousSibling;else for(;r&&!r.classList.contains("kint-parent");)r=r.parentNode;l.openInNewWindow(r)}else t.classList.contains("kint-access-path-trigger")?l.showAccessPath(t.parentNode):t.classList.contains("kint-search-trigger")?l.showSearchBox(t.parentNode):t.classList.contains("kint-search")||("pre"===n&&3===e.detail?l.selectText(t):l.getParentByClass(t,"kint-source")&&3===e.detail?l.selectText(l.getParentByClass(t,"kint-source")):t.classList.contains("access-path")?l.selectText(t):"a"!==n&&(t=l.getParentHeader(t))&&(l.toggle(t),l.keyboardNav.fetchTargets()))}},!0),window.addEventListener("keydown",function(e){if(e.target===document.body&&!e.altKey&&!e.ctrlKey)if(68===e.keyCode){if(l.keyboardNav.active)l.keyboardNav.active=!1;else if(l.keyboardNav.active=!0,l.keyboardNav.fetchTargets(),0===l.keyboardNav.targets.length)return void(l.keyboardNav.active=!1);l.keyboardNav.sync(),e.preventDefault()}else if(l.keyboardNav.active)if(9===e.keyCode)l.keyboardNav.moveCursor(e.shiftKey?-1:1),e.preventDefault();else if(38===e.keyCode||75===e.keyCode)l.keyboardNav.moveCursor(-1),e.preventDefault();else if(40===e.keyCode||74===e.keyCode)l.keyboardNav.moveCursor(1),e.preventDefault();else{var t,a,o=l.keyboardNav.targets[l.keyboardNav.target];if("li"===o.nodeName.toLowerCase()){if(32===e.keyCode||13===e.keyCode)return l.switchTab(o),l.keyboardNav.fetchTargets(),l.keyboardNav.sync(),void e.preventDefault();if(39===e.keyCode||76===e.keyCode)return l.keyboardNav.moveCursor(1),void e.preventDefault();if(37===e.keyCode||72===e.keyCode)return l.keyboardNav.moveCursor(-1),void e.preventDefault()}o=o.parentNode,65===e.keyCode?(l.showAccessPath(o),e.preventDefault()):"footer"===o.nodeName.toLowerCase()&&o.parentNode.classList.contains("kint-rich")?32===e.keyCode||13===e.keyCode?(o.classList.toggle("kint-show"),e.preventDefault()):37===e.keyCode||72===e.keyCode?(o.classList.remove("kint-show"),e.preventDefault()):39!==e.keyCode&&76!==e.keyCode||(o.classList.add("kint-show"),e.preventDefault()):32===e.keyCode||13===e.keyCode?(l.toggle(o),l.keyboardNav.fetchTargets(),e.preventDefault()):39!==e.keyCode&&76!==e.keyCode&&37!==e.keyCode&&72!==e.keyCode||(t=39===e.keyCode||76===e.keyCode,o.classList.contains("kint-show")?l.toggleChildren(o,t):t||(a=l.getParentHeader(o.parentNode.parentNode,!0))&&(l.keyboardNav.setCursor((o=a).querySelector("nav")),l.keyboardNav.sync()),l.toggle(o,t),l.keyboardNav.fetchTargets(),e.preventDefault())}},!0),l}()),window.kintShared.runOnce(window.kintRich.initLoad);
+void 0===window.kintMicrotimeInitialized&&(window.kintMicrotimeInitialized=1,window.addEventListener("load",function(){"use strict";var a={},t=Array.prototype.slice.call(document.querySelectorAll("[data-kint-microtime-group]"),0);t.forEach(function(t){var i,e;t.querySelector(".kint-microtime-lap")&&(i=t.getAttribute("data-kint-microtime-group"),e=parseFloat(t.querySelector(".kint-microtime-lap").innerHTML),t=parseFloat(t.querySelector(".kint-microtime-avg").innerHTML),void 0===a[i]&&(a[i]={}),(void 0===a[i].min||a[i].min>e)&&(a[i].min=e),(void 0===a[i].max||a[i].max<e)&&(a[i].max=e),a[i].avg=t)}),t.forEach(function(t){var i,e,r,o,n=t.querySelector(".kint-microtime-lap");null!==n&&(i=parseFloat(n.textContent),o=t.dataset.kintMicrotimeGroup,e=a[o].avg,r=a[o].max,o=a[o].min,i!==(t.querySelector(".kint-microtime-avg").textContent=e)||i!==o||i!==r)&&(n.style.background=e<i?"hsl("+(40-40*((i-e)/(r-e)))+", 100%, 65%)":"hsl("+(40+80*(e===o?0:(e-i)/(e-o)))+", 100%, 65%)")})}));
+</script><style class="kint-rich-style">.kint-rich{font-size:13px;overflow-x:auto;white-space:nowrap;background:rgba(255,255,255,.9)}.kint-rich.kint-folder{position:fixed;bottom:0;left:0;right:0;z-index:999999;width:100%;margin:0;display:block}.kint-rich.kint-folder dd.kint-foldout{max-height:calc(100vh - 100px);padding-right:8px;overflow-y:scroll;display:none}.kint-rich.kint-folder dd.kint-foldout.kint-show{display:block}.kint-rich::selection,.kint-rich::-moz-selection,.kint-rich::-webkit-selection{background:#aaa;color:#1d1e1e}.kint-rich .kint-focused{box-shadow:0 0 3px 2px red}.kint-rich,.kint-rich::before,.kint-rich::after,.kint-rich *,.kint-rich *::before,.kint-rich *::after{box-sizing:border-box;border-radius:0;color:#1d1e1e;float:none !important;font-family:Consolas,Menlo,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New,monospace,serif;line-height:15px;margin:0;padding:0;text-align:left}.kint-rich{margin:8px 0}.kint-rich dt,.kint-rich dl{width:auto}.kint-rich dt,.kint-rich div.access-path{background:#f8f8f8;border:1px solid #d7d7d7;color:#1d1e1e;display:block;font-weight:bold;list-style:none outside none;overflow:auto;padding:4px}.kint-rich dt:hover,.kint-rich div.access-path:hover{border-color:#aaa}.kint-rich>dl dl{padding:0 0 0 12px}.kint-rich dt.kint-parent>nav,.kint-rich>footer>nav{background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAxNTAiPjxwYXRoIGQ9Ik02IDdoMThsLTkgMTV6bTAgMzBoMThsLTkgMTV6bTAgNDVoMThsLTktMTV6bTAgMzBoMThsLTktMTV6bTAgMTJsMTggMThtLTE4IDBsMTgtMTgiIGZpbGw9IiM1NTUiLz48cGF0aCBkPSJNNiAxMjZsMTggMThtLTE4IDBsMTgtMTgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlPSIjNTU1Ii8+PC9zdmc+") no-repeat scroll 0 0/15px 75px rgba(0,0,0,0);cursor:pointer;display:inline-block;height:15px;width:15px;margin-right:3px;vertical-align:middle}.kint-rich dt.kint-parent:hover>nav,.kint-rich>footer>nav:hover{background-position:0 25%}.kint-rich dt.kint-parent.kint-show>nav,.kint-rich>footer.kint-show>nav{background-position:0 50%}.kint-rich dt.kint-parent.kint-show:hover>nav,.kint-rich>footer.kint-show>nav:hover{background-position:0 75%}.kint-rich dt.kint-parent.kint-locked>nav{background-position:0 100%}.kint-rich dt.kint-parent+dd{display:none;border-left:1px dashed #d7d7d7}.kint-rich dt.kint-parent.kint-show+dd{display:block}.kint-rich var,.kint-rich var a{color:#06f;font-style:normal}.kint-rich dt:hover var,.kint-rich dt:hover var a{color:red}.kint-rich dfn{font-style:normal;font-family:monospace;color:#1d1e1e}.kint-rich pre{color:#1d1e1e;margin:0 0 0 12px;padding:5px;overflow-y:hidden;border-top:0;border:1px solid #d7d7d7;background:#f8f8f8;display:block;word-break:normal}.kint-rich .kint-popup-trigger,.kint-rich .kint-access-path-trigger,.kint-rich .kint-search-trigger{background:rgba(29,30,30,.8);border-radius:3px;height:16px;font-size:16px;margin-left:5px;font-weight:bold;width:16px;text-align:center;float:right !important;cursor:pointer;color:#f8f8f8;position:relative;overflow:hidden;line-height:17.6px}.kint-rich .kint-popup-trigger:hover,.kint-rich .kint-access-path-trigger:hover,.kint-rich .kint-search-trigger:hover{color:#1d1e1e;background:#f8f8f8}.kint-rich dt.kint-parent>.kint-popup-trigger{line-height:19.2px}.kint-rich .kint-search-trigger{font-size:20px}.kint-rich input.kint-search{display:none;border:1px solid #d7d7d7;border-top-width:0;border-bottom-width:0;padding:4px;float:right !important;margin:-4px 0;color:#1d1e1e;background:#f8f8f8;height:24px;width:160px;position:relative;z-index:100}.kint-rich input.kint-search.kint-show{display:block}.kint-rich .kint-search-root ul.kint-tabs>li:not(.kint-search-match){background:#f8f8f8;opacity:.5}.kint-rich .kint-search-root dl:not(.kint-search-match){opacity:.5}.kint-rich .kint-search-root dl:not(.kint-search-match)>dt{background:#f8f8f8}.kint-rich .kint-search-root dl:not(.kint-search-match) dl,.kint-rich .kint-search-root dl:not(.kint-search-match) ul.kint-tabs>li:not(.kint-search-match){opacity:1}.kint-rich div.access-path{background:#f8f8f8;display:none;margin-top:5px;padding:4px;white-space:pre}.kint-rich div.access-path.kint-show{display:block}.kint-rich footer{padding:0 3px 3px;font-size:9px;background:rgba(0,0,0,0)}.kint-rich footer>.kint-popup-trigger{background:rgba(0,0,0,0);color:#1d1e1e}.kint-rich footer nav{height:10px;width:10px;background-size:10px 50px}.kint-rich footer>ol{display:none;margin-left:32px}.kint-rich footer.kint-show>ol{display:block}.kint-rich a{color:#1d1e1e;text-shadow:none;text-decoration:underline}.kint-rich a:hover{color:#1d1e1e;border-bottom:1px dotted #1d1e1e}.kint-rich ul{list-style:none;padding-left:12px}.kint-rich ul:not(.kint-tabs) li{border-left:1px dashed #d7d7d7}.kint-rich ul:not(.kint-tabs) li>dl{border-left:none}.kint-rich ul.kint-tabs{margin:0 0 0 12px;padding-left:0;background:#f8f8f8;border:1px solid #d7d7d7;border-top:0}.kint-rich ul.kint-tabs>li{background:#f8f8f8;border:1px solid #d7d7d7;cursor:pointer;display:inline-block;height:24px;margin:2px;padding:0 12px;vertical-align:top}.kint-rich ul.kint-tabs>li:hover,.kint-rich ul.kint-tabs>li.kint-active-tab:hover{border-color:#aaa;color:red}.kint-rich ul.kint-tabs>li.kint-active-tab{background:#f8f8f8;border-top:0;margin-top:-1px;height:27px;line-height:24px}.kint-rich ul.kint-tabs>li:not(.kint-active-tab){line-height:20px}.kint-rich ul.kint-tabs li+li{margin-left:0}.kint-rich ul.kint-tab-contents>li{display:none}.kint-rich ul.kint-tab-contents>li.kint-show{display:block}.kint-rich dt:hover+dd>ul>li.kint-active-tab{border-color:#aaa;color:red}.kint-rich dt>.kint-color-preview{width:16px;height:16px;display:inline-block;vertical-align:middle;margin-left:10px;border:1px solid #d7d7d7;background-color:#ccc;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path fill="%23FFF" d="M0 0h1v2h1V1H0z"/></svg>');background-size:100%}.kint-rich dt>.kint-color-preview:hover{border-color:#aaa}.kint-rich dt>.kint-color-preview>div{width:100%;height:100%}.kint-rich table{border-collapse:collapse;empty-cells:show;border-spacing:0}.kint-rich table *{font-size:12px}.kint-rich table dt{background:none;padding:2px}.kint-rich table dt .kint-parent{min-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kint-rich table td,.kint-rich table th{border:1px solid #d7d7d7;padding:2px;vertical-align:center}.kint-rich table th{cursor:alias}.kint-rich table td:first-child,.kint-rich table th{font-weight:bold;background:#f8f8f8;color:#1d1e1e}.kint-rich table td{background:#f8f8f8;white-space:pre}.kint-rich table td>dl{padding:0}.kint-rich table pre{border-top:0;border-right:0}.kint-rich table thead th:first-child{background:none;border:0}.kint-rich table tr:hover>td{box-shadow:0 0 1px 0 #aaa inset}.kint-rich table tr:hover var{color:red}.kint-rich table ul.kint-tabs li.kint-active-tab{height:20px;line-height:17px}.kint-rich pre.kint-source{margin-left:-1px}.kint-rich pre.kint-source[data-kint-filename]:before{display:block;content:attr(data-kint-filename);margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid #f8f8f8}.kint-rich pre.kint-source>div:before{display:inline-block;content:counter(kint-l);counter-increment:kint-l;border-right:1px solid #aaa;padding-right:8px;margin-right:8px}.kint-rich pre.kint-source>div.kint-highlight{background:#f8f8f8}.kint-rich .kint-microtime-lap{text-shadow:-1px 0 #aaa,0 1px #aaa,1px 0 #aaa,0 -1px #aaa;color:#f8f8f8;font-weight:bold}input.kint-note-input{width:100%}.kint-rich .kint-focused{box-shadow:0 0 3px 2px red}.kint-rich dt{font-weight:normal}.kint-rich dt.kint-parent{margin-top:4px}.kint-rich dl dl{margin-top:4px;padding-left:25px;border-left:none}.kint-rich>dl>dt{background:#f8f8f8}.kint-rich ul{margin:0;padding-left:0}.kint-rich ul:not(.kint-tabs)>li{border-left:0}.kint-rich ul.kint-tabs{background:#f8f8f8;border:1px solid #d7d7d7;border-width:0 1px 1px 1px;padding:4px 0 0 12px;margin-left:-1px;margin-top:-1px}.kint-rich ul.kint-tabs li,.kint-rich ul.kint-tabs li+li{margin:0 0 0 4px}.kint-rich ul.kint-tabs li{border-bottom-width:0;height:25px}.kint-rich ul.kint-tabs li:first-child{margin-left:0}.kint-rich ul.kint-tabs li.kint-active-tab{border-top:1px solid #d7d7d7;background:#fff;font-weight:bold;padding-top:0;border-bottom:1px solid #fff !important;margin-bottom:-1px}.kint-rich ul.kint-tabs li.kint-active-tab:hover{border-bottom:1px solid #fff}.kint-rich ul>li>pre{border:1px solid #d7d7d7}.kint-rich dt:hover+dd>ul{border-color:#aaa}.kint-rich pre{background:#fff;margin-top:4px;margin-left:25px}.kint-rich .kint-source{margin-left:-1px}.kint-rich .kint-source .kint-highlight{background:#cfc}.kint-rich .kint-parent.kint-show>.kint-search{border-bottom-width:1px}.kint-rich table td{background:#fff}.kint-rich table td>dl{padding:0;margin:0}.kint-rich table td>dl>dt.kint-parent{margin:0}.kint-rich table td:first-child,.kint-rich table td,.kint-rich table th{padding:2px 4px}.kint-rich table dd,.kint-rich table dt{background:#fff}.kint-rich table tr:hover>td{box-shadow:none;background:#cfc}
+</style>
+
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('neo_theme');
+                var theme = (saved === 'light' || saved === 'dark') ? saved : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch(e) {}
+        })();
+    </script>
+       
+    <!-- End Google Tag Manager -->
+    <title>Neon Stories </title>
+    <!-- Favicon img -->
+    <link rel="shortcut icon" href="http://localhost/neo/public/assets/template/assets/images/favicon.png">
+    <!-- Bootstarp min css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/bootstrap.min.css">
+    <!-- All min css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/all.min.css">
+    <!-- Swiper bundle min css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/swiper-bundle.min.css">
+    <!-- Magnigic popup css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/magnific-popup.css">
+    <!-- Animate css -->
+    <link href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/animate.css">
+    <link rel="stylesheet"      href="http://localhost/neo/public/assets/template/assets/css/slick.css">
+
+    <!-- Nice select css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/nice-select.css">
+    <!-- Style css -->
+    <link rel="stylesheet" href="http://localhost/neo/public/assets/template/assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Great+Vibes&family=Prosto+One&display=swap" rel="stylesheet">
+    <style>
+    /* font install from folder */
+    @font-face {
+        font-family: 'Delight';
+        src: url('http://localhost/neo/public/assets/template/assets/fonts/Delight.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+            font-family: 'Passionate';
+            src: url('http://localhost/neo/public/assets/template/assets/fonts/Passionate.eot');
+            src: url('http://localhost/neo/public/assets/template/assets/fonts/Passionate.eot#iefix') format('embedded-opentype'),
+                url('http://localhost/neo/public/assets/template/assets/fonts/Passionate.woff2') format('woff2'),
+                url('http://localhost/neo/public/assets/template/assets/fonts/Passionate.woff') format('woff'),
+                url('http://localhost/neo/public/assets/template/assets/fonts/Passionate.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+    }
+    </style>
+</head>
+<!-- DEBUG-VIEW ENDED 1 APPPATH\Views\frontend\inc\headerLink.php -->
+<body>
+
+
+  <!-- Header area start here -->
+    <div class="top__header top-header-one neo-top-header">
+        <div class="container">
+            <div class="top__wrapper">
+                <a href="http://localhost/neo/" class="main__logo">
+                    <img src="http://localhost/neo/public/assets/template/assets/images/logo.png" alt="logo__image">
+                </a>
+
+                <form action="http://localhost/neo/products/search" class="search__wrp" method="GET">
+                    <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <input type="text" name="search" placeholder="Search for neon signs..." aria-label="Search">
+                </form>
+
+                <div class="account__wrap">
+                                        <div class="account d-flex align-items-center">
+                        <div class="user__icon">
+                            <a href="http://localhost/neo/login" aria-label="My Account">
+                                <i class="fa-regular fa-user"></i>
+                            </a>
+                        </div>
+                        <a href="http://localhost/neo/login" class="acc__cont">
+                            <small class="acc-welcome">Welcome</small>
+                            <span class="acc-title">My Account</span>
+                        </a>
+                    </div>
+
+                    <span class="header-v-divider d-none d-md-inline-block" aria-hidden="true"></span>
+
+                    <a href="http://localhost/neo/cart" class="cart d-flex align-items-center" aria-label="Shopping Cart">
+                        <span class="cart__icon">
+                            <i class="fa-regular fa-cart-shopping"></i>
+                        </span>
+                        <span class="badge-count" id="cartCount">0</span>
+                        <span class="c__one d-none"><span>Rs</span></span>
+                        <span class="one d-none">0.00</span>
+                    </a>
+
+                    <!-- Day / Dark Mode Toggle Switch -->
+                    <div class="theme-switch-container d-none d-lg-flex align-items-center">
+                        <button class="theme-toggle-btn js-theme-toggle" type="button" aria-label="Toggle Day and Dark Mode" title="Toggle Day / Dark Mode">
+                            <span class="theme-toggle-track">
+                                <span class="theme-toggle-thumb">
+                                    <i class="fa-solid fa-moon icon-dark"></i>
+                                    <i class="fa-solid fa-sun icon-light"></i>
+                                </span>
+                            </span>
+                            <span class="theme-mode-text d-none d-xl-inline-block">Dark</span>
+                        </button>
+                    </div>
+
+                    <div class="flag__wrap d-none">
+                        <div class="flag">
+                            <img src="http://localhost/neo/public/assets/template/assets/images/us.png" alt="flag">
+                        </div>
+                        <select name="flag">
+                            <option value="0">Usa</option>
+                            <option value="1">Canada</option>
+                            <option value="2">Australia</option>
+                            <option value="3">Germany</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="header-section neo-nav-header">
+        <div class="container">
+            <div class="header-wrapper">
+                <div class="header-nav-left w-100 d-flex align-items-center">
+                    <button id="openButton" type="button" class="side-bar-btn d-none d-lg-inline-flex align-items-center" aria-label="Open Menu">
+                        <i class="fa-sharp fa-light fa-bars"></i>
+                        <span class="menu-btn-label">MENU</span>
+                    </button>
+
+                    <div class="d-flex align-items-center gap-3 justify-content-between w-100 d-lg-none">
+                        <div class="header-bar-wrap d-flex align-items-center gap-2">
+                            <div class="header-bar" role="button" tabindex="0" aria-label="Toggle Mobile Navigation">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span class="menu-btn-label-mobile" onclick="document.querySelector('.header-bar').click()">MENU</span>
+                        </div>
+                        <button class="theme-toggle-btn-compact js-theme-toggle" type="button" aria-label="Toggle Theme" title="Toggle Day / Dark Mode">
+                            <i class="fa-solid fa-moon icon-dark"></i>
+                            <i class="fa-solid fa-sun icon-light"></i>
+                        </button>
+                    </div>
+
+                    <ul class="main-menu">
+                        <li>
+                            <a href="http://localhost/neo/collections/customize">Customise Your Neon Light</a>
+                        </li>
+                        <li>
+                            <a href="http://localhost/neo/collections/category/neon-sign">Neon Sign</a>
+                        </li>
+                        <li>
+                            <a href="http://localhost/neo/collections/all">Best Seller</a>
+                        </li>
+                        <li>
+                            <a href="http://localhost/neo/for-business">Business Logo</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="shipping__item d-none d-sm-flex align-items-center">
+                    <div class="menu__right d-flex align-items-center">
+                        <div class="thumb shipping-icon-box">
+                            <i class="fa-regular fa-phone"></i>
+                        </div>
+                        <div class="content">
+                            <p>
+                                <span>+91 9656954040</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    
+    <!-- Sidebar area start here -->
+    <div id="targetElement" class="side_bar slideInRight side_bar_hidden">
+        <div class="side_bar_overlay"></div>
+        <div class="logo mb-30">
+            <img src="http://localhost/neo/public/assets/template/assets/images/logo.png" alt="logo">
+        </div>
+        <!-- Sidebar Theme Switcher -->
+        <div class="sidebar-theme-switch mb-30 p-3 rounded d-flex align-items-center justify-content-between">
+            <span class="theme-switch-title"><i class="fa-solid fa-circle-half-stroke me-2"></i>Theme Mode</span>
+            <button class="theme-toggle-btn js-theme-toggle" type="button" aria-label="Toggle Theme">
+                <span class="theme-toggle-track">
+                    <span class="theme-toggle-thumb">
+                        <i class="fa-solid fa-moon icon-dark"></i>
+                        <i class="fa-solid fa-sun icon-light"></i>
+                    </span>
+                </span>
+                <span class="theme-mode-text">Dark</span>
+            </button>
+        </div>
+        <p class="text-justify">All our products are handmade in India with flawless finishing
+
+That enables us to create 100% customized Neon Signs as per your preference. Just reach out to us and we’ll take care of it!</p>
+        <ul class="info py-4 mt-65 bor-top bor-bottom">
+            <li><i class="fa-solid primary-color fa-location-dot"></i> <a href="#0">info@neonstories.com</a>
+            </li>
+            <li class="py-4"><i class="fa-solid primary-color fa-phone-volume"></i> <a href="#">+91 2659
+                    302 003</a>
+            </li>
+            <li><i class="fa-solid primary-color fa-paper-plane"></i> <a href="#0">info@neonstories.com</a></li>
+        </ul>
+        <div class="social-icon mt-65">
+            <a href="#0"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#0"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#0"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#0"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+        <button id="closeButton" class="text-white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <!-- Sidebar area end here -->
+
+
+        <!-- Preloader area start -->
+    <div id="preloader" class="neo-preloader" aria-live="polite" aria-label="Loading">
+        <div class="neo-preloader-inner">
+            <div class="neo-preloader-track">
+                <div class="neo-preloader-bar" id="neoPreloaderBar"></div>
+            </div>
+            <div class="neo-preloader-percent" id="neoPreloaderPercent">0%</div>
+        </div>
+    </div>
+    <div class="loading d-none" aria-hidden="true"></div>
+    <script>
+        (function () {
+            var preloader = document.getElementById('preloader');
+            var bar = document.getElementById('neoPreloaderBar');
+            var label = document.getElementById('neoPreloaderPercent');
+            if (!preloader || !bar || !label) return;
+
+            var current = 0;
+            var target = 68;
+            var loaded = document.readyState === 'complete';
+            var finished = false;
+
+            if (document.readyState === 'interactive') {
+                target = 85;
+            } else if (loaded) {
+                target = 100;
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                if (!loaded && target < 88) target = 88;
+            });
+
+            window.addEventListener('load', function () {
+                loaded = true;
+                target = 100;
+            });
+
+            // Safety fallback in case a third-party asset stalls
+            setTimeout(function () {
+                loaded = true;
+                target = 100;
+            }, 4500);
+
+            function tick() {
+                if (finished) return;
+
+                var step = loaded ? Math.max(2.2, (target - current) * 0.18) : Math.max(0.35, (target - current) * 0.06);
+                current = Math.min(target, current + step);
+
+                var pct = Math.round(current);
+                bar.style.width = pct + '%';
+                label.textContent = pct + '%';
+
+                if (loaded && pct >= 100) {
+                    finished = true;
+                    setTimeout(function () {
+                        preloader.classList.add('neo-preloader-done');
+                    }, 180);
+                    return;
+                }
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        })();
+    </script>
+    <!-- Preloader area end -->
+
+    <!-- Mouse cursor area start here -->
+    <div class="mouse-cursor cursor-outer"></div>
+    <div class="mouse-cursor cursor-inner"></div>
+    <!-- Mouse cursor area end here -->
+
+<!-- DEBUG-VIEW ENDED 2 APPPATH\Views\frontend\inc\header.php -->
+<link href="https://fonts.googleapis.com/css2?
+family=Pacifico&
+family=Great+Vibes&
+family=Orbitron&
+family=Poppins:wght@300;400;500;600&
+family=Roboto:wght@300;400;500;700&
+family=Montserrat:wght@400;500;600&
+family=Lobster&
+family=Oswald:wght@300;400;500&
+family=Raleway:wght@300;400;500;600&
+family=Playfair+Display:wght@400;500;600&
+family=Anton&
+family=Dancing+Script:wght@400;500;600&
+display=swap" rel="stylesheet">
+<main>
+     <section class="page-banner bg-image d-none pt-130 pb-130 position-relative" data-background="http://localhost/neo/public/assets/template/assets/images/inner-banner.jpg">
+        <div class="bread-overlay"></div>
+            <div class="container position-relative z-index-9">
+                <h2 class="wow fadeInUp mb-15" data-wow-duration="1.1s" data-wow-delay=".1s">Customise FloRo Dance</h2>
+                <div class="breadcrumb-list wow fadeInUp" data-wow-duration="1.3s" data-wow-delay=".3s">
+                  <a href="#" class="primary-hover"><i class="fa-solid fa-house me-1"></i> Home <i
+                            class="fa-regular text-white fa-angle-right"></i></a>
+                    <a href="#" class="primary-hover">Products <i class="fa-regular text-white fa-angle-right"></i></a>
+                    <span>Customise FloRo Dance </span>
+                </div>
+            </div>
+        </section>
+
+          <section class="shop-single neo-custom-shop-single">
+            <div class="container">
+                <!-- product-details area start here -->
+                                      <!-- DEBUG-VIEW START 3 APPPATH\Views\frontend\products\product_custom_detail.php -->
+
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bebas+Neue&family=Caveat:wght@600&family=Cinzel:wght@600&family=Dancing+Script:wght@600&family=Lobster&family=Orbitron:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet">
+
+<style>
+    
+    /* Strictly scoped to Product Custom Details Page only */
+    .shop-single.neo-custom-shop-single {
+        background: #000000 !important;
+        color: #ffffff;
+        padding: 44px 0 72px !important;
+    }
+
+    #neoCustomDetailRoot {
+        color: #ffffff;
+    }
+
+    #neoCustomDetailRoot .neo-cust-preview-box {
+        margin-top: 0;
+        padding: 0;
+        border: none;
+        border-radius: 10px;
+        background: #07070a;
+        overflow: hidden;
+        position: sticky;
+        top: 132px;
+        width: 100%;
+    }
+
+    #neoCustomDetailRoot #canvas {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        display: block;
+        border-radius: 10px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-title {
+        font-family: 'Poppins', var(--montserrat), sans-serif;
+        font-size: clamp(24px, 2.4vw, 30px);
+        font-weight: 700;
+        line-height: 1.2;
+        color: #ffffff !important;
+        margin: 0 0 6px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-rating-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        color: #f5b50a;
+        font-size: 13px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-review-text {
+        color: #e2e8f0;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    #neoCustomDetailRoot .neo-cust-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-price {
+        color: #16c74c !important;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    #neoCustomDetailRoot .neo-cust-compare-price {
+        color: #94a3b8;
+        font-size: 14px;
+        text-decoration: line-through;
+    }
+
+    #neoCustomDetailRoot .neo-cust-field-block {
+        margin-bottom: 18px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-label-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 8px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0 0 8px;
+        letter-spacing: 0.1px;
+    }
+
+    #neoCustomDetailRoot .neo-cust-label-row .neo-cust-label {
+        margin-bottom: 0;
+    }
+
+    #neoCustomDetailRoot .neo-info-help {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #000000;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: help;
+        flex-shrink: 0;
+    }
+
+    #neoCustomDetailRoot .neo-cust-textarea {
+        width: 100%;
+        min-height: 82px;
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 7px;
+        color: #ffffff;
+        padding: 12px 14px;
+        font-size: 15px;
+        line-height: 1.4;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        resize: vertical;
+        cursor: text;
+    }
+
+    #neoCustomDetailRoot .neo-cust-textarea::placeholder {
+        color: rgba(255, 255, 255, 0.42);
+    }
+
+    #neoCustomDetailRoot .neo-cust-textarea:focus {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 2px rgba(147, 0, 245, 0.28);
+    }
+
+    /* Pick Your Font Scrollable Grid */
+    #neoCustomDetailRoot .neo-fonts-scroll-box {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        max-height: 238px;
+        overflow-y: auto;
+        padding-right: 8px;
+    }
+
+    #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 4px;
+    }
+
+    #neoCustomDetailRoot .neo-fonts-scroll-box::-webkit-scrollbar-thumb {
+        background: #84cc16;
+        border-radius: 4px;
+    }
+
+    #neoCustomDetailRoot .font-style.neo-font-btn {
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 6px;
+        min-height: 38px;
+        padding: 6px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #ffffff;
+        overflow: hidden;
+    }
+
+    #neoCustomDetailRoot .font-style.neo-font-btn label {
+        margin: 0;
+        cursor: pointer;
+        width: 100%;
+        color: inherit;
+        font-size: 14px;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+
+    #neoCustomDetailRoot .font-style.neo-font-btn:hover {
+        border-color: #c084fc;
+    }
+
+    #neoCustomDetailRoot .font-style.neo-font-btn.active {
+        background: #37a06f !important;
+        border-color: #a855f7 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 14px rgba(147, 0, 245, 0.45);
+    }
+
+    /* Colour Swatches */
+    #neoCustomDetailRoot .neo-color-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        margin-top: 2px;
+    }
+
+    #neoCustomDetailRoot .neo-color-swatch {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 50% !important;
+        border: 2px solid rgba(255, 255, 255, 0.28) !important;
+        cursor: pointer;
+        display: inline-block;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        position: relative;
+        margin: 0;
+    }
+
+    #neoCustomDetailRoot .neo-color-swatch:hover {
+        transform: scale(1.1);
+    }
+
+    #neoCustomDetailRoot .neo-color-swatch.active {
+        border: 2.5px solid #ffffff !important;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 0 12px rgba(255, 255, 255, 0.45);
+        transform: scale(1.12);
+    }
+
+    /* Size Selector 3-Column Card Grid */
+    #neoCustomDetailRoot .neo-size-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-size-card {
+        background: #000000;
+        border: 1px solid #ffffff;
+        border-radius: 6px;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+        display: block;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-size-card:hover {
+        transform: translateY(-1px);
+        border-color: #d8b4fe;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-size-card.active {
+        background: #000000;
+        border-color: #a855f7;
+        box-shadow: 0 0 12px rgba(147, 0, 245, 0.35);
+    }
+
+    #neoCustomDetailRoot .neo-size-card-head {
+        background: #ffffff;
+        color: #000000;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 8px;
+        line-height: 1.2;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-size-card.active .neo-size-card-head {
+        background: #9300f5;
+        color: #ffffff;
+    }
+
+    #neoCustomDetailRoot .neo-size-card-row {
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #ffffff;
+        border-top: 1px solid rgba(255, 255, 255, 0.38);
+        line-height: 1.3;
+    }
+
+    /* Add Ons 2-Column Grid */
+    #neoCustomDetailRoot .addOn-wrap.neo-addon-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 2px;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-addon-card {
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 6px;
+        padding: 10px 30px 10px 12px;
+        margin: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-height: 54px;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-addon-card:hover {
+        border-color: #c084fc;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-addon-card.active {
+        background: rgba(147, 0, 245, 0.14);
+        border-color: #9300f5;
+        color: #ffffff;
+        box-shadow: 0 0 12px rgba(147, 0, 245, 0.28);
+    }
+
+    #neoCustomDetailRoot .neo-addon-radio {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 1.5px solid #ffffff;
+        margin-top: 2px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    #neoCustomDetailRoot .board-size-list.neo-addon-card.active .neo-addon-radio {
+        border-color: #a855f7;
+        background: #9300f5;
+        box-shadow: inset 0 0 0 3px #000000;
+    }
+
+    #neoCustomDetailRoot .neo-addon-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    #neoCustomDetailRoot .neo-addon-name {
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        margin: 0;
+    }
+
+    #neoCustomDetailRoot .neo-addon-price {
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    #neoCustomDetailRoot .neo-addon-info {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #9300f5;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: none;
+        padding: 0;
+    }
+
+    /* Bottom Preview Link, Quantity & Add to Cart */
+    #neoCustomDetailRoot .neo-cust-bottom-bar {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    #neoCustomDetailRoot .neo-preview-link {
+        display: inline-block;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        align-self: flex-start;
+    }
+
+    #neoCustomDetailRoot .neo-preview-link:hover {
+        color: #c084fc;
+    }
+
+    #neoCustomDetailRoot .neo-cust-cta-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    #neoCustomDetailRoot .cart-quantity .quantity {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #0a0a0d;
+    }
+
+    #neoCustomDetailRoot .cart-quantity .quantity input[type="button"] {
+        width: 40px;
+        height: 44px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    #neoCustomDetailRoot .cart-quantity .quantity input.qty {
+        width: 46px;
+        height: 44px;
+        background: transparent;
+        border: none;
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #neoCustomDetailRoot .neo-cust-add-btn {
+        flex: 1 1 220px;
+        min-height: 46px;
+        border: none;
+        border-radius: 8px;
+        background: #9300f5;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 18px rgba(147, 0, 245, 0.35);
+        margin-top: 0 !important;
+    }
+
+    #neoCustomDetailRoot .neo-cust-add-btn:hover {
+        background: #7e00d4;
+        box-shadow: 0 6px 24px rgba(147, 0, 245, 0.5);
+    }
+
+    /* Tabs compatibility inside dark customizer page */
+    .shop-single.neo-custom-shop-single .shop-singe-tab {
+        margin-top: 48px;
+    }
+
+    .shop-single.neo-custom-shop-single .shop-singe-tab .nav-pills {
+        border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .shop-single.neo-custom-shop-single .shop-singe-tab .nav-link h4 {
+        color: #94a3b8;
+    }
+
+    .shop-single.neo-custom-shop-single .shop-singe-tab .nav-link.active h4 {
+        color: #ffffff;
+    }
+
+    .shop-single.neo-custom-shop-single .shop-singe-tab .tab-content p {
+        color: #cbd5e1;
+    }
+
+    /* Enlarged Preview Modal */
+    .neo-preview-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(6px);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .neo-preview-modal-backdrop.is-open {
+        display: flex;
+    }
+
+    .neo-preview-modal-dialog {
+        position: relative;
+        max-width: 780px;
+        width: 100%;
+        background: #0a0a0f;
+        border: 1px solid rgba(168, 85, 247, 0.5);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .neo-preview-modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(0, 0, 0, 0.75);
+        color: #ffffff;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .neo-preview-modal-img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        display: block;
+    }
+
+    @media (max-width: 991px) {
+        #neoCustomDetailRoot .neo-cust-preview-box {
+            position: relative;
+            top: 0;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .shop-single.neo-custom-shop-single {
+            padding: 28px 0 56px !important;
+        }
+
+        #neoCustomDetailRoot .neo-fonts-scroll-box {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            max-height: 220px;
+        }
+
+        #neoCustomDetailRoot .neo-size-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        #neoCustomDetailRoot .neo-size-card-head {
+            font-size: 12px;
+            padding: 5px 4px;
+        }
+
+        #neoCustomDetailRoot .neo-size-card-row {
+            font-size: 11px;
+            padding: 5px 4px;
+        }
+
+        #neoCustomDetailRoot .addOn-wrap.neo-addon-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 375px) {
+        #neoCustomDetailRoot .neo-size-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #neoCustomDetailRoot .neo-cust-cta-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        #neoCustomDetailRoot .cart-quantity .quantity {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<div id="neoCustomDetailRoot" class="neo-custom-detail-root product-details-single">
+    <div class="row g-4 g-xl-5 align-items-start">
+        <!-- Left Column: Live Neon Preview Canvas -->
+        <div class="col-lg-6">
+            <div class="image img">
+                <div class="preview-box neo-cust-preview-box">
+                    <canvas id="canvas"
+                            width="1200"
+                            height="1000"
+                            data-bg-image="http://localhost/neo/uploads/products/1779175978_66da5df13270343f568c.png"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Custom Neon Configuration Panel -->
+        <div class="col-lg-6">
+            <div class="content">
+                <h1 class="neo-cust-title">Customise FloRo Dance</h1>
+
+                <div class="neo-cust-rating-row">
+                    <div class="neo-cust-stars" aria-label="5 out of 5 stars">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <span class="neo-cust-review-text">(5.0)</span>
+                </div>
+
+                <div class="neo-cust-price-row">
+                    <h2 class="neo-cust-price" id="productSellingPrice">₹0.00</h2>
+                                    </div>
+
+                <form id="cartForm" method="POST" accept-charset="UTF-8" action="http://localhost/neo/cart/add">
+                    <input type="hidden" name="product_id" value="36">
+
+                    <!-- 1. Type Your Text* -->
+                    <div class="neo-cust-field-block">
+                        <label for="typeofGrapgy" class="neo-cust-label">Type Your Text*</label>
+                        <textarea class="typeofGrapgy neo-cust-textarea"
+                                  id="typeofGrapgy"
+                                  rows="2"
+                                  name="text"
+                                  placeholder="Type your custom text..."></textarea>
+                    </div>
+
+                    <!-- 2. Pick Your Font* -->
+                                            <div class="neo-cust-field-block">
+                            <label class="neo-cust-label">Pick Your Font*</label>
+                            <div class="neo-fonts-scroll-box">
+                                                                    <div class="font-style neo-font-btn "
+                                         data-font="Oswald">
+                                        <input type="radio"
+                                               name="font_id"
+                                               class="font_id fontRadio visually-hidden"
+                                               data-font="Oswald"
+                                               value="4"
+                                               >
+                                        <label style="font-family: 'Oswald', 'Poppins', sans-serif;">
+                                            Oswald                                            <span class="price d-none">
+                                                ₹4,000.00                                            </span>
+                                        </label>
+                                    </div>
+                                                                    <div class="font-style neo-font-btn "
+                                         data-font="Raleway">
+                                        <input type="radio"
+                                               name="font_id"
+                                               class="font_id fontRadio visually-hidden"
+                                               data-font="Raleway"
+                                               value="5"
+                                               >
+                                        <label style="font-family: 'Raleway', 'Poppins', sans-serif;">
+                                            Raleway                                            <span class="price d-none">
+                                                ₹4,100.00                                            </span>
+                                        </label>
+                                    </div>
+                                                                    <div class="font-style neo-font-btn active"
+                                         data-font="Roboto">
+                                        <input type="radio"
+                                               name="font_id"
+                                               class="font_id fontRadio visually-hidden"
+                                               data-font="Roboto"
+                                               value="6"
+                                               checked>
+                                        <label style="font-family: 'Roboto', 'Poppins', sans-serif;">
+                                            Roboto                                            <span class="price d-none">
+                                                ₹3,800.00                                            </span>
+                                        </label>
+                                    </div>
+                                                                    <div class="font-style neo-font-btn "
+                                         data-font="Dancing Script">
+                                        <input type="radio"
+                                               name="font_id"
+                                               class="font_id fontRadio visually-hidden"
+                                               data-font="Dancing Script"
+                                               value="7"
+                                               >
+                                        <label style="font-family: 'Dancing Script', 'Poppins', sans-serif;">
+                                            Dancing Script                                            <span class="price d-none">
+                                                ₹4,500.00                                            </span>
+                                        </label>
+                                    </div>
+                                                            </div>
+                        </div>
+                    
+                    <!-- 3. Select Your Colour* -->
+                                            <div class="neo-cust-field-block">
+                            <label class="neo-cust-label">Select Your Colour*</label>
+                            <div class="color-wrap neo-color-swatches">
+                                                                    <label class="color_list_btn neo-color-swatch active"
+                                           style="background-color: #c00707;"
+                                           data-color="red"
+                                           title="Red">
+                                        <input type="radio"
+                                               class="colorRadio visually-hidden"
+                                               name="color_id"
+                                               value="16"
+                                               data-color="#c00707"
+                                               checked>
+                                    </label>
+                                                                    <label class="color_list_btn neo-color-swatch "
+                                           style="background-color: #00ad23;"
+                                           data-color="green"
+                                           title="Green">
+                                        <input type="radio"
+                                               class="colorRadio visually-hidden"
+                                               name="color_id"
+                                               value="17"
+                                               data-color="#00ad23"
+                                               >
+                                    </label>
+                                                                    <label class="color_list_btn neo-color-swatch "
+                                           style="background-color: #ffa50a;"
+                                           data-color="orange"
+                                           title="Orange">
+                                        <input type="radio"
+                                               class="colorRadio visually-hidden"
+                                               name="color_id"
+                                               value="18"
+                                               data-color="#ffa50a"
+                                               >
+                                    </label>
+                                                            </div>
+                        </div>
+                    
+                    <!-- 4. Select Size* -->
+                                            <div class="neo-cust-field-block">
+                            <div class="neo-cust-label-row">
+                                <label class="neo-cust-label">Select Size*</label>
+                                <span class="neo-info-help"
+                                      title="Sign width dynamically scales based on the length of your typed text."
+                                      aria-label="Size info">?</span>
+                            </div>
+                            <div class="neo-size-grid">
+                                                                    <div class="board-size-list sizeItem neo-size-card active"
+                                         data-width="3.5"
+                                         data-height="10">
+                                        <input class="sizeRadio visually-hidden"
+                                               type="radio"
+                                               name="size_id"
+                                               value="61"
+                                               checked>
+                                        <div class="neo-size-card-head">Regular</div>
+                                        <div class="neo-size-card-row">
+                                            Width: <span class="sizeWidthVal">3.5</span>&Prime;
+                                        </div>
+                                        <div class="neo-size-card-row">
+                                            Height: <span class="sizeHeightVal">10</span>&Prime;
+                                        </div>
+                                    </div>
+                                                                    <div class="board-size-list sizeItem neo-size-card "
+                                         data-width="4.5"
+                                         data-height="13">
+                                        <input class="sizeRadio visually-hidden"
+                                               type="radio"
+                                               name="size_id"
+                                               value="62"
+                                               >
+                                        <div class="neo-size-card-head">Medium</div>
+                                        <div class="neo-size-card-row">
+                                            Width: <span class="sizeWidthVal">4.5</span>&Prime;
+                                        </div>
+                                        <div class="neo-size-card-row">
+                                            Height: <span class="sizeHeightVal">13</span>&Prime;
+                                        </div>
+                                    </div>
+                                                                    <div class="board-size-list sizeItem neo-size-card "
+                                         data-width="5.5"
+                                         data-height="15">
+                                        <input class="sizeRadio visually-hidden"
+                                               type="radio"
+                                               name="size_id"
+                                               value="63"
+                                               >
+                                        <div class="neo-size-card-head">Large</div>
+                                        <div class="neo-size-card-row">
+                                            Width: <span class="sizeWidthVal">5.5</span>&Prime;
+                                        </div>
+                                        <div class="neo-size-card-row">
+                                            Height: <span class="sizeHeightVal">15</span>&Prime;
+                                        </div>
+                                    </div>
+                                                            </div>
+                        </div>
+                    
+                    <!-- 5. Add Ons -->
+                    
+                    <!-- 6. PREVIEW + Qty & Add to Cart -->
+                    <div class="neo-cust-bottom-bar">
+                        <a href="#canvas" class="neo-preview-link" id="neoPreviewFocusBtn">PREVIEW</a>
+
+                        <div class="neo-cust-cta-row">
+                            <div class="cart-quantity">
+                                <div id="myform" class="quantity">
+                                    <input type="button" value="-" class="qtyminus minus" aria-label="Decrease quantity">
+                                    <input type="text" min="1" name="qty" value="1" class="qty" aria-label="Quantity">
+                                    <input type="button" value="+" class="qtyplus plus" aria-label="Increase quantity">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="neo-cust-add-btn" id="cart-btn">
+                                <i class="fa-solid fa-basket-shopping"></i>
+                                <span>Add to Cart</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enlarged Canvas Preview Lightbox Modal (triggered by PREVIEW link) -->
+<div id="neoPreviewModal" class="neo-preview-modal-backdrop" role="dialog" aria-modal="true" aria-label="Neon Preview">
+    <div class="neo-preview-modal-dialog">
+        <button type="button" class="neo-preview-modal-close" id="neoPreviewModalClose" aria-label="Close Preview">&times;</button>
+        <img id="neoPreviewModalImg" src="" alt="Neon Live Preview" class="neo-preview-modal-img">
+    </div>
+</div>
+
+<!-- DEBUG-VIEW ENDED 3 APPPATH\Views\frontend\products\product_custom_detail.php -->
+                                <!-- product-details area end here -->
+
+                <!-- description review area start here -->
+                <div class="shop-singe-tab">
+                    <ul class="nav nav-pills mb-4 bor-top bor-bottom py-2">
+                        <li class="nav-item">
+                            <a href="#description" data-bs-toggle="tab" class="nav-link ps-0 pe-3 active">
+                                <h4 class="text-uppercase">description</h4>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#review" data-bs-toggle="tab" class="nav-link">
+                                <h4 class="text-uppercase">What’s in the box?</h4>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="description" class="tab-pane fade show active">
+                            <p class="pb-4 text-justify">
+                                Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+                            </p>
+                            <p class="pb-4 text-justify"> Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+ Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+</p>
+                            <p class="text-justify">Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+</p>
+                        </div>
+                        <div id="review" class="tab-pane fade">
+                          
+                                                      <p class="pb-4 text-justify">
+                                Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+
+
+                            </p>
+                            <p class="pb-4 text-justify"> Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+ Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+</p>
+                            <p class="text-justify">Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+
+</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- description review area end here -->
+        </section>
+
+<!-- DEBUG-VIEW START 7 APPPATH\Views\frontend\inc\footerLink.php -->
+ <!-- DEBUG-VIEW START 4 APPPATH\Views\frontend\inc\footer.php -->
+ <!-- Footer area start here -->
+    <footer class="footer-area bg-image">
+        <div class="container">
+            <div class="footer__wrp pt-65 pb-65 bor-top bor-bottom">
+                <div class="row g-4">
+                    <div class="col-xl-3 col-lg-6 col-md-6 wow fadeInUp" data-wow-duration="1.1s" data-wow-delay=".1s">
+                        <div class="footer__item">
+                            <h4 class="footer-title">Customer Service</h4>
+                            <ul>
+                                <li><a href="#"><span></span>Help Portal</a></li>
+                                <li><a href="#"><span></span>Contact Us</a></li>
+                                <li><a href="#"><span></span>Delivery Information</a></li>
+                                <li><a href="#"><span></span>Click and Collect</a></li>
+                                <li><a href="#"><span></span>Refunds and Returns</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6 wow fadeInUp" data-wow-duration="1.2s" data-wow-delay=".2s">
+                        <div class="footer__item">
+                            <h4 class="footer-title">Get to Know Us</h4>
+                            <ul>
+                                <li><a href="http://localhost/neo/about-us"><span></span>About Us</a></li>
+                                <li><a href="#"><span></span>News & Blog</a></li>
+                                <li><a href="#"><span></span>Careers</a></li>
+                                <li><a href="#"><span></span>Investors</a></li>
+                                <li><a href="#"><span></span>Contact Us</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6 wow fadeInUp" data-wow-duration="1.3s" data-wow-delay=".3s">
+                        <div class="footer__item">
+                            <h4 class="footer-title">Company Policy</h4>
+                            <ul>
+                                <li><a href="http://localhost/neo/terms-conditions"><span></span>Terms & Conditions
+</a></li>
+                                <li><a href="http://localhost/neo/terms-conditions"><span></span>Privacy Policy</a></li>
+                                <li><a href="http://localhost/neo/terms-conditions"><span></span>Refund Policy</a></li>
+                                <li><a href="http://localhost/neo/terms-conditions"><span></span>Shipping Policy</a></li>
+                                <li><a href="#"><span></span>FAQs</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6 wow fadeInUp" data-wow-duration="1.4s" data-wow-delay=".4s">
+                        <div class="footer__item newsletter">
+                            <h4 class="footer-title">get newsletter</h4>
+                            <div class="subscribe">
+                                <input type="email" placeholder="Your Email">
+                                <button><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                            <div class="social-icon mt-40">
+                                <a href="#0"><i class="fa-brands fa-facebook-f"></i></a>
+                                <a href="#0"><i class="fa-brands fa-twitter"></i></a>
+                                <a href="#0"><i class="fa-brands fa-linkedin-in"></i></a>
+                                <a href="#0"><i class="fa-brands fa-youtube"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copy-text pt-50 pb-50">
+                <a href="#" class="logo d-block">
+                    <img src="http://localhost/neo/public/assets/template/assets/images/logo.png" alt="logo">
+                </a>
+                <p>&copy; Copyright 2026 <a href="#0" class="primary-hover">Neon Stories</a> All Rights Reserved</p>
+                <a href="#0" class="payment d-block image">
+                    <img src="http://localhost/neo/public/assets/template/assets/images/payment.png" alt="icon">
+                </a>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer area end here -->
+
+    <!-- Back to top area start here -->
+    <div class="scroll-up">
+        <svg class="scroll-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" />
+        </svg>
+    </div>
+    <!-- Back to top area end here -->
+
+    <!-- Floating Quick Day / Dark Mode Switcher -->
+    <div class="floating-theme-switch">
+        <button class="floating-theme-btn js-theme-toggle" type="button" aria-label="Toggle Day and Dark Mode" title="Toggle Day / Dark Mode">
+            <span class="floating-icon-wrap">
+                <i class="fa-solid fa-moon icon-dark"></i>
+                <i class="fa-solid fa-sun icon-light"></i>
+            </span>
+            <span class="floating-theme-tooltip">Day Mode</span>
+        </button>
+    </div>
+<!-- DEBUG-VIEW ENDED 4 APPPATH\Views\frontend\inc\footer.php -->
+        <!-- JS here -->
+       <script src="http://localhost/neo/public/assets/template/assets/js/jquery-3.7.1.min.js"></script>
+      <!-- Bootstrap min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/bootstrap.min.js"></script>
+      <!-- Swiper bundle min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/swiper-bundle.min.js"></script>
+      <!-- Counterup min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/jquery.counterup.min.js"></script>
+      <!-- Wow min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/wow.min.js"></script>
+      <!-- Magnific popup min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/magnific-popup.min.js"></script>
+      <!-- Nice select min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/nice-select.min.js"></script>
+      <!-- Pace min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/pace.min.js"></script>
+      <!-- Isotope pkgd min Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/isotope.pkgd.min.js"></script>
+      <!-- Waypoints Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/jquery.waypoints.js"></script>
+      <!-- Script Js -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/script.js"></script>
+      <!-- Day / Dark Theme Mode Manager -->
+      <script src="http://localhost/neo/public/assets/template/assets/js/theme.js"></script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+    <script src="http://localhost/neo/public/assets/template/assets/js/main.js"></script>
+    
+      <script src="http://localhost/neo/public/assets/js/sweetalert.js"></script>
+      <script src="http://localhost/neo/public/assets/js/toastr.min.js"></script>
+      <script src="http://localhost/neo/public/assets/js/app.js" ></script>
+      <script>
+           App.init({
+            'siteUrl' : 'http://localhost/neo/'
+          })
+
+              $(document).ready(function () {
+            if ($('.banner__slider').length) {
+                $('.banner__slider').slick({
+                    slidesToShow: 1,
+                    slidesToScroll: 1,
+                    autoplay: true,
+                    autoplaySpeed: 5000,
+                    speed: 900,
+                    arrows: true,
+                    dots: true,
+                    infinite: true,
+                    fade: true,
+                    pauseOnHover: true,
+                    prevArrow: '<button type="button" class="slick-prev banner-nav-btn banner-nav-prev" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>',
+                    nextArrow: '<button type="button" class="slick-next banner-nav-btn banner-nav-next" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>'
+                });
+            }
+        });
+
+
+
+    
+    var url = 'https://wati-integration-service.clare.ai/ShopifyWidget/shopifyWidget.js?47253';
+    var s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.async = true;
+    s.src = url;
+    var options = {
+  "enabled":true,
+  "chatButtonSetting":{
+      "backgroundColor":"#4dc247",
+      "ctaText":"",
+      "borderRadius":"25",
+      "marginLeft":"0",
+      "marginBottom":"100",
+      "marginRight":"25",
+      "position":"right",
+      "z-index":"9999"
+  },
+  "brandSetting":{
+      "brandName":"neonlights",
+      "brandSubTitle":"Neon Lights",
+      "brandImg":"uploads/logo/1778065464_0cb63ed3c57674354e47.png",
+      "welcomeText":"Hi there!\nHow can I help you?",
+      "messageText":"",
+      "backgroundColor":"#0a5f54",
+      "ctaText":"Start Chat",
+      "borderRadius":"25",
+      "autoShow":false,
+      "phoneNumber":"+91 9656954040"
+  }
+};
+    s.onload = function() {
+        CreateWhatsappChatWidget(options);
+    };
+ var x = document.getElementsByTagName('script')[0];
+    x.parentNode.insertBefore(s, x);
+    </script>
+    <script src="http://localhost/neo/public/assets/js/cart.js"></script>
+    <!-- DEBUG-VIEW START 5 APPPATH\Views\frontend\inc\exit_popup.php -->
+<!-- Exit Intent Pop-up Container -->
+<div id="neoExitPopupOverlay" class="neo-exit-overlay" role="dialog" aria-modal="true" aria-labelledby="neoExitTitle" aria-hidden="true">
+    <div class="neo-exit-modal" id="neoExitModal">
+        <button type="button" class="neo-exit-close" id="neoExitCloseBtn" aria-label="Close popup">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="neo-exit-grid" id="neoExitGrid">
+            <div class="neo-exit-media" id="neoExitMediaWrap" style="display: none;">
+                <img src="" alt="Special Offer" id="neoExitImage">
+            </div>
+
+            <div class="neo-exit-body">
+                <div class="neo-exit-badge" id="neoExitBadge" style="display: none;">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="neoExitBadgeText"></span>
+                </div>
+
+                <h3 class="neo-exit-title" id="neoExitTitle"></h3>
+                <p class="neo-exit-desc" id="neoExitDesc"></p>
+
+                <!-- Lead Capture State -->
+                <form id="neoExitLeadForm" class="neo-exit-form" style="display: none;" novalidate>
+                    <div class="neo-exit-input-group">
+                        <input type="email" id="neoExitEmail" name="email" class="neo-exit-input" placeholder="Enter your email address" autocomplete="email">
+                    </div>
+                    <div class="neo-exit-input-group">
+                        <input type="tel" id="neoExitPhone" name="phone" class="neo-exit-input" placeholder="Phone / WhatsApp (optional)" autocomplete="tel">
+                    </div>
+                    <div class="neo-exit-error" id="neoExitFormError" style="display: none;"></div>
+                    <button type="submit" class="neo-exit-submit-btn" id="neoExitSubmitBtn">
+                        <span id="neoExitSubmitLabel">Unlock My Discount</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Direct Offer / Unlocked State -->
+                <div id="neoExitOfferBox" class="neo-exit-offer-box" style="display: none;">
+                    <div class="neo-exit-coupon-wrap" id="neoExitCouponWrap" style="display: none;">
+                        <span class="neo-exit-coupon-label">Use Coupon Code:</span>
+                        <div class="neo-exit-coupon-row">
+                            <code class="neo-exit-coupon-code" id="neoExitCouponCode"></code>
+                            <button type="button" class="neo-exit-copy-btn" id="neoExitCopyBtn">
+                                <i class="fa-regular fa-copy"></i> <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="#" class="neo-exit-cta-btn" id="neoExitCtaBtn">
+                        <span id="neoExitCtaLabel">Claim Offer</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <button type="button" class="neo-exit-dismiss-link" id="neoExitDismissBtn">
+                    No thanks, I'll pass on this offer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DEBUG-VIEW ENDED 5 APPPATH\Views\frontend\inc\exit_popup.php -->
+    <script src="http://localhost/neo/public/assets/template/assets/js/exit-popup.js"></script>
+    <!-- DEBUG-VIEW START 6 APPPATH\Views\frontend\inc\chatbot.php -->
+<!-- Neon Stories AI Sales Chatbot Widget -->
+<div id="neoChatbotRoot" class="neo-chatbot-root d-none" aria-live="polite">
+    <!-- Floating Launcher Button -->
+    <button type="button" id="neoChatLauncher" class="neo-chat-launcher" aria-label="Open Neon AI Assistant" title="Chat with Neon AI">
+        <span class="neo-chat-launcher-glow" aria-hidden="true"></span>
+        <span class="neo-chat-launcher-icon">
+           <img src="http://localhost/neo/public/assets/template/assets/images/aidp.webp" width="100%" />
+        </span>
+        <!-- <span class="neo-chat-launcher-badge">AI</span> -->
+    </button>
+
+    <!-- Chat Window -->
+    <div id="neoChatWindow" class="neo-chat-window" role="dialog" aria-modal="false" aria-labelledby="neoChatBotTitle" aria-hidden="true">
+        <div class="neo-chat-header">
+            <div class="neo-chat-brand">
+                <div class="neo-chat-avatar">
+                    <!-- <i class="fa-solid fa-sparkles"></i>
+                    <span class="neo-chat-online-dot"></span> -->
+                    <img src="http://localhost/neo/public/assets/template/assets/images/aidp.webp" width="100%" />
+                </div>
+                <div>
+                    <h4 id="neoChatBotTitle" class="neo-chat-title">Neon AI Assistant</h4>
+                    <span class="neo-chat-subtitle">Online • Sales &amp; Custom Concierge</span>
+                </div>
+            </div>
+            <div class="neo-chat-header-actions">
+                <a href="#" id="neoChatHeaderWa" target="_blank" rel="noopener noreferrer" class="neo-chat-icon-btn neo-wa-btn" title="Chat on WhatsApp" aria-label="WhatsApp Support">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <button type="button" id="neoChatResetBtn" class="neo-chat-icon-btn" title="Start New Chat" aria-label="New Chat">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" id="neoChatCloseBtn" class="neo-chat-icon-btn" title="Close Chat" aria-label="Close Chat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="neoChatMessages" class="neo-chat-messages"></div>
+
+        <div id="neoChatQuickActions" class="neo-chat-quick-bar"></div>
+
+        <form id="neoChatForm" class="neo-chat-input-bar" autocomplete="off">
+            <input type="text" id="neoChatInput" class="neo-chat-input" placeholder="Ask about neon signs, custom sizes, orders..." maxlength="1000" aria-label="Type your message">
+            <button type="submit" id="neoChatSendBtn" class="neo-chat-send-btn" aria-label="Send message">
+                <i class="fa-solid fa-paper-plane-top fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- DEBUG-VIEW ENDED 6 APPPATH\Views\frontend\inc\chatbot.php -->
+    <script src="http://localhost/neo/public/assets/template/assets/js/chatbot.js"></script>
+    </body>
+ 
+ </html>
+<!-- DEBUG-VIEW ENDED 7 APPPATH\Views\frontend\inc\footerLink.php -->
+<script src="http://localhost/neo/public/assets/js/cart.js"></script>
+<script>
+var thumbSwiper = new Swiper(".shop-slider-thumb", {
+    spaceBetween: 10,
+    slidesPerView: 4,
+    watchSlidesProgress: true,
+});
+
+var shopSwiper = new Swiper(".shop-single-slide", {
+    spaceBetween: 10,
+    thumbs: {
+        swiper: thumbSwiper,
+    },
+});
+
+document.querySelectorAll('.color_list').forEach(btn => {
+
+    btn.addEventListener('click', function () {
+        let color = this.dataset.color;
+        let slides = document.querySelectorAll('.shop-single-slide .swiper-slide');
+        slides.forEach((slide, index) => {
+            if (slide.dataset.color === color) {
+                // move swiper to matched slide
+                shopSwiper.slideTo(index);
+            }
+        });
+    });
+});
+
+// SIZE
+$(document).on('click', '.sizeItem', function () {
+    $('.sizeItem').removeClass('active');
+    $(this).addClass('active');
+    $(this).find('.sizeRadio').prop('checked', true);
+    calculatePrice();
+
+});
+
+// ADDON
+$(document).on('click', '.addonBox', function () {
+    $(this).toggleClass('active');
+    let checkbox = $(this).find('.addonCheckbox');
+    checkbox.prop('checked', !checkbox.prop('checked'));
+    calculatePrice();
+});
+
+// COLOR
+$(document).on('click', '.color_list', function () {
+
+    $('.color_list').removeClass('active');
+    $(this).addClass('active');
+    $(this).find('.colorRadio').prop('checked', true);
+    calculatePrice();
+});
+
+// colur button for custom pro
+$(document).on('click', '.color_list_btn', function () {
+
+    $('.color_list_btn').removeClass('active');
+    $(this).addClass('active');
+    $(this).find('.colorRadio').prop('checked', true);
+    calculatePrice();
+    drawText();
+    
+});
+$('.fontRadio').click(function(){
+    let fontId = $(this).val();
+    let font = $(this).data('font');
+    let price = $(this).data('price');
+    // let fontStyle = $('.font-style[data-font="'+font+'"]').addClass('active').find('.font_id').prop('checked', true);
+    $('.fontRadio').removeClass('active');
+    $(this).addClass('active');
+    calculatePrice();
+    drawText();
+});
+// font style
+$(document).on('click', '.font-style', function () {
+    $('.font-style').removeClass('active');
+    $(this).addClass('active');
+    $(this).find('.font_id').prop('checked', true);
+    calculatePrice();
+    drawText();
+});
+
+$('#typeofGrapgy').on('keyup change',function(){
+    calculatePrice();
+    drawText();
+
+     let text = $(this).val().trim();
+     let len = text.replace(/\s+/g,'').length;
+    if(len < 1){
+        len = 1;
+    }
+
+    $('.sizeItem').each(function(){
+        let width = parseFloat($(this).data('width'));
+        let height = parseFloat($(this).data('height'));
+        if (isNaN(width) || isNaN(height)) {
+            return;
+        }
+        let rawNewWidth = width * len;
+        let displayWidth = Number.isInteger(rawNewWidth) ? String(rawNewWidth) : rawNewWidth.toFixed(1).replace(/\.0$/, '');
+        let displayHeight = Number.isInteger(height) ? String(height) : height.toFixed(1).replace(/\.0$/, '');
+
+        if ($(this).find('.sizeWidthVal').length) {
+            $(this).find('.sizeWidthVal').text(displayWidth);
+            $(this).find('.sizeHeightVal').text(displayHeight);
+        } else {
+            $(this).find('.sizeText').text(rawNewWidth.toFixed(1) + ' X ' + height);
+        }
+    });
+
+
+});
+function calculatePrice(){
+    // PRODUCT ID
+    let productId = 36;
+    // SIZE
+    let sizeId = $('.sizeRadio:checked').val();
+    // COLOR
+    let colorId = $('.colorRadio:checked').val();
+    // ADDONS
+    let addonIds = [];
+    $('.addonCheckbox:checked').each(function(){
+        addonIds.push($(this).val());
+    });
+    // FONT
+    let fontId = $('.font_id:checked').val();
+    console.log(fontId);
+    //lters
+    let text = $('#typeofGrapgy').val();
+    
+    let qty = parseInt($('.qty').val()) || 1;
+    $.ajax({
+        url : App.getSiteurl()+'calculate-product-price',
+        type : "POST",
+        data : {
+            product_id : productId,
+            size_id : sizeId,
+            color_id : colorId,
+            addon_ids : addonIds,
+            font_id : fontId,
+            text : text,
+            qty : qty,
+        },
+        dataType : "json",
+        success:function(response){
+           if(response.success == true){
+               $('#productSellingPrice').html(response.salesPrice);
+               $('#productPrice').html(response.basePrice);
+            }
+        }
+    });
+
+}
+// =========================
+// SIZE CLICK
+// =========================
+
+$('.sizeRadio').change(function(){
+    $('.board-size-list').removeClass('active');
+    $(this).closest('.board-size-list').addClass('active');
+    calculatePrice();
+});
+
+// =========================
+// ADDON CLICK
+// =========================
+
+$('.addonCheckbox').change(function(){
+    $(this).closest('.addonBox').toggleClass('active');
+    calculatePrice();
+});
+// =========================
+// COLOR CLICK
+// =========================
+
+$('.colorRadio').change(function(){
+   $(this).find('.colorRadio').prop('checked',true).trigger('change');
+    calculatePrice();
+});
+
+$(document).on('click', '.qtyplus, .qtyminus', function () {
+    let qty = parseInt($('.qty').val()) || 1;
+    if (qty >=1){
+       calculatePrice();
+    }
+
+});
+
+// canvas
+    $(document).on('keyup change','#preview_font',drawText);
+
+    // =================================
+    // LOAD FIRST IMAGE ON READY
+    // =================================
+    let bgImage = new Image();
+
+        $(document).ready(function()
+        {
+            let firstImage =  'http://localhost/neo/public/assets/template/assets/images/custbg.png';
+            // ' validImg($product['product_image'])??''; ?>';
+
+            if(firstImage)
+            {
+                loadBackground(firstImage);
+            }
+            else
+            {
+                drawText();
+            }
+
+            if ($('#neoCustomDetailRoot').length) {
+                calculatePrice();
+            }
+        });
+
+        // Prevent add-on info icon click from toggling the checkbox and show add-on details
+        $(document).on('click', '.js-addon-info-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            let info = $(this).data('info');
+            if (info) {
+                if (typeof toastr !== 'undefined') {
+                    toastr.info(info, 'Add-On Info', { timeOut: 3000 });
+                } else {
+                    alert(info);
+                }
+            }
+        });
+
+        // Enlarged canvas lightbox for PREVIEW link
+        $(document).on('click', '#neoPreviewFocusBtn', function (e) {
+            const c = document.getElementById('canvas');
+            const modal = document.getElementById('neoPreviewModal');
+            const modalImg = document.getElementById('neoPreviewModalImg');
+            if (c && modal && modalImg) {
+                e.preventDefault();
+                drawText();
+                try {
+                    modalImg.src = c.toDataURL('image/png');
+                    modal.classList.add('is-open');
+                } catch (err) {
+                    c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+
+        $(document).on('click', '#neoPreviewModalClose, #neoPreviewModal', function (e) {
+            if (e.target === this || e.target.id === 'neoPreviewModalClose') {
+                $('#neoPreviewModal').removeClass('is-open');
+            }
+        });
+
+        function loadBackground(imageUrl)
+        {
+            bgImage.onload = function()
+            {
+                drawText();
+            };
+
+            bgImage.src = imageUrl;
+        }
+
+
+
+  // ================= CANVAS PREVIEW =================
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+
+    function drawText()
+    {
+        let text =
+            $('#typeofGrapgy').val().trim() || 'Neon Preview';
+
+        let font =
+            $('.fontRadio:checked').data('font') || 'Arial';
+
+        let color =
+            $('.colorRadio:checked').data('color') || '#00ffff';
+
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        if(bgImage.complete && bgImage.src)
+        {
+            ctx.drawImage(bgImage,0,0,canvas.width,canvas.height);
+        }
+
+        let fontSize = 80;
+        let maxWidth = canvas.width * 0.70;
+
+        while(fontSize > 20)
+        {
+            ctx.font =fontSize +"px '" +font +"'";
+
+            if(ctx.measureText(text).width <= maxWidth)
+            {
+                break;
+            }
+
+            fontSize--;
+        }
+
+        let x = canvas.width / 2;
+
+        // move text upward like screenshot
+        let y = canvas.height * 0.28;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        /*
+        |--------------------------------------------------------------------------
+        | OUTER GLOW
+        |--------------------------------------------------------------------------
+        */
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 80;
+        ctx.fillStyle = color;
+
+        ctx.fillText(text,x,y);
+
+        /*
+        |--------------------------------------------------------------------------
+        | MID GLOW
+        |--------------------------------------------------------------------------
+        */
+        ctx.shadowBlur = 50;
+
+        ctx.fillText(text,x,y);
+
+        /*
+        |--------------------------------------------------------------------------
+        | INNER GLOW
+        |--------------------------------------------------------------------------
+        */
+        ctx.shadowBlur = 25;
+
+        ctx.fillText(text,x,y);
+
+        /*
+        |--------------------------------------------------------------------------
+        | WHITE CORE
+        |--------------------------------------------------------------------------
+        */
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillText(text,x,y);
+    }
+    drawText();
+
+</script>
+<!-- DEBUG-VIEW ENDED 8 APPPATH\Views\frontend\products\productdetials.php -->

@@ -7,15 +7,19 @@ class ProductManageModel extends Model{
     protected $allowedFields = ['product_id','product_title','slug','category_id','price','product_type','compare_price','premium_product','latest_product',
     'product_more_info_title','featured_product','price_offer_type','short_description','description','seo_title','seo_description','product_image','product_status','created_at','created_by','updated_at','updated_by'];
     
-    function getData($search='',$filter=false){
+    function getData($search = '', $filter = false) {
         $builder = $this->table('product_management');
-        $builder->where('product_status', 1);
-        if($search) {
+        if ($filter === '1' || $filter === 1) {
+            $builder->where('product_status', 1);
+        } elseif ($filter === '2' || $filter === 2 || $filter === '0' || $filter === 0) {
+            $builder->where('product_status', 0);
+        } else {
+            $builder->whereIn('product_status', [0, 1]);
+        }
+        if ($search) {
             $builder->like('product_title', $search);
         }
-        if($filter && $filter != 'all') {
-            $builder->where('product_status', $filter);
-        }
+        $builder->orderBy('id', 'DESC');
         return $builder->findAll();
     }
     public function getInfo($id){
@@ -155,6 +159,7 @@ class ProductManageModel extends Model{
         );
 
         $builder->where('c.slug', $slug);
+        $builder->where('pm.product_status', 1);
 
         // Prevent duplicate rows when multiple sizes/fonts/colors share the same min price
         $builder->groupBy('pm.id');

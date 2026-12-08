@@ -112,30 +112,42 @@ if(!function_exists('getCollections')){
     }
 }
 
-if(!function_exists('lowPrizesizeItem')){
-    function lowPrizesizeItem($productId){
-       if($productId){
-           $sizeChartModel = new SizechartModel();
-           $defaultSize =  $sizeChartModel->where('product_id', $productId)->orderBy('extra_price', 'ASC')->limit(1)->get()->getRowArray();
-          if($defaultSize['extra_price'] == 0){
-            $defaultSize =  $sizeChartModel->where('product_id', $productId)->orderBy('id', 'ASC')->limit(1)->get()->getRowArray();
-          }
-           return $defaultSize;
-       }else{
-        return '';
-       }
+if (!function_exists('lowPrizesizeItem')) {
+    function lowPrizesizeItem($productId) {
+        if ($productId) {
+            $sizeChartModel = new SizechartModel();
+            $defaultSize = $sizeChartModel->where('product_id', $productId)
+                ->orderBy('extra_price', 'ASC')
+                ->orderBy('id', 'ASC')
+                ->limit(1)
+                ->get()
+                ->getRowArray();
+            if (!empty($defaultSize) && (float) ($defaultSize['extra_price'] ?? 0) == 0.0) {
+                $defaultSize = $sizeChartModel->where('product_id', $productId)
+                    ->orderBy('id', 'ASC')
+                    ->limit(1)
+                    ->get()
+                    ->getRowArray();
+            }
+            return $defaultSize ?: null;
+        }
+        return null;
     }
 }
 
-if(!function_exists('getLowpriceFont')){
-    function getLowpriceFont($productId){
-       if($productId){
-           $productFontsModel = new ProductFontsModel();
-           $defaultFont =  $productFontsModel->where('product_id', $productId)->orderBy('base_price', 'ASC')->limit(1)->get()->getRowArray();
-           return $defaultFont;
-       }else{
-        return '';
-       }
+if (!function_exists('getLowpriceFont')) {
+    function getLowpriceFont($productId) {
+        if ($productId) {
+            $productFontsModel = new ProductFontsModel();
+            $defaultFont = $productFontsModel->where('product_id', $productId)
+                ->orderBy('base_price', 'ASC')
+                ->orderBy('id', 'ASC')
+                ->limit(1)
+                ->get()
+                ->getRowArray();
+            return $defaultFont ?: null;
+        }
+        return null;
     }
 }
 
@@ -154,46 +166,66 @@ if(!function_exists('GetProductList')){
     }
 }
 
-if(!function_exists('findProductPrice')) {
+if (!function_exists('findProductPrice')) {
     function findProductPrice($productId) {
         $productManageModel = new ProductManageModel();
-        $sizeChartModel = new SizechartModel();
-        //product 
         $product = $productManageModel->find($productId);
-        $basePrice = 0;
-        $salesPrice = 0;
+        if (!$product) {
+            return [
+                "price"          => 0,
+                "salesPrice"     => 0,
+                "discountAmount" => 0,
+                "offSymbol"      => ''
+            ];
+        }
+
+        $basePrice = (float) ($product['price'] ?? 0);
+        $defaultSize = lowPrizesizeItem($productId);
+        if (!empty($defaultSize)) {
+            $basePrice += (float) ($defaultSize['extra_price'] ?? 0);
+        }
+
+        // For custom products, include default font & lowest color price to match initial UI selection
+        if ((int) ($product['product_type'] ?? 1) !== 1) {
+            $defaultFont = getLowpriceFont($productId);
+            if (!empty($defaultFont)) {
+                $basePrice += (float) ($defaultFont['base_price'] ?? 0);
+            }
+            $db = \Config\Database::connect();
+            $defaultColor = $db->table('product_colors')
+                ->where('product_id', $productId)
+                ->orderBy('id', 'ASC')
+                ->limit(1)
+                ->get()
+                ->getRowArray();
+            if (!empty($defaultColor)) {
+                $basePrice += (float) ($defaultColor['extra_price'] ?? 0);
+            }
+        }
+
+        $salesPrice = $basePrice;
         $discountAmount = 0;
         $offType = '';
-        if($product['price']){
-            $basePrice = $product['price'];
-        }
-        $defaultSize = lowPrizesizeItem($productId);
-        if(!empty($defaultSize)){
-            $basePrice = $defaultSize['extra_price'] + $product['price'];
-        }
-        if($product['price']){
-            //saleparice 
-            if($product['price_offer_type'] == 1){
-                //flat rate discount
+        $comparePrice = (float) ($product['compare_price'] ?? 0);
+        $offerType = (int) ($product['price_offer_type'] ?? 0);
+
+        if ($basePrice > 0 && $comparePrice > 0) {
+            if ($offerType === 1) {
                 $offType = 'RS';
-                $salesPrice = $basePrice - $product['compare_price'];
-                $discountAmount = $product['compare_price'];
-            }elseif($product['price_offer_type'] == 2){
-                //percentage discount
+                $discountAmount = $comparePrice;
+                $salesPrice = $basePrice - $discountAmount;
+            } elseif ($offerType === 2) {
                 $offType = '%';
-                $discountAmount = ($basePrice / 100) * $product['compare_price'];
+                $discountAmount = ($basePrice / 100) * $comparePrice;
                 $salesPrice = $basePrice - $discountAmount;
             }
-            
         }
-       
 
         return [
-            "price" => $basePrice,
-            "salesPrice" => $salesPrice,
-            "discountAmount" => $discountAmount,
-            "offSymbol" => $offType
+            "price"          => round(max(0, $basePrice), 2),
+            "salesPrice"     => round(max(0, $salesPrice), 2),
+            "discountAmount" => round(max(0, $discountAmount), 2),
+            "offSymbol"      => $offType
         ];
-        
     }
 }

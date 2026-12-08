@@ -48,7 +48,10 @@ class CartController extends Controller
 
     public function add()
     {
-        $data = $_POST;//$this->request->getJSON(true);
+        $data = $this->request->getPost();
+        if (empty($data)) {
+            $data = $this->request->getJSON(true) ?? [];
+        }
         $result = $this->cart->add($data);
         return $this->response->setJSON($result);
     }

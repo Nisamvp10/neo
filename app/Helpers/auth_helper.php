@@ -9,18 +9,19 @@ function isLoggedIn (){
 }
 
 if (!function_exists('hasPermission')) {
-    
-    function hasPermission($roleId=false,$permission) {
+    function hasPermission($roleId = false, $permission = '') {
+        if (empty($permission)) {
+            return false;
+        }
         $db = \Config\Database::connect();
-        $roleId =  session('user_data')['role'] ?? '';
+        $roleId = session('user_data')['role'] ?? '';
         $query = $db->table('role_permissions as rp')
             ->select('p.permission_name')
-            ->join('permissions as p','p.id = rp.permission_id')
-            ->where('rp.role_id',$roleId)
-            ->where('p.permission_name',$permission)->get();
-            
-        if ($query->getNumRows() > 0) {
-            return true;
-        }
+            ->join('permissions as p', 'p.id = rp.permission_id')
+            ->where('rp.role_id', $roleId)
+            ->where('p.permission_name', $permission)
+            ->get();
+
+        return ($query->getNumRows() > 0);
     }
 }

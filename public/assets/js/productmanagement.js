@@ -45,6 +45,11 @@ function openModal(id = false) {
     $('.is-invalid').removeClass('is-invalid');
     $('.invalid-feedback').empty();
     prevStep(1);
+    $('#normalSizeContainer').empty();
+    $('#colorContainer').empty();
+    $('#addonContainer').empty();
+    $('#fontContainer').empty();
+    $('#fontsSectionLoaded').val('0');
     let html = '';
     preview.html(html)
 
@@ -75,8 +80,13 @@ function openModal(id = false) {
                     let subCategoryId = result.product_id ?? '';
                     // set category & trigger change
                     $('#category').val(result.category_id ?? '').trigger('change', [subCategoryId]);
-                    let protype = (result.product_type == 1) ? 'normal' : 'custom';
+                    let hasSavedFonts = Array.isArray(result.product_fonts) && result.product_fonts.length > 0;
+                    let protype = (result.product_type == 1 && !hasSavedFonts) ? 'normal' : 'custom';
                     $('#product_type').val(protype).trigger('change', [protype]);
+                    if (protype === 'custom' || hasSavedFonts) {
+                        $('#custom_section').show();
+                        $('#fontsSectionLoaded').val('1');
+                    }
                     webForm.querySelector('#compare_at_price').value = result.compare_price;
                     if (result.image) {
                         $('#selectedPreview').removeClass('hidden');
@@ -90,6 +100,12 @@ function openModal(id = false) {
                     }
                     if (result.product_addon.length > 0) {
                         $('#addonContainer').html(renderProductAddon(result.product_addon));
+                    }
+                    if (hasSavedFonts) {
+                        $('#fontContainer').html(renderProductFonts(result.product_fonts, result.available_fonts || window.ADMIN_PRODUCT_FONTS || []));
+                    }
+                    if (typeof updatePreviewOptions === 'function') {
+                        updatePreviewOptions();
                     }
 
 
@@ -322,6 +338,67 @@ function renderProductColor(colors) {
 
 }
 
+function renderProductFonts(savedFonts, availableFonts) {
+    let escapeHtmlAttr = function (val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+
+    let masterList = Array.isArray(availableFonts) && availableFonts.length > 0
+        ? availableFonts
+        : (Array.isArray(window.ADMIN_PRODUCT_FONTS) ? window.ADMIN_PRODUCT_FONTS : []);
+
+    let html = '';
+    if (Array.isArray(savedFonts) && savedFonts.length > 0) {
+        savedFonts.forEach((item) => {
+            let savedName = String(item.font_name ?? '').trim();
+            let savedMasterId = item.master_font_id ? String(item.master_font_id) : '';
+            let matchedMaster = false;
+
+            let optionsHtml = '<option value="">Select Font</option>';
+            masterList.forEach((font) => {
+                let fId = String(font.id ?? '');
+                let fName = String(font.font_name ?? '').trim();
+                let isSelected = (savedMasterId !== '' && savedMasterId === fId)
+                    || (savedName !== '' && fName.toLowerCase() === savedName.toLowerCase());
+                if (isSelected) {
+                    matchedMaster = true;
+                }
+                optionsHtml += `<option data-font="${escapeHtmlAttr(fName)}" value="${escapeHtmlAttr(fId)}" ${isSelected ? 'selected' : ''}>${escapeHtmlAttr(fName)}</option>`;
+            });
+
+            if (!matchedMaster && savedName !== '') {
+                optionsHtml += `<option data-font="${escapeHtmlAttr(savedName)}" value="0" selected>${escapeHtmlAttr(savedName)}</option>`;
+            }
+
+            let basePrice = item.base_price !== undefined && item.base_price !== null ? item.base_price : '';
+            let extraPrice = item.extra_letter_price !== undefined && item.extra_letter_price !== null ? item.extra_letter_price : '';
+
+            html += `
+            <div class="grid grid-cols-5 gap-3 border p-4 rounded-2xl font-item">
+                <input type="hidden" name="font_row_id[]" value="${escapeHtmlAttr(item.id ?? '')}">
+                <input type="hidden" name="font_name_fallback[]" value="${escapeHtmlAttr(savedName)}">
+                <select name="fonts[]" class="w-full border p-3 rounded border rounded-xl p-3 font-name">
+                    ${optionsHtml}
+                </select>
+                <input type="number" step="any" name="font_base[]" value="${escapeHtmlAttr(basePrice)}" placeholder="Base Price" class="border rounded-xl p-3 font-base">
+                <input type="number" step="any" name="font_extra[]" value="${escapeHtmlAttr(extraPrice)}" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
+                <div class="flex flex-col justify-center">
+                    <input type="file" name="font_file[]" class="border rounded-xl p-2">
+                    ${item.font_file ? `<small class="text-xs text-gray-500 mt-1 truncate" title="${escapeHtmlAttr(item.font_file)}">${escapeHtmlAttr(item.font_file.split('/').pop())}</small>` : ''}
+                </div>
+                <button type="button" class="remove-btn remove">Remove</button>
+            </div>`;
+        });
+    }
+    return html;
+}
+
 function renderProductAddon(addons) {
     let html = ``;
     if (addons.length > 0) {
@@ -352,6 +429,67 @@ function renderProductAddon(addons) {
     }
     return html;
 
+}
+
+function renderProductFonts(savedFonts, availableFonts) {
+    let escapeHtmlAttr = function (val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+
+    let masterList = Array.isArray(availableFonts) && availableFonts.length > 0
+        ? availableFonts
+        : (Array.isArray(window.ADMIN_PRODUCT_FONTS) ? window.ADMIN_PRODUCT_FONTS : []);
+
+    let html = '';
+    if (Array.isArray(savedFonts) && savedFonts.length > 0) {
+        savedFonts.forEach((item) => {
+            let savedName = String(item.font_name ?? '').trim();
+            let savedMasterId = item.master_font_id ? String(item.master_font_id) : '';
+            let matchedMaster = false;
+
+            let optionsHtml = '<option value="">Select Font</option>';
+            masterList.forEach((font) => {
+                let fId = String(font.id ?? '');
+                let fName = String(font.font_name ?? '').trim();
+                let isSelected = (savedMasterId !== '' && savedMasterId === fId)
+                    || (savedName !== '' && fName.toLowerCase() === savedName.toLowerCase());
+                if (isSelected) {
+                    matchedMaster = true;
+                }
+                optionsHtml += `<option data-font="${escapeHtmlAttr(fName)}" value="${escapeHtmlAttr(fId)}" ${isSelected ? 'selected' : ''}>${escapeHtmlAttr(fName)}</option>`;
+            });
+
+            if (!matchedMaster && savedName !== '') {
+                optionsHtml += `<option data-font="${escapeHtmlAttr(savedName)}" value="0" selected>${escapeHtmlAttr(savedName)}</option>`;
+            }
+
+            let basePrice = item.base_price !== undefined && item.base_price !== null ? item.base_price : '';
+            let extraPrice = item.extra_letter_price !== undefined && item.extra_letter_price !== null ? item.extra_letter_price : '';
+
+            html += `
+            <div class="grid grid-cols-5 gap-3 border p-4 rounded-2xl font-item">
+                <input type="hidden" name="font_row_id[]" value="${escapeHtmlAttr(item.id ?? '')}">
+                <input type="hidden" name="font_name_fallback[]" value="${escapeHtmlAttr(savedName)}">
+                <select name="fonts[]" class="w-full border p-3 rounded border rounded-xl p-3 font-name">
+                    ${optionsHtml}
+                </select>
+                <input type="number" step="any" name="font_base[]" value="${escapeHtmlAttr(basePrice)}" placeholder="Base Price" class="border rounded-xl p-3 font-base">
+                <input type="number" step="any" name="font_extra[]" value="${escapeHtmlAttr(extraPrice)}" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
+                <div class="flex flex-col justify-center">
+                    <input type="file" name="font_file[]" class="border rounded-xl p-2">
+                    ${item.font_file ? `<small class="text-xs text-gray-500 mt-1 truncate" title="${escapeHtmlAttr(item.font_file)}">${escapeHtmlAttr(item.font_file.split('/').pop())}</small>` : ''}
+                </div>
+                <button type="button" class="remove-btn remove">Remove</button>
+            </div>`;
+        });
+    }
+    return html;
 }
 
 

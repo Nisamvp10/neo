@@ -163,18 +163,24 @@ class ProductmanagementController extends Controller
         $message = '';
         $validStatus = false;
         $rules = [
-            'title'         => 'required|min_length[3]',
-            'category'      => 'required',
-            'note'          => 'required',
-            'products'      => 'required',
-            'price'         => 'required',
-           // 'current_stock' => 'required',
-            //'status'        => 'required',
+            'title'         => 'required|min_length[3]|max_length[255]',
+            'category'      => 'required|is_natural_no_zero',
+            'note'          => 'required|min_length[2]|max_length[2000]',
+            'products'      => 'required|is_natural_no_zero',
+            'price'         => 'required|numeric|greater_than_equal_to[0]',
+            'compare_price' => 'permit_empty|numeric|greater_than_equal_to[0]',
         ];
         if (!$this->validate($rules)) {
             return $this->response->setJSON(['success' => false,'errors' => $this->validator->getErrors()]);
         }
-        $id = decryptor($this->request->getPost('itmId'));
+
+        $categoryId = (int) $this->request->getPost('category');
+        if (!$this->categoryModel->find($categoryId)) {
+            return $this->response->setJSON(['success' => false, 'errors' => ['category' => 'Selected category does not exist.']]);
+        }
+
+        $rawItmId = $this->request->getPost('itmId');
+        $id = !empty($rawItmId) ? decryptor($rawItmId) : '';
 
         // size Chart Like Regular ,Meduim,Large etc
         // validate name filed ,width,height,price,multiplier not empty 
@@ -217,10 +223,10 @@ class ProductmanagementController extends Controller
                 foreach($sizename as $key => $size){
                     $sizeChartItems[]= [
                         'size_name'   => $size,
-                        'width'       => $sizewidth[$key],
-                        'height'      => $sizeheight[$key],
-                        'extra_price' => $sizeprice[$key],
-                        'multiplier'  => $sizemultiplier[$key],
+                        'width'       => $sizewidth[$key] ?? 0,
+                        'height'      => $sizeheight[$key] ?? 0,
+                        'extra_price' => (isset($sizeprice[$key]) && $sizeprice[$key] !== '') ? (float) $sizeprice[$key] : 0,
+                        'multiplier'  => $sizemultiplier[$key] ?? 1,
                     ];
                 }
             }
@@ -230,25 +236,19 @@ class ProductmanagementController extends Controller
         // addons 
          $addons_name = $this->request->getPost('addons_name');
          $addons_price = $this->request->getPost('addons_price');
-         $addons_description = $this->request->getPost('addons_description');
-         $addons_image = $this->request->getPost('addons_image');
+         $addons_description = $this->request->getPost('addons_description') ?? [];
+         $addons_images = $this->request->getFiles()['addons_image'] ?? [];
          $addonDatas = [];
          if(isset($addons_name)){
             $addonsValidator = [];
             if(!empty($addons_name)){
                 foreach($addons_name as $key => $value){
-                if(empty($value)) {
+                if(empty(trim((string) $value))) {
                  $addonsValidator['addons_name'.$key] = 'required';
                 }
-                if(empty($addons_price[$key]) || !is_numeric($addons_price[$key])) {
-                 $addonsValidator['addons_price'.$key] = 'required';
+                if(!isset($addons_price[$key]) || $addons_price[$key] === '' || !is_numeric($addons_price[$key]) || (float) $addons_price[$key] < 0) {
+                 $addonsValidator['addons_price'.$key] = 'required|numeric|greater_than_equal_to[0]';
                 }
-                // if(empty($addons_description[$key]) || !is_numeric($addons_description[$key])) {
-                //  $addonsValidator['addons_description'.$key] = 'required|numeric';
-                // }
-                // if(empty($addons_image[$key]) || !is_numeric($addons_image[$key])) {
-                //  $addonsValidator['addons_image'.$key] = 'required|numeric';
-                // }
              }
          }
          if (!empty($addonsValidator) && !$this->validate($addonsValidator)) {
@@ -257,12 +257,19 @@ class ProductmanagementController extends Controller
        
          if(empty($addonsValidator)){
             foreach($addons_name as $key => $value){
-                
+                $addonImgPath = '';
+                if (empty($id) && !empty($addons_images[$key]) && $addons_images[$key]->isValid() && !$addons_images[$key]->hasMoved()) {
+                    $uploadAddonImg = json_decode($this->imgUploader->uploadimg($addons_images[$key], 'product_addons'), true);
+                    if (!empty($uploadAddonImg['status']) && !empty($uploadAddonImg['file'])) {
+                        $addonImgPath = $uploadAddonImg['file'];
+                    }
+                }
                 $addonDatas[] = [
-                    'addon_name'        => $value,
-                    'addon_price'       => $addons_price[$key],
-                    'description' => $addons_description[$key],
-                   // 'addon_image'       => $addons_image[$key],
+                    'addon_name'  => trim((string) $value),
+                    'addon_price' => (float) ($addons_price[$key] ?? 0),
+                    'description' => $addons_description[$key] ?? '',
+                    'addon_image' => $addonImgPath,
+                    'created_at'  => date('Y-m-d H:i:s'),
                 ];
             }
          }
@@ -271,78 +278,69 @@ class ProductmanagementController extends Controller
 
         //colors
         $colors_name = $this->request->getPost('colors_name');
-        $colors_code = $this->request->getPost('colors_code');
-        $colors_extra = $this->request->getPost('colors_extra');
-        $colors_image = $this->request->getPost('colors_image');
+        $colors_code = $this->request->getPost('colors_code') ?? [];
+        $colors_extra = $this->request->getPost('colors_extra') ?? [];
+        $colors_image = $this->request->getFiles()['colors_image'] ?? [];
         $colorsData = [];
-        if(isset($colors_name)){
-
-            // validate color name + extra price + color image + color code
-
-            // create validation array
-            $color_validation = [];
-
+        if(isset($colors_name) && !empty($colors_name)){
+            $colorErrors = [];
             foreach($colors_name as $key => $value){
-
-                if(empty($value))
-                    $color_validation['color_name.'.$key] = 'required';
-
-                if(empty($colors_code[$key]))
-                    $color_validation['color_code.'.$key] = 'required';
-
-                if(empty($colors_extra[$key]) || !is_numeric($colors_extra[$key]))
-                   // $color_validation['color_extra.'.$key] = 'required|numeric|greater_than_equal_to[0, true]';
-
-                // Only validate image if selected
-                if(!empty($colors_image[$key])){
-                    $color_validation['color_image.'.$key] = 'uploaded[color_image.'.$key.']|max_size[color_image.'.$key.',1024]|is_image[color_image.'.$key.']';
+                if(empty(trim((string) $value))) {
+                    $colorErrors['colors_name' . $key] = 'Color name is required.';
                 }
-
+                if(empty($colors_code[$key])) {
+                    $colorErrors['colors_code' . $key] = 'Color code is required.';
+                }
+                if(isset($colors_extra[$key]) && $colors_extra[$key] !== '' && (!is_numeric($colors_extra[$key]) || (float) $colors_extra[$key] < 0)) {
+                    $colorErrors['colors_extra' . $key] = 'Color extra price must be a non-negative number.';
+                }
             }
 
-            // run validation
-            if(count($color_validation) > 0 && !$this->validate($color_validation)){
-                return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+            if(count($colorErrors) > 0){
+                return $this->response->setJSON(['success' => false, 'errors' => $colorErrors]);
             }
 
-            // store validated data
-          
             foreach($colors_name as $key => $value){
+                if (empty(trim((string) $value))) {
+                    continue;
+                }
                 $colorsData[] = [
-                    'color_name'  => $value,
-                    'color_code'  => $colors_code[$key],
-                    'extra_price' => $colors_extra[$key],
-                    //'image'       => $colors_image[$key],
+                    'color_name'    => trim((string) $value),
+                    'color_code'    => $colors_code[$key] ?? '#000000',
+                    'extra_price'   => (isset($colors_extra[$key]) && $colors_extra[$key] !== '') ? (float) $colors_extra[$key] : 0,
                     'preview_image' => '',
                     'status'        => 1,
                 ];
             }
 
-            // save to session
-
-            // Upload color images if files are present
-            if(!empty($this->request->getFiles('colors_image')) && empty($id)){
-                $colorImages =$this->request->getFileMultiple('colors_image');
-                foreach($colorImages as $key => $image){
-                    if ($image->isValid() && !$image->hasMoved()) {
+            // Upload color images if files are present on create
+            if(!empty($colors_image) && is_array($colors_image) && empty($id)){
+                foreach($colors_image as $key => $image){
+                    if ($image && $image->isValid() && !$image->hasMoved() && isset($colorsData[$key])) {
                         $upload = json_decode($this->imgUploader->uploadimg($image, 'product_colors'), true);
-                        if($upload['status'] == true){
+                        if(!empty($upload['status']) && !empty($upload['file'])){
                             $colorsData[$key]['preview_image'] = $upload['file'];
                         }
                     }
                 }
-
             }
         }
 
          
         $file = $this->request->getFile('file');
         $selectedImage = $this->request->getPost('selected_image');
+        $imagePath = '';
 
         if ($file && $file->isValid() && !$file->hasMoved()) {
             // Upload new image
             $upload = json_decode($this->imgUploader->uploadimg($file, 'products'), true);
-            $imagePath = ($upload['status'] == true ? $upload['file']: '');
+            if (empty($upload['status'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'errors'  => ['file' => $upload['message'] ?? 'Invalid product image format.']
+                ]);
+            }
+            $imagePath = $upload['file'] ?? '';
         } else {
             // Keep old image if no new upload
             $imagePath = $selectedImage;
@@ -384,49 +382,94 @@ class ProductmanagementController extends Controller
         }
 
 
+       $baseSlug = slugify((string) $this->request->getPost('title'));
+       if ($baseSlug === '') {
+           $baseSlug = 'product-' . time();
+       }
+       $uniqueSlug = $baseSlug;
+       $slugCounter = 1;
+       while (true) {
+           $slugQuery = $this->productManageModel->where('slug', $uniqueSlug);
+           if (!empty($id)) {
+               $slugQuery->where('id !=', $id);
+           }
+           if (!$slugQuery->first()) {
+               break;
+           }
+           $uniqueSlug = $baseSlug . '-' . $slugCounter;
+           $slugCounter++;
+       }
+
        $data = [
-            'product_title' => $this->request->getPost('title'),
-            'category_id'   => (int) $this->request->getPost('category'),
-            'slug'           =>  slugify($this->request->getPost('title')),
-            'product_id'    => (int) $this->request->getPost('products'),
-            'price'         => (float) $this->request->getPost('price'),
-            'current_stock' => (int) $this->request->getPost('current_stock'),
-            'status'        => (int) $this->request->getPost('status'),
-            'compare_price' => (float) $this->request->getPost('compare_price'),
-            'price_offer_type' => (int) ($this->request->getPost('price_offer_type') ?? 1),
-            'short_description' => $this->request->getPost('note'),
-            'description' => $this->request->getPost('description'),
-            'seo_title' => $this->request->getPost('meta_title'),
-            'seo_description' => $this->request->getPost('meta_keywords'),
-            'product_status'=> $this->request->getPost('status') ? 1 : 0,
-            'premium_product'=> $this->request->getPost('premium') ? 1 : 0,
-            'featured_product'=> $this->request->getPost('featured') ? 1 : 0,
-            'latest_product'=> $this->request->getPost('latest') ? 1 : 0,
-            'product_type' => ($this->request->getPost('type') == 'normal' ? 1: 2),
-            'product_more_info_title' => $this->request->getPost('pointtitle'),
+            'product_title'           => trim((string) $this->request->getPost('title')),
+            'category_id'             => $categoryId,
+            'slug'                    => $uniqueSlug,
+            'product_id'              => (int) $this->request->getPost('products'),
+            'price'                   => (float) $this->request->getPost('price'),
+            'current_stock'           => (int) $this->request->getPost('current_stock'),
+            'status'                  => $this->request->getPost('status') ? 1 : 0,
+            'compare_price'           => ($this->request->getPost('compare_price') !== '' && $this->request->getPost('compare_price') !== null) ? (float) $this->request->getPost('compare_price') : 0,
+            'price_offer_type'        => (int) ($this->request->getPost('price_offer_type') ?: 1),
+            'short_description'       => trim((string) $this->request->getPost('note')),
+            'description'             => (string) ($this->request->getPost('description') ?? ''),
+            'seo_title'               => (string) ($this->request->getPost('meta_title') ?? ''),
+            'seo_description'         => (string) ($this->request->getPost('meta_keywords') ?? ''),
+            'product_status'          => $this->request->getPost('status') ? 1 : 0,
+            'premium_product'         => $this->request->getPost('premium') ? 1 : 0,
+            'featured_product'        => $this->request->getPost('featured') ? 1 : 0,
+            'latest_product'          => $this->request->getPost('latest') ? 1 : 0,
+            'product_type'            => ($this->request->getPost('type') == 'custom' ? 2 : 1),
+            'product_more_info_title' => (string) ($this->request->getPost('pointtitle') ?? ''),
+            'updated_at'              => date('Y-m-d H:i:s'),
         ];
+        if (empty($id)) {
+            $data['created_at'] = date('Y-m-d H:i:s');
+        }
       
         if(!empty($imagePath)) {
             $data['product_image'] = str_replace(base_url(),'',$imagePath);
         }
 
-        // customzation data store
-
+        // customzation fonts data store
         $fonts = $this->request->getPost('fonts');
-        $font_base = $this->request->getPost('font_base');
-        $font_extra = $this->request->getPost('font_extra');
-       // $font_image = $this->request->getPost('font_image');
-      
+        $font_base = $this->request->getPost('font_base') ?? [];
+        $font_extra = $this->request->getPost('font_extra') ?? [];
+        $fontRowIds = $this->request->getPost('font_row_id') ?? [];
+        $fontNamesFallback = $this->request->getPost('font_name_fallback') ?? [];
+        $fontsSectionLoaded = (string) ($this->request->getPost('fonts_section_loaded') ?? '0');
+        $fontFiles = $this->request->getFiles()['font_file'] ?? [];
+
         $customizationData = [];
-        if(!empty($fonts)){
-            foreach($fonts as $key => $font){
-                $font = $this->fontModel->find($font);
+        if(!empty($fonts) && is_array($fonts)){
+            foreach($fonts as $key => $fontId){
+                $rowId = !empty($fontRowIds[$key]) ? (int) $fontRowIds[$key] : 0;
+                $fontRow = !empty($fontId) ? $this->fontModel->find($fontId) : null;
+                $resolvedFontName = $fontRow['font_name'] ?? trim((string) ($fontNamesFallback[$key] ?? ''));
+                if ($resolvedFontName === '' && $rowId > 0 && !empty($id)) {
+                    $existingSavedFont = $this->productcustomizationModel
+                        ->where('product_id', $id)
+                        ->where('id', $rowId)
+                        ->first();
+                    $resolvedFontName = $existingSavedFont['font_name'] ?? '';
+                }
+                if ($resolvedFontName === '') {
+                    continue;
+                }
+
+                $fontFilePath = '';
+                if (!empty($fontFiles[$key]) && $fontFiles[$key]->isValid() && !$fontFiles[$key]->hasMoved()) {
+                    $uploadFont = json_decode($this->imgUploader->uploadimg($fontFiles[$key], 'fonts'), true);
+                    if (!empty($uploadFont['status']) && !empty($uploadFont['file'])) {
+                        $fontFilePath = $uploadFont['file'];
+                    }
+                }
                 $customizationData[] = [
-                    'font_name' => $font['font_name'],
-                    'base_price' => $font_base[$key],
-                    'extra_letter_price' => $font_extra[$key],
-                    'status' => 1,
-                   // 'font_file' => $font_image[$key],
+                    'row_id'             => $rowId,
+                    'font_name'          => $resolvedFontName,
+                    'font_file'          => $fontFilePath,
+                    'base_price'         => (isset($font_base[$key]) && $font_base[$key] !== '') ? (float) $font_base[$key] : 0,
+                    'extra_letter_price' => (isset($font_extra[$key]) && $font_extra[$key] !== '') ? (float) $font_extra[$key] : 0,
+                    'status'             => 1,
                 ];
             }
         }
@@ -459,14 +502,14 @@ class ProductmanagementController extends Controller
                     }
                     
                     $sizeChartData = [
-                        'product_id'    => $id,
+                        'product_id'  => $id,
                         'size_name'   => $size,
-                        'width'       => $sizewidth[$key],
-                        'height'      => $sizeheight[$key],
-                        'extra_price' => $sizeprice[$key],
-                        'multiplier'  => $sizemultiplier[$key],
+                        'width'       => $sizewidth[$key] ?? 0,
+                        'height'      => $sizeheight[$key] ?? 0,
+                        'extra_price' => (isset($sizeprice[$key]) && $sizeprice[$key] !== '') ? (float) $sizeprice[$key] : 0,
+                        'multiplier'  => $sizemultiplier[$key] ?? 1,
                         'status'      => 1
-                    ];                    
+                    ];
                     if(!empty($size_id[$key])){
                         $this->sizeChartModel->update($size_id[$key], $sizeChartData);
                     }else{
@@ -485,15 +528,13 @@ class ProductmanagementController extends Controller
             $fromColoursIds = array_filter($colorIds);
 
 
-            // DELETE REMOVED IEMS
+            // DELETE REMOVED ITEMS
             $deletedIds = array_diff($existingcolourIds,$fromColoursIds);
             if(!empty($deletedIds)){
                 foreach($deletedIds as $colourItem){
-                    if(!empty($colorImages[$colourItem])){
-                        if (!empty($colorImages[$colourItem]) && file_exists(FCPATH . $colorImages[$colourItem])) {
-                            echo FCPATH . $colorImages[$colourItem];
-                            unlink(FCPATH . $colorImages[$colourItem]);
-                        }
+                    $oldColor = $this->productColorModel->find($colourItem);
+                    if(!empty($oldColor['preview_image']) && file_exists(FCPATH . $oldColor['preview_image'])){
+                        unlink(FCPATH . $oldColor['preview_image']);
                     }
                     $this->productColorModel->where('id', $colourItem)->delete();
                 }
@@ -501,7 +542,7 @@ class ProductmanagementController extends Controller
             if(!empty($colors_name)){
                 foreach($colors_name as $index => $colour){
 
-                    if(empty(trim($colour))){
+                    if(empty(trim((string) $colour))){
                         continue;
                     }
                     $colorOldImage = '';
@@ -531,10 +572,10 @@ class ProductmanagementController extends Controller
 
 
                      $colorData = [
-                        'product_id'   => $id,
-                        'color_name'   => $colour,
-                        'color_code'   => $colors_code[$index],
-                        'extra_price' => $colors_extra[$index],
+                        'product_id'    => $id,
+                        'color_name'    => trim((string) $colour),
+                        'color_code'    => $colors_code[$index] ?? '#000000',
+                        'extra_price'   => (isset($colors_extra[$index]) && $colors_extra[$index] !== '') ? (float) $colors_extra[$index] : 0,
                         'preview_image' => $colorImagePath,
                         'status'        => 1
                     ];
@@ -555,32 +596,116 @@ class ProductmanagementController extends Controller
         // DELETE REMOVED ITEMS
         $deletedAddonIds = array_diff($existingAddonIds,$fromaddonids);
         if(!empty($deletedAddonIds)) {
-            $this->productaddonModel->whereIn('id', $deleteIds)->delete();
+            foreach ($deletedAddonIds as $delAddonId) {
+                $oldAddon = $this->productaddonModel->find($delAddonId);
+                if (!empty($oldAddon['addon_image']) && file_exists(FCPATH . $oldAddon['addon_image'])) {
+                    unlink(FCPATH . $oldAddon['addon_image']);
+                }
+            }
+            $this->productaddonModel->whereIn('id', $deletedAddonIds)->delete();
         }
         
         if(!empty($addons_name)){
 
             foreach($addons_name as $index => $addOn){
 
-                if(empty(trim($addOn))) {
+                if(empty(trim((string) $addOn))) {
                     continue;
                 }
 
+                $addonOldImg = '';
+                if (!empty($addonIds[$index])) {
+                    $existingAddonRow = $this->productaddonModel->find($addonIds[$index]);
+                    $addonOldImg = $existingAddonRow['addon_image'] ?? '';
+                }
+                $addonImgPath = $addonOldImg;
+                if (!empty($addons_images[$index]) && $addons_images[$index]->isValid() && !$addons_images[$index]->hasMoved()) {
+                    if (!empty($addonOldImg) && file_exists(FCPATH . $addonOldImg)) {
+                        unlink(FCPATH . $addonOldImg);
+                    }
+                    $uploadAddon = json_decode($this->imgUploader->uploadimg($addons_images[$index], 'product_addons'), true);
+                    if (!empty($uploadAddon['status']) && !empty($uploadAddon['file'])) {
+                        $addonImgPath = $uploadAddon['file'];
+                    }
+                }
+
                 $addOndatas = [
-                    'product_id' => $id,
-                    'addon_name'    => $addOn,
-                    'addon_price'   => $addons_price[$index],
-                    'description' => $addons_description[$index],
+                    'product_id'  => $id,
+                    'addon_name'  => trim((string) $addOn),
+                    'addon_price' => (isset($addons_price[$index]) && $addons_price[$index] !== '') ? (float) $addons_price[$index] : 0,
+                    'description' => $addons_description[$index] ?? '',
+                    'addon_image' => $addonImgPath,
                 ];
 
                 if(!empty($addonIds[$index])){
                      $this->productaddonModel->update($addonIds[$index], $addOndatas);
                 }else{
+                    $addOndatas['created_at'] = date('Y-m-d H:i:s');
                     $this->productaddonModel->insert($addOndatas);
                 }
                 
             }
         }
+
+            // Sync fonts when the Font section was loaded in Edit mode (update existing, add new, remove deleted without duplicating)
+            if ($fontsSectionLoaded === '1' || isset($_POST['font_row_id'])) {
+                $existingFontDbIds = $this->productcustomizationModel->where('product_id', $id)->findColumn('id');
+                $existingFontDbIds = $existingFontDbIds ?? [];
+                $keptFontIds = array_map('intval', array_filter(is_array($fontRowIds) ? $fontRowIds : []));
+                $deletedFontIds = array_diff($existingFontDbIds, $keptFontIds);
+                if (!empty($deletedFontIds)) {
+                    foreach ($deletedFontIds as $delFontId) {
+                        $oldFontRow = $this->productcustomizationModel->where('product_id', $id)->where('id', $delFontId)->first();
+                        if (!empty($oldFontRow['font_file']) && file_exists(FCPATH . $oldFontRow['font_file'])) {
+                            $stillUsed = $this->productcustomizationModel
+                                ->where('font_file', $oldFontRow['font_file'])
+                                ->where('id !=', $delFontId)
+                                ->countAllResults();
+                            if ($stillUsed === 0) {
+                                unlink(FCPATH . $oldFontRow['font_file']);
+                            }
+                        }
+                    }
+                    $this->productcustomizationModel->where('product_id', $id)->whereIn('id', $deletedFontIds)->delete();
+                }
+            }
+
+            if (!empty($customizationData)) {
+                foreach ($customizationData as $fontItemData) {
+                    $rowId = (int) ($fontItemData['row_id'] ?? 0);
+                    unset($fontItemData['row_id']);
+
+                    $existingFontRow = null;
+                    if ($rowId > 0) {
+                        $existingFontRow = $this->productcustomizationModel
+                            ->where('product_id', $id)
+                            ->where('id', $rowId)
+                            ->first();
+                    }
+                    if (!$existingFontRow) {
+                        $existingFontRow = $this->productcustomizationModel
+                            ->where('product_id', $id)
+                            ->where('font_name', $fontItemData['font_name'])
+                            ->first();
+                    }
+
+                    if ($existingFontRow) {
+                        $fontUpdate = [
+                            'font_name'          => $fontItemData['font_name'],
+                            'base_price'         => $fontItemData['base_price'],
+                            'extra_letter_price' => $fontItemData['extra_letter_price'],
+                            'status'             => 1,
+                        ];
+                        if (!empty($fontItemData['font_file'])) {
+                            $fontUpdate['font_file'] = $fontItemData['font_file'];
+                        }
+                        $this->productcustomizationModel->update($existingFontRow['id'], $fontUpdate);
+                    } else {
+                        $fontItemData['product_id'] = $id;
+                        $this->productcustomizationModel->insert($fontItemData);
+                    }
+                }
+            }
                               
             $this->productManageModel->update($id,$data);
              if(!empty($uploadedPaths)) {
@@ -616,16 +741,33 @@ class ProductmanagementController extends Controller
                 }
 
                 if(!empty($uploadedPaths) && count($uploadedPaths) > 0){
-                    foreach ($uploadedPaths as &$uploadedPath) {
-                            $uploadedPath['product_id'] = $insertId;
-                        }
-                    $this->productvariantImagesModel->insertBatch($uploadedPaths);
+                    $variantRows = [];
+                    foreach ($uploadedPaths as $url) {
+                        $variantRows[] = [
+                            'product_id' => $insertId,
+                            'image'      => str_replace(base_url(), '', (string) $url),
+                        ];
+                    }
+                    if (!empty($variantRows)) {
+                        $this->productvariantImagesModel->insertBatch($variantRows);
+                    }
                 }       
                 if(!empty($customizationData) && count($customizationData) > 0){
-                        foreach ($customizationData as &$customization) {
-                            $customization['product_id'] = $insertId;
+                    $fontInsertRows = [];
+                    $seenFontNames = [];
+                    foreach ($customizationData as $customization) {
+                        unset($customization['row_id']);
+                        $normKey = strtolower(trim((string) ($customization['font_name'] ?? '')));
+                        if ($normKey === '' || isset($seenFontNames[$normKey])) {
+                            continue;
                         }
-                    $this->productcustomizationModel->insertBatch($customizationData);
+                        $seenFontNames[$normKey] = true;
+                        $customization['product_id'] = $insertId;
+                        $fontInsertRows[] = $customization;
+                    }
+                    if (!empty($fontInsertRows)) {
+                        $this->productcustomizationModel->insertBatch($fontInsertRows);
+                    }
                 }   
                     $message = 'Data successfully added';
                     $validStatus = true;
@@ -645,6 +787,7 @@ class ProductmanagementController extends Controller
         $product = [];
         $id = decryptor($id);
         $data = $this->productManageModel->getInfo($id);
+        $productId = null;
         if($data){
             foreach($data as $row) {
                 $productId = $row->id;
@@ -675,6 +818,7 @@ class ProductmanagementController extends Controller
                         'product_size' => [],
                         'product_color' => [],
                         'product_addon' => [],
+                        'product_fonts' => [],
                     ];
                 }
                 if($row->variantimages) {
@@ -686,18 +830,38 @@ class ProductmanagementController extends Controller
                 }
             }
 
-            // product size
-            $product[$productId]['product_size'] = $this->sizeChartModel->where('product_id',$productId)->findAll();
-            // product color
-            $product[$productId]['product_color'] = $this->productColorModel->where('product_id',$productId)->findAll();
-            // product addon
-            $product[$productId]['product_addon'] = $this->productaddonModel->where('product_id',$productId)->findAll();
-            // product highlight
-           // $product[$productId]['product_highlight'] = $this->producthighlightModel->where('product_id',$productId)->findAll();
+            if ($productId) {
+                // product size
+                $product[$productId]['product_size'] = $this->sizeChartModel->where('product_id',$productId)->findAll();
+                // product color
+                $product[$productId]['product_color'] = $this->productColorModel->where('product_id',$productId)->findAll();
+                // product addon (include addon_description alias expected by admin edit UI)
+                $addonsList = $this->productaddonModel->where('product_id',$productId)->findAll();
+                foreach ($addonsList as &$addonRow) {
+                    $addonRow['addon_description'] = $addonRow['description'] ?? '';
+                }
+                $product[$productId]['product_addon'] = $addonsList;
+                // product fonts (attach matching master font ID so edit dropdown pre-selects cleanly)
+                $masterFonts = $this->fontModel->orderBy('font_name', 'ASC')->findAll();
+                $fontIdByName = [];
+                foreach ($masterFonts as $mf) {
+                    $fontIdByName[strtolower(trim((string) ($mf['font_name'] ?? '')))] = $mf['id'];
+                }
+                $savedFonts = $this->productcustomizationModel->where('product_id', $productId)->orderBy('id', 'ASC')->findAll();
+                foreach ($savedFonts as &$sf) {
+                    $sfKey = strtolower(trim((string) ($sf['font_name'] ?? '')));
+                    $sf['master_font_id'] = $fontIdByName[$sfKey] ?? '';
+                }
+                $product[$productId]['product_fonts'] = $savedFonts;
+                $product[$productId]['available_fonts'] = $masterFonts;
+            }
         }
 
 
         $product = array_values($product);
+        if (empty($product)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Product not found', 'result' => []]);
+        }
         return $this->response->setJSON(['success' => true,'message' => lang('Custom.success'),'result' => $product]);
     }
     
@@ -710,13 +874,17 @@ class ProductmanagementController extends Controller
         }
        
         if(empty($id)) {
-            return $this->response->setJSON(['success' => false , 'message' => 'ddss d']);
+            return $this->response->setJSON(['success' => false , 'message' => 'Invalid ID']);
         }
         $status = false;
         $msg = '';
-        $item = $this->productvariantImagesModel->find(decryptor($id));
+        $decodedId = decryptor($id);
+        $item = $this->productvariantImagesModel->find($decodedId);
         if($item) {
-            if($this->productvariantImagesModel->where(['id' => decryptor($id)])->delete()) {
+            if (!empty($item['image']) && file_exists(FCPATH . $item['image'])) {
+                unlink(FCPATH . $item['image']);
+            }
+            if($this->productvariantImagesModel->where(['id' => $decodedId])->delete()) {
                 $status  = true;
                 $msg = 'Successfully Deleted';
             }else{

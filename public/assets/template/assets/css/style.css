@@ -12209,6 +12209,12 @@ select {
   opacity: 0.5;
 }
 
+.neo-custom-shop-single {
+  padding-top: 150px;
+  margin-top: 150px;
+
+}
+
 .option-title h3 {
   font-size: 15px;
 }

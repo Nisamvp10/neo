@@ -252,7 +252,7 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .neo-cust-textarea:focus {
-        border-color: #a855f7;
+        border-color: var(--primary-color);
         box-shadow: 0 0 0 2px rgba(147, 0, 245, 0.28);
     }
 
@@ -314,8 +314,8 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .font-style.neo-font-btn.active {
-        background: #9300f5 !important;
-        border-color: #a855f7 !important;
+        background: var(--primary-color) !important;
+        border-color: var(--primary-glow) !important;
         color: #ffffff !important;
         box-shadow: 0 0 14px rgba(147, 0, 245, 0.45);
     }
@@ -377,8 +377,8 @@ $formatDimension = static function ($val): string {
 
     #neoCustomDetailRoot .board-size-list.neo-size-card.active {
         background: #000000;
-        border-color: #a855f7;
-        box-shadow: 0 0 12px rgba(147, 0, 245, 0.35);
+        border-color: var(--primary-glow);
+        box-shadow: 0 0 12px rgba(0, 229, 245, 0.35);
     }
 
     #neoCustomDetailRoot .neo-size-card-head {
@@ -393,7 +393,7 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .board-size-list.neo-size-card.active .neo-size-card-head {
-        background: #9300f5;
+        background: var(--primary-color);
         color: #ffffff;
     }
 
@@ -435,10 +435,10 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card.active {
-        background: rgba(147, 0, 245, 0.14);
-        border-color: #9300f5;
+        background: rgb(0 188 212 / 14%);
+        border-color: var(--primary-color);
         color: #ffffff;
-        box-shadow: 0 0 12px rgba(147, 0, 245, 0.28);
+        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
     }
 
     #neoCustomDetailRoot .neo-addon-radio {
@@ -455,8 +455,8 @@ $formatDimension = static function ($val): string {
     }
 
     #neoCustomDetailRoot .board-size-list.neo-addon-card.active .neo-addon-radio {
-        border-color: #a855f7;
-        background: #9300f5;
+        border-color: var(--primary-glow);
+        background: var(--primary-color);
         box-shadow: inset 0 0 0 3px #000000;
     }
 
@@ -487,7 +487,7 @@ $formatDimension = static function ($val): string {
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        background: #9300f5;
+        background: var(--primary-color);
         color: #ffffff;
         font-size: 10px;
         font-weight: 700;
@@ -569,7 +569,7 @@ $formatDimension = static function ($val): string {
         min-height: 46px;
         border: none;
         border-radius: 8px;
-        background: #9300f5;
+        background: var(--primary-color);
         color: #ffffff;
         font-size: 14px;
         font-weight: 700;
@@ -581,13 +581,13 @@ $formatDimension = static function ($val): string {
         gap: 10px;
         cursor: pointer;
         transition: all 0.2s ease;
-        box-shadow: 0 4px 18px rgba(147, 0, 245, 0.35);
+        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
         margin-top: 0 !important;
     }
 
     #neoCustomDetailRoot .neo-cust-add-btn:hover {
-        background: #7e00d4;
-        box-shadow: 0 6px 24px rgba(147, 0, 245, 0.5);
+        background: var(--primary-glow);
+        box-shadow: 0 0 14px rgb(55 177 166 / 51%);
     }
 
     /* Tabs compatibility inside dark customizer page */

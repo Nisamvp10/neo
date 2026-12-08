@@ -130,27 +130,43 @@ class CartService
         $sessionItems = $this->itemModel->where('cart_id', $sessionCart['id'])->findAll();
 
         foreach ($sessionItems as $sItem) {
-
-            $existing = $this->itemModel->where('cart_id', $userCart['id'])->where('product_id', $sItem['product_id'])->first();
+            $existingQuery = $this->itemModel
+                ->where('cart_id', $userCart['id'])
+                ->where('product_id', $sItem['product_id']);
+            if (!empty($sItem['row_hash'])) {
+                $existingQuery->where('row_hash', $sItem['row_hash']);
+            }
+            $existing = $existingQuery->first();
 
             if ($existing) {
-
                 $newQty = $existing['quantity'] + $sItem['quantity'];
-
                 $this->itemModel->update($existing['id'], [
                     'quantity' => $newQty,
                     'subtotal' => $newQty * $existing['price']
                 ]);
-
             } else {
-
                 $this->itemModel->insert([
-                    'cart_id' => $userCart['id'],
-                    'product_id' => $sItem['product_id'],
-                    'price' => $sItem['price'],
-                    'quantity' => $sItem['quantity'],
-                    'subtotal' => $sItem['subtotal']
+                    'cart_id'         => $userCart['id'],
+                    'product_id'      => $sItem['product_id'],
+                    'price'           => $sItem['price'],
+                    'quantity'        => $sItem['quantity'],
+                    'discount_amount' => $sItem['discount_amount'] ?? 0,
+                    'product_name'    => $sItem['product_name'] ?? '',
+                    'product_type'    => $sItem['product_type'] ?? 'normal',
+                    'row_hash'        => $sItem['row_hash'] ?? null,
+                    'subtotal'        => $sItem['subtotal']
                 ]);
+                $newItemId = $this->itemModel->getInsertID();
+                if ($newItemId) {
+                    $this->cartItemCustomizationModel
+                        ->where('cart_item_id', $sItem['id'])
+                        ->set(['cart_item_id' => $newItemId])
+                        ->update();
+                    $this->cartAddonItemsModel
+                        ->where('cart_item_id', $sItem['id'])
+                        ->set(['cart_item_id' => $newItemId])
+                        ->update();
+                }
             }
         }
 
@@ -179,223 +195,204 @@ class CartService
 
    public function add($data)
     {
-        
-        $productPriceList = $this->productService->calculateProductPrice($data);
-     
-        $productId = $data['product_id'] ?? null;
-        $qty       = max(1, (int)($data['qty'] ?? 1));
+        $productId = (int) ($data['product_id'] ?? 0);
+        $qty       = max(1, (int) ($data['qty'] ?? 1));
 
         $product = $this->productManageModel->find($productId);
+        if (!$product) {
+            return ['status' => false, 'message' => 'Product not found'];
+        }
+
         $stockItem = $this->productModel->find($product['product_id']);
-        if (!$product || $stockItem['current_stock'] < $qty) {
+        if (!$stockItem || (int) ($stockItem['current_stock'] ?? 0) < $qty) {
             return ['status' => false, 'message' => 'Out of stock'];
         }
 
-        $salesPrice = $productPriceList['salesPrice'];
-        $discountAmount = $productPriceList['discountAmount'];
-        $basePrice = $productPriceList['basePrice'];
+        $productPriceList = $this->productService->calculateProductPrice($data);
+        if (!$productPriceList) {
+            return ['status' => false, 'message' => 'Unable to calculate product price'];
+        }
 
-        $cart = $this->getCart();
+        $cart   = $this->getCart();
         $cartId = $cart['id'] ?? $this->createCart();
 
-        $item = $this->itemModel->where('cart_id', $cartId)->where('product_id', $productId)->first();
-        $newQty = $qty ?? 1;//$item ? $item['quantity'] + $qty : $qty;
+        // Collect validated add-ons scoped to this product
+        $addonIds = (isset($data['addon_ids']) && is_array($data['addon_ids'])) ? array_values(array_filter($data['addon_ids'])) : [];
+        sort($addonIds);
 
-        if ($newQty > $stockItem['current_stock']) {
+        $addonDatas = [];
+        if (!empty($addonIds)) {
+            foreach ($addonIds as $addonItemId) {
+                $addon = $this->productService->findAddon($addonItemId);
+                if ($addon && (int) ($addon['product_id'] ?? 0) === $productId) {
+                    $addonDatas[] = [
+                        'addon_id'    => $addon['id'],
+                        'addon_price' => $addon['addon_price'],
+                        'addon_name'  => $addon['addon_name'],
+                        'created_at'  => date('Y-m-d H:i:s'),
+                    ];
+                }
+            }
+        }
+
+        $rowHash = md5(json_encode([
+            'type'        => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+            'product_id'  => $productId,
+            'size_id'     => $data['size_id'] ?? '',
+            'color_id'    => $data['color_id'] ?? '',
+            'font_id'     => $data['font_id'] ?? '',
+            'custom_text' => trim((string) ($data['text'] ?? '')),
+            'addons'      => $addonIds,
+        ]));
+
+        // Match cart row by cart + product + unique configuration hash so distinct customizations stay separate
+        $item = $this->itemModel
+            ->where('cart_id', $cartId)
+            ->where('product_id', $productId)
+            ->where('row_hash', $rowHash)
+            ->first();
+
+        $newQty = $qty;
+        if ($newQty > (int) $stockItem['current_stock']) {
             return ['status' => false, 'message' => 'Stock exceeded'];
         }
 
-        // add add-ons
-        $addons = $data['addon_ids'] ?? [];
-        $addOnTotal = 0;
-        $addonsInsertIds = [];
-        $addonDatas = [];
-        if(!empty($data['addon_ids'])){
-            foreach ($addons as $addonId => $adonitemId) {
-                $addon = $this->productService->findAddon($adonitemId);
-            
-                if ($addon) {
-                    // if addon exist already in cart 
-                  //  $existingAddon = $this->cartAddonItemsModel->where('cart_item_id', $item['id'])->where('addon_id', $addon['id'])->first();
-                  $existingAddon = $this->cartAddonItemsModel->where('addon_id', $addon['id'])->first();
-                    //remove old add on items 
-                    $fromColoursIds = array_filter($data['addon_ids']);
-                    $existingAddonItm = $this->cartAddonItemsModel->where('addon_id', $addon['id'])->findColumn('addon_id');
-                    if(!empty($existingAddonItm)){
-                        $oldaddondata  = array_diff($existingAddonItm, $fromColoursIds);
-                        if(!empty($oldaddondata)){
-                            $this->cartAddonItemsModel->where('cart_item_id', $item['id'])->whereIn('addon_id', $oldaddondata)->delete();                
-                        }
-                    }
+        $custmizeData = [];
+        if (!empty($data['size_id']) || !empty($data['color_id']) || !empty($data['font_id']) || !empty($data['text']) || !empty($data['preview_image']) || !empty($data['calculated_price'])) {
+            $sutmBasePrice  = (float) ($product['price'] ?? 0);
+            $fontExtraPrice = 0.0;
+            $size = !empty($data['size_id']) ? $this->productService->productSizeByid($data['size_id']) : null;
 
-                    if ($existingAddon) {
+            $exisitCartItemCustomization = [];
+            if (!empty($item)) {
+                $exisitCartItemCustomization = $this->cartItemCustomizationModel->where('cart_item_id', $item['id'])->first();
+            }
 
-                        $this->cartAddonItemsModel->update($existingAddon['id'], [
-                            'cart_item_id' => $item['id'],
-                            'addon_id' => $addon['id'],
-                            'addon_name' => $addon['addon_name'],
-                            'addon_price' => $addon['addon_price'],
-                        ]);
-                        $basePrice += $addon['addon_price'];
-                    } else {
-                        $addonDatas[] = [
-                            //'cart_item_id' => $item['id'] ?? '',
-                            'addon_id' => $addon['id'],
-                            'addon_price' => $addon['addon_price'],
-                            'addon_name' => $addon['addon_name'],
-                            'created_at' => date('Y-m-d H:i:s')
-                        ];
-                        //$addonsInsertIds[] = $this->cartAddonItemsModel->insertID;
-                        $basePrice += $addon['addon_price'];
-                    }
+            if (!empty($data['color_id'])) {
+                $color = $this->productService->productColorByIds($data['color_id']);
+                if ($color && (int) ($color['product_id'] ?? 0) === $productId) {
+                    $data['color_name']  = $color['color_name'];
+                    $data['color_price'] = $color['extra_price'];
+                    $sutmBasePrice      += (float) ($color['extra_price'] ?? 0);
                 }
             }
-        }
 
-
-        $addonIds = isset($data['addon_ids']) ? $data['addon_ids'] : [];
-        sort($addonIds);
-        $rowHash = md5(json_encode([
-
-            'type'        => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-            'product_id'  => $productId,
-            'size_id'     => isset($data['size_id']) ? $data['size_id'] : '',
-            'color_id'    => isset($data['color_id']) ? $data['color_id'] : '',
-            'font_id'     => isset($data['font_id']) ? $data['font_id'] : '',
-            'custom_text' => trim($data['text'] ?? ''),
-            'addons'      => $addonIds
-
-        ]));
-
-        //cart_item_id	custom_text	font_id	font_name	color_id	color_name	size_id	size_name	preview_image	calculated_price
-
-        if(!empty($data['size_id']) || !empty($data['color_id']) || !empty($data['font_id']) || !empty($data['custom_text']) || !empty($data['preview_image']) || !empty($data['calculated_price'])){
-            //check exist data from database 
-            $sutmBasePrice = 0;
-            $fontExtraPrice = 0;
-            $size = $this->productService->productSizeByid($data['size_id']);
-            $exisitCartItemCustomization =[];
-            if(!empty($item)){
-                 $exisitCartItemCustomization = $this->cartItemCustomizationModel->where('cart_item_id', $item['id'])->first();
-            }
-            if(!empty($data['color_id'])){
-                $color = $this->productService->productColorByIds($data['color_id']);
-                $data['color_name'] = $color['color_name'];
-                $data['color_price'] = $color['extra_price'];
-                $sutmBasePrice += $color['extra_price'];
-            }
-            if(!empty($data['size_id'])){
-               
-                $data['size_name'] = $size['size_name'];
+            if (!empty($size) && (int) ($size['product_id'] ?? 0) === $productId) {
+                $data['size_name']  = $size['size_name'];
                 $data['size_price'] = $size['extra_price'];
-                $sutmBasePrice += $size['extra_price'];
-            }
-            if(!empty($data['font_id'])){
-                $font = $this->productService->productFont($data['font_id']);
-                $data['font_name'] = $font['font_name'];
-                $data['font_price'] = $font['extra_letter_price'];
-                $fontExtraPrice = $font['extra_letter_price'];
-                $sutmBasePrice += $font['base_price'];
-            }
-        
-            //normal product
-            $textLength = 0;
-            if(isset($data['text'])){
-                $textLength = trim($data['text']);
-                $textLength = preg_replace('/\s+/', '', $textLength);
-                $textLength = strlen($textLength);
-                $sutmBasePrice += ($textLength * $fontExtraPrice);
+                $sutmBasePrice     += (float) ($size['extra_price'] ?? 0);
             }
 
-            $sizeCalculated = ($textLength > 0) ? ($size['width'] * $textLength) : $size['width'] ?? $size['width'];
+            if (!empty($data['font_id'])) {
+                $font = $this->productService->productFont($data['font_id'], $productId);
+                if ($font) {
+                    $data['font_name']  = $font['font_name'];
+                    $data['font_price'] = $font['extra_letter_price'];
+                    $fontExtraPrice     = (float) ($font['extra_letter_price'] ?? 0);
+                    $sutmBasePrice     += (float) ($font['base_price'] ?? 0);
+                }
+            }
+
+            $customTxt = trim((string) ($data['text'] ?? ''));
+            $cleanLen  = strlen((string) preg_replace('/\s+/', '', $customTxt));
+            if ($fontExtraPrice > 0 && $cleanLen > 1) {
+                $sutmBasePrice += ($cleanLen - 1) * $fontExtraPrice;
+            }
+
+            $sizeWidth  = (!empty($size) && is_numeric($size['width'] ?? null)) ? (float) $size['width'] : 0;
+            $sizeHeight = !empty($size) ? ($size['height'] ?? '') : '';
+            $sizeCalculated = ($cleanLen > 0 && $sizeWidth > 0) ? ($sizeWidth * $cleanLen) : ($size['width'] ?? '');
+
             $cust_datas = [
-                'font' => $data['font_name'] ?? '',
-                'color' => $data['color_name'] ?? '',
-                'size' => [
-                    'size_id' => $data['size_id'] ?? '',
-                    'size_name' => $data['size_name'] ?? '',
-                    'size_price' => $data['size_price'] ?? '',
-                    'width' => $sizeCalculated,
-                    'height' => $size['height'] ?? $size['height'],
-                    'strlen' => $textLength,
+                'font'             => $data['font_name'] ?? '',
+                'color'            => $data['color_name'] ?? '',
+                'size'             => [
+                    'size_id'    => $data['size_id'] ?? '',
+                    'size_name'  => $data['size_name'] ?? '',
+                    'size_price' => $data['size_price'] ?? 0,
+                    'width'      => $sizeCalculated,
+                    'height'     => $sizeHeight,
+                    'strlen'     => $cleanLen,
                 ],
-                'custom_text' => $data['text'] ?? '',
-                'calculated_price' => $sutmBasePrice ?? 0
+                'custom_text'      => $customTxt,
+                'calculated_price' => $productPriceList['unitPrice'] ?? $sutmBasePrice,
             ];
-            
-          $customTxt = $data['text'] ?? '';
-          $customTxt = trim($customTxt);
 
             $custmizeData = [
-                'size_id' => $data['size_id'] ?? '',
-                'size_name' => $data['size_name'] ?? '',
-                'size_price'=>$data['size_price'] ?? '',
-                'color_id' => $data['color_id'] ?? '',
-                'color_name' => $data['color_name'] ?? '',
-                'colour_price'=>$data['color_price'] ?? '',
-                'font_id' => $data['font_id'] ?? '',
-                'font_name' => $data['font_name'] ?? '',
-                'font_price'=>$data['font_price'] ?? '',
-                'custom_text' => $customTxt,
-                'preview_image' => $data['preview_image'] ?? '',
-                'calculated_price' => $sutmBasePrice ?? 0,
-                'cust_datas' => json_encode($cust_datas),
+                'size_id'          => $data['size_id'] ?? '',
+                'size_name'        => $data['size_name'] ?? '',
+                'size_price'       => $data['size_price'] ?? 0,
+                'color_id'         => $data['color_id'] ?? '',
+                'color_name'       => $data['color_name'] ?? '',
+                'colour_price'     => $data['color_price'] ?? 0,
+                'font_id'          => $data['font_id'] ?? '',
+                'font_name'        => $data['font_name'] ?? '',
+                'font_price'       => $data['font_price'] ?? 0,
+                'custom_text'      => $customTxt,
+                'preview_image'    => $data['preview_image'] ?? '',
+                'calculated_price' => $productPriceList['salesPrice'] ?? $sutmBasePrice,
+                'cust_datas'       => json_encode($cust_datas),
             ];
-            if($exisitCartItemCustomization){
-                $this->cartItemCustomizationModel->update($exisitCartItemCustomization['id'],$custmizeData);
-            }else{
-               // $custmizeData['cart_item_id'] = $cartId;
-               // $this->cartItemCustomizationModel->insert($custmizeData);
+
+            if (!empty($exisitCartItemCustomization)) {
+                $this->cartItemCustomizationModel->update($exisitCartItemCustomization['id'], $custmizeData);
             }
         }
 
-
         if ($item) {
-            if($item['row_hash'] == $rowHash){
-                $newQty = $qty ?? 1;
-            }
             $this->itemModel->update($item['id'], [
-                'quantity' => $newQty,
-                'subtotal' =>  $productPriceList['salesPrice'],
+                'quantity'        => $newQty,
+                'subtotal'        => $productPriceList['salesPrice'],
                 'discount_amount' => $productPriceList['discountAmount'],
-                'price' => $productPriceList['unitPrice'],
-                'product_name' => $product['product_title'],
-                'product_type' => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-                'row_hash' => $rowHash,
-                'updated_at' => date('Y-m-d H:i:s')
+                'price'           => $productPriceList['unitPrice'],
+                'product_name'    => $product['product_title'],
+                'product_type'    => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+                'row_hash'        => $rowHash,
+                'updated_at'      => date('Y-m-d H:i:s'),
             ]);
+
+            $this->cartAddonItemsModel->where('cart_item_id', $item['id'])->delete();
+            foreach ($addonDatas as $addonData) {
+                $addonData['cart_item_id'] = $item['id'];
+                $this->cartAddonItemsModel->insert($addonData);
+            }
+
+            if (!empty($custmizeData) && empty($exisitCartItemCustomization)) {
+                $custmizeData['cart_item_id'] = $item['id'];
+                $this->cartItemCustomizationModel->insert($custmizeData);
+            }
         } else {
             $this->itemModel->insert([
-                'cart_id' => $cartId,
-                'product_id' => $productId,
-                'price' => $productPriceList['unitPrice'],
-                'subtotal' => $productPriceList['salesPrice'],
+                'cart_id'         => $cartId,
+                'product_id'      => $productId,
+                'price'           => $productPriceList['unitPrice'],
+                'subtotal'        => $productPriceList['salesPrice'],
                 'discount_amount' => $productPriceList['discountAmount'],
-                'product_name' => $product['product_title'],
-                'product_type' => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-                'row_hash' => $rowHash,
-                'quantity' => $qty,
-                'created_at' => date('Y-m-d H:i:s')
+                'product_name'    => $product['product_title'],
+                'product_type'    => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+                'row_hash'        => $rowHash,
+                'quantity'        => $newQty,
+                'created_at'      => date('Y-m-d H:i:s'),
             ]);
             $itemId = $this->itemModel->getInsertID();
-            if(!empty($addonDatas)){
-               
-                foreach ($addonDatas as $key => $addonData) {
+            if ($itemId) {
+                foreach ($addonDatas as $addonData) {
                     $addonData['cart_item_id'] = $itemId;
                     $this->cartAddonItemsModel->insert($addonData);
                 }
+                if (!empty($custmizeData)) {
+                    $custmizeData['cart_item_id'] = $itemId;
+                    $this->cartItemCustomizationModel->insert($custmizeData);
+                }
             }
-
-            $custmizeData['cart_item_id'] = $itemId;
-            $this->cartItemCustomizationModel->insert($custmizeData);
-
         }
+
         return [
-            'status' => true,
-            'message' =>'Added to cart',
+            'status'    => true,
+            'message'   => 'Added to cart',
             'cartCount' => $this->itemModel
                 ->where('cart_id', $cartId)
-                ->countAllResults()
+                ->countAllResults(),
         ];
     }
 
