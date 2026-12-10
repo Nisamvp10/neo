@@ -13040,6 +13040,26 @@ select {
     font-weight: 700;
   }
 
+  .category__image {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    line-height: 130px;
+  }
+
+  a.category__image img {
+    width: 65%;
+    overflow: hidden;
+    border-radius: 50%;
+    height: 65%;
+  }
+
+  .category__image .category-icon {
+    width: 130px;
+    height: 130px;
+    line-height: 130px;
+  }
+
   .why-portal-wrapper {
     flex-direction: column;
     gap: 20px;
