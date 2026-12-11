@@ -57,7 +57,7 @@ class ProductController extends BaseController
             $products = $this->productModel->getProducts($category['id'], $perPage);
         } else {
             $products = $this->productModel->getProducts(false, $perPage);
-        }
+        } 
 
         return view('frontend/products/index', [
             'products' => $products,
@@ -68,6 +68,7 @@ class ProductController extends BaseController
     }
 
     public function singleDetails($slug=false) {
+        
         if(empty($slug)) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }

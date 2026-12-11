@@ -52,35 +52,6 @@
                 </div>
             </div>
         </section>
-
-
-
-            <!-- banner-area-end -->
-            <!-- about-area -->
-            
-                
-
-
-                
-
-
-
-                    
-
-                    
-
-
-
-                    
-
-
-                    
-
-
-    
-
-
-
             </main>
 
 

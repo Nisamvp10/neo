@@ -595,7 +595,7 @@
                                             <?php endif; ?>
                                         </div>
 
-                                        <a href="<?= base_url().'product-details/'.$row->slug;?>" class="gallery__btn">
+                                        <a href="<?= base_url().'product-details/'.$row->slug;?>" class="btn-card-details">
                                             <span>Shop Now</span>
                                             <i class="fa-solid fa-arrow-right-long"></i>
                                         </a>

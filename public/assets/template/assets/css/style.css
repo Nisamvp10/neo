@@ -7406,7 +7406,6 @@ textarea.form-control-neon {
 /* Premium Product Card */
 .premium-product-card {
   /* background: linear-gradient(145deg, rgba(20, 24, 35, 0.92) 0%, rgba(12, 15, 22, 0.98) 100%); */
-  background-color: var(--white);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 10px;
@@ -7560,13 +7559,13 @@ textarea.form-control-neon {
 }
 
 .premium-sales-price {
-  color: var(--black, #00ffff);
+  color: var(--white, #00ffff);
   font-size: 19px;
   font-weight: 700;
 }
 
 .premium-regular-price {
-  color: #888888;
+  color: var(--paragraph-light);
   font-size: 13px;
   text-decoration: line-through;
 }
@@ -7939,6 +7938,7 @@ textarea.form-control-neon {
 }
 
 /* Equal Height Card */
+
 .gallery-featured-area .gallery__item {
   width: 100%;
   height: 100% !important;
@@ -7946,8 +7946,8 @@ textarea.form-control-neon {
   flex-direction: column !important;
   justify-content: space-between !important;
   position: relative;
-  background: var(--white);
-  border: 1px solid rgba(0, 234, 255, 0.35);
+  /* background: var(--white); */
+  border: 1px solid rgb(0 234 255 / 0%);
   border-radius: 14px;
   overflow: hidden;
   box-sizing: border-box;
@@ -7989,9 +7989,9 @@ textarea.form-control-neon {
 .gallery-featured-area .gallery__image {
   position: relative;
   width: 100%;
-  height: 230px !important;
+  /* height: 230px !important;
   min-height: 230px !important;
-  max-height: 230px !important;
+  max-height: 230px !important; */
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -8020,8 +8020,9 @@ textarea.form-control-neon {
   height: 100% !important;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain !important;
-  padding: 16px;
+  object-fit: cover;
+  padding: 0;
+  max-height: 330px;
   display: block;
   border-radius: 0;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -8067,7 +8068,7 @@ textarea.form-control-neon {
 }
 
 .gallery__item-title a {
-  color: var(--black);
+  color: var(--white);
   text-decoration: none;
   transition: color 0.3s ease;
 }
@@ -8104,13 +8105,13 @@ textarea.form-control-neon {
 }
 
 .gallery__item-price .price-sales {
-  color: var(--black, #00ffff);
+  color: var(--white, #00ffff);
   font-size: 18px;
   font-weight: 700;
 }
 
 .gallery__item-price .price-regular {
-  color: #697887;
+  color: var(--paragraph);
   font-size: 13px;
   text-decoration: line-through;
 }
