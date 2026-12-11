@@ -5,7 +5,7 @@ class ProductManageModel extends Model{
     protected $table ="product_management";
     protected $primaryKey = 'id';
     protected $allowedFields = ['product_id','product_title','slug','category_id','price','product_type','compare_price','premium_product','latest_product',
-    'product_more_info_title','featured_product','price_offer_type','short_description','description','seo_title','seo_description','product_image','product_status','created_at','created_by','updated_at','updated_by'];
+    'product_more_info_title','featured_product','price_offer_type','offer_enabled','offer_type','offer_value','offer_price','discount_percentage','offer_start_date','offer_end_date','short_description','description','features_benefits','seo_title','seo_description','seo_keywords','product_image','product_status','created_at','created_by','updated_at','updated_by'];
     
     function getData($search = '', $filter = false) {
         $builder = $this->table('product_management');
@@ -23,10 +23,9 @@ class ProductManageModel extends Model{
         return $builder->findAll();
     }
     public function getInfo($id){
+        \App\Libraries\ProductOfferPricing::ensureColumns($this->db);
         $builder = $this->db->table('product_management as pm')
-            ->select('pm.id,pm.product_id,pm.product_title,pm.category_id,pm.price,pm.product_more_info_title,
-            pm.compare_price,pm.product_image,pm.product_type,pm.latest_product,pm.product_status,pm.seo_title,pm.seo_description,pm.short_description,pm.description,pm.price_offer_type,pm.premium_product,pm.featured_product,pm.created_at,pm.updated_at,
-           pvi.image as variantimages,pvi.id as variantimageid' )
+            ->select('pm.*, pvi.image as variantimages,pvi.id as variantimageid')
           ->join('product_variant_images as pvi','pvi.product_id = pm.id','left');
         $builder->where('pm.id', $id);
         

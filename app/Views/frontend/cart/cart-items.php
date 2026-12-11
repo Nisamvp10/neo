@@ -58,9 +58,23 @@
             </h4>
 
             <!-- Custom Product Information -->
-            <?php if (!empty($datas)) { ?>
+            <?php if (!empty($datas) || !empty($row['variant_name']) || (float) ($row['installation_charge'] ?? 0) > 0) { ?>
 
                 <div class="cust_info">
+
+                    <?php if (!empty($row['variant_name'])) { ?>
+                        <p>
+                            <strong>Variant:</strong>
+                            <?= esc($row['variant_name']) ?>
+                        </p>
+                    <?php } ?>
+
+                    <?php if ((float) ($row['installation_charge'] ?? 0) > 0) { ?>
+                        <p>
+                            <strong>Installation:</strong>
+                            <?= money_format_custom($row['installation_charge']) ?>
+                        </p>
+                    <?php } ?>
 
                     <?php if (!empty($customText)) { ?>
                         <p>

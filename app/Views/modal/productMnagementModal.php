@@ -195,39 +195,168 @@
 
                         <div>
                             <div class="form-group ">
-                                <label for="name" class="block text-sm font-medium text-gray-700 mb-2"> Description </label>
-                                <textarea  id="description" rows="3" name="description" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter Description...."></textarea>
+                                <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Full Description</label>
+                                <textarea id="description" rows="3" name="description" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter Full Product Description...."></textarea>
                                 <div class="invalid-feedback" id="description_error"></div>
                             </div>
-                            
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label for="features_benefits" class="block text-sm font-medium text-gray-700 mb-2">Features &amp; Benefits (Rich Text)</label>
+                                <textarea id="features_benefits" rows="3" name="features_benefits" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="List product-specific features, highlights, and what is in the box..."></textarea>
+                            </div>
                         </div>
 
                         <div class="bg-card rounded-xl border border-border p-6 space-y-6 mb-2">
-                            <h3 class="text-lg font-medium">Pricing &amp; Inventory</h3>
+                            <input type="hidden" name="offer_section_loaded" id="offer_section_loaded" value="1">
+                            <input type="hidden" name="compare_price" id="compare_at_price" value="0">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <h3 class="text-lg font-medium mb-0">Pricing, Offer &amp; Inventory</h3>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="offer_enabled" name="offer_enabled" value="1">
+                                    <label class="form-check-label text-sm fw-semibold" for="offer_enabled">Enable Product Offer</label>
+                                </div>
+                            </div>
+
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div class="space-y-2">
-                                    <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="price">Price * [AVG : <span id="avgAmt"></span>]</label>
-                                    <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                                        <input type="number" class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm pl-7"
+                                    <label class="text-sm font-medium leading-none" for="price">Regular Price (&#8377;) * [AVG : <span id="avgAmt"></span>]</label>
+                                    <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">&#8377;</span>
+                                        <input type="number" class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base md:text-sm pl-7"
                                         id="price" name="price" step="0.01" min="0" value="0">
                                     </div>
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="compare_at_price">Compare at Price</label>
-                                    <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                                        <input type="number" class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm pl-7"
-                                        name="compare_price" id="compare_at_price" step="0.01" min="0" placeholder="Optional" value="">
-                                    </div>
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="sku">SKU</label>
-                                    <input class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                    <label class="text-sm font-medium leading-none" for="sku">SKU</label>
+                                    <input class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base md:text-sm"
                                     id="sku" placeholder="SKU-001" value="" readonly>
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="stock_quantity">Stock Quantity *</label>
-                                    <input type="number" class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                    <label class="text-sm font-medium leading-none" for="stock_quantity">Stock Quantity *</label>
+                                    <input type="number" class="flex h-10 w-full rounded-md border border-input bg-background px-4 py-2 text-base md:text-sm"
                                     id="stock_quantity" min="0" value="0" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Dedicated Product Offer Controls -->
+                            <div id="productOfferFields" class="hidden border border-teal-200 rounded-xl p-4 bg-gray-50 space-y-4">
+                                <div class="grid gap-4 sm:grid-cols-4">
+                                    <div>
+                                        <label class="text-xs fw-semibold text-gray-700 mb-1 block" for="offer_type">Offer Type</label>
+                                        <select name="offer_type" id="offer_type" class="w-full h-10 border rounded-lg px-3 bg-white text-sm">
+                                            <option value="fixed">Fixed Offer Price (&#8377;)</option>
+                                            <option value="percentage">Percentage Discount (%)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs fw-semibold text-gray-700 mb-1 block" for="offer_value" id="offerValueLabel">Fixed Offer Price (&#8377;)</label>
+                                        <input type="number" step="0.01" min="0" name="offer_value" id="offer_value" class="w-full h-10 border rounded-lg px-3 bg-white text-sm" placeholder="e.g. 1150">
+                                        <div class="invalid-feedback" id="offer_value_error"></div>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs fw-semibold text-gray-700 mb-1 block" for="offer_start_date">Offer Start Date (Optional)</label>
+                                        <input type="date" name="offer_start_date" id="offer_start_date" class="w-full h-10 border rounded-lg px-3 bg-white text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="text-xs fw-semibold text-gray-700 mb-1 block" for="offer_end_date">Offer End Date (Optional)</label>
+                                        <input type="date" name="offer_end_date" id="offer_end_date" class="w-full h-10 border rounded-lg px-3 bg-white text-sm">
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-3 sm:grid-cols-3 pt-2">
+                                    <div class="p-3 bg-white border rounded-lg">
+                                        <div class="text-xs text-gray-500">Calculated Offer Price</div>
+                                        <div class="text-base fw-bold text-gray-900" id="calcOfferPrice">&#8377;0.00</div>
+                                    </div>
+                                    <div class="p-3 bg-white border rounded-lg">
+                                        <div class="text-xs text-gray-500">Discount Percentage</div>
+                                        <div class="text-base fw-bold text-success" id="calcDiscountPct">0%</div>
+                                    </div>
+                                    <div class="p-3 bg-white border rounded-lg">
+                                        <div class="text-xs text-gray-500">Final Selling Price</div>
+                                        <div class="text-base fw-bold text-primary" id="calcFinalPrice">&#8377;0.00</div>
+                                    </div>
+                                </div>
+                                <div id="productOfferWarn" class="text-danger text-xs fw-semibold hidden"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Product Variants (Optional per Product) -->
+                        <div class="section-card">
+                            <input type="hidden" name="variants_section_loaded" id="variants_section_loaded" value="1">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h2 class="title !mb-1">Product Variants (Optional)</h2>
+                                    <p class="text-xs text-gray-500 mb-0">Add custom variants (e.g. Basic/Standard/Premium or Small/Medium/Large) with independent prices and offers, or leave empty if this product has no variants.</p>
+                                </div>
+                                <button type="button" id="addDynamicVariantBtn" class="btn-add shrink-0">+ Add Variant</button>
+                            </div>
+                            <div id="dynamicVariantContainer" class="space-y-4"></div>
+                        </div>
+
+                        <!-- Dynamic Product Specifications -->
+                        <div class="section-card">
+                            <input type="hidden" name="specs_section_loaded" id="specs_section_loaded" value="1">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h2 class="title !mb-1">Product Specifications</h2>
+                                    <p class="text-xs text-gray-500 mb-0">Add product-specific attributes (e.g. Material: Acrylic, Power: LED, Warranty: 1 Year).</p>
+                                </div>
+                                <button type="button" id="addSpecBtn" class="btn-add shrink-0">+ Add Specification</button>
+                            </div>
+                            <div id="dynamicSpecsContainer" class="space-y-2"></div>
+                        </div>
+
+                        <!-- Dynamic Product Installation (Optional Yes/No) -->
+                        <div class="section-card">
+                            <input type="hidden" name="installation_section_loaded" id="installation_section_loaded" value="1">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h2 class="title !mb-1">Installation Information (Optional)</h2>
+                                    <p class="text-xs text-gray-500 mb-0">Enable only for products that require installation guides, media, or charges.</p>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="installation_required" name="installation_required" value="1">
+                                    <label class="form-check-label fw-semibold text-sm" for="installation_required">Installation Required (Yes / No)</label>
+                                </div>
+                            </div>
+
+                            <div id="installationFieldsWrap" class="hidden space-y-4 pt-3 border-t border-gray-200">
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Installation Title *</label>
+                                        <input type="text" name="installation_title" id="installation_title" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="e.g., Wall Mounting & Plug-and-Play Guide">
+                                        <div class="invalid-feedback" id="installation_title_error"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Installation Charges (&#8377; Optional)</label>
+                                        <input type="number" step="0.01" min="0" name="installation_charges" id="installation_charges" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="0 for free / optional">
+                                        <div class="invalid-feedback" id="installation_charges_error"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Installation Description</label>
+                                    <textarea name="installation_description" id="installation_description" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Short summary of installation process..."></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Installation Instructions</label>
+                                    <textarea name="installation_instructions" id="installation_instructions" rows="4" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Step-by-step instructions..."></textarea>
+                                </div>
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Installation Video URL (Optional)</label>
+                                        <input type="url" name="installation_video_url" id="installation_video_url" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="https://www.youtube.com/watch?v=...">
+                                        <div class="invalid-feedback" id="installation_video_url_error"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Installation Images</label>
+                                        <input type="file" name="installation_images[]" id="installation_images_input" multiple accept="image/*" class="w-full border rounded-lg p-2 text-sm">
+                                        <div id="installationImagesPreview" class="mt-2 flex flex-wrap gap-2"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>                        
@@ -355,12 +484,20 @@
                                <div class="invalid-feedback" id="meta_title_error"></div>
                            </div>
                         </div>
-                           <div class="">
-                           <label class="block text-sm font-medium text-gray-700 mb-1">Meta Keywords </label>
+                        <div>
+                           <label class="block text-sm font-medium text-gray-700 mb-1">Meta Description</label>
                            <div class="relative">
                                <div class="absolute inset-y-0 left-0 pl-3 mt-2 items-center pointer-events-none"><i class="bi bi-briefcase text-xl text-gray-400"></i></div>
-                                    <textarea name="meta_keywords" class="pl-10 pr-3 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="meta_description" placeholder="Enter Meta Description"></textarea>                               <div class="invalid-feedback" id="meta_title_error"></div>
-                               <div class="invalid-feedback" id="meta_keywords_error"></div>
+                               <textarea name="meta_description" class="pl-10 pr-3 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="meta_description" rows="2" placeholder="Enter SEO Meta Description"></textarea>
+                               <div class="invalid-feedback" id="meta_description_error"></div>
+                           </div>
+                        </div>
+                        <div>
+                           <label class="block text-sm font-medium text-gray-700 mb-1">Meta Keywords</label>
+                           <div class="relative">
+                               <div class="absolute inset-y-0 left-0 pl-3 mt-2 items-center pointer-events-none"><i class="bi bi-tags text-xl text-gray-400"></i></div>
+                               <input type="text" name="seo_keywords" class="pl-10 pr-3 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="meta_keywords" placeholder="neon signs, custom led sign, wall neon">
+                               <div class="invalid-feedback" id="seo_keywords_error"></div>
                            </div>
                         </div>
                         

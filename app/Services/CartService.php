@@ -236,13 +236,15 @@ class CartService
         }
 
         $rowHash = md5(json_encode([
-            'type'        => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-            'product_id'  => $productId,
-            'size_id'     => $data['size_id'] ?? '',
-            'color_id'    => $data['color_id'] ?? '',
-            'font_id'     => $data['font_id'] ?? '',
-            'custom_text' => trim((string) ($data['text'] ?? '')),
-            'addons'      => $addonIds,
+            'type'                 => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+            'product_id'           => $productId,
+            'variant_id'           => $productPriceList['variantId'] ?? '',
+            'include_installation' => !empty($data['include_installation']) ? 1 : 0,
+            'size_id'              => $data['size_id'] ?? '',
+            'color_id'             => $data['color_id'] ?? '',
+            'font_id'              => $data['font_id'] ?? '',
+            'custom_text'          => trim((string) ($data['text'] ?? '')),
+            'addons'               => $addonIds,
         ]));
 
         // Match cart row by cart + product + unique configuration hash so distinct customizations stay separate
@@ -258,7 +260,7 @@ class CartService
         }
 
         $custmizeData = [];
-        if (!empty($data['size_id']) || !empty($data['color_id']) || !empty($data['font_id']) || !empty($data['text']) || !empty($data['preview_image']) || !empty($data['calculated_price'])) {
+        if (!empty($data['size_id']) || !empty($data['color_id']) || !empty($data['font_id']) || !empty($data['text']) || !empty($data['preview_image']) || !empty($data['calculated_price']) || !empty($productPriceList['variantId']) || !empty($productPriceList['installationCharge'])) {
             $sutmBasePrice  = (float) ($product['price'] ?? 0);
             $fontExtraPrice = 0.0;
             $size = !empty($data['size_id']) ? $this->productService->productSizeByid($data['size_id']) : null;
@@ -304,9 +306,14 @@ class CartService
             $sizeCalculated = ($cleanLen > 0 && $sizeWidth > 0) ? ($sizeWidth * $cleanLen) : ($size['width'] ?? '');
 
             $cust_datas = [
-                'font'             => $data['font_name'] ?? '',
-                'color'            => $data['color_name'] ?? '',
-                'size'             => [
+                'font'                => $data['font_name'] ?? '',
+                'color'               => $data['color_name'] ?? '',
+                'variant_id'          => $productPriceList['variantId'] ?? null,
+                'variant_name'        => $productPriceList['variantName'] ?? '',
+                'installation_charge' => $productPriceList['installationCharge'] ?? 0,
+                'regular_price'       => $productPriceList['regularUnitPrice'] ?? $productPriceList['unitPrice'],
+                'discount_percentage' => $productPriceList['discountPercentage'] ?? 0,
+                'size'                => [
                     'size_id'    => $data['size_id'] ?? '',
                     'size_name'  => $data['size_name'] ?? '',
                     'size_price' => $data['size_price'] ?? 0,
@@ -341,14 +348,20 @@ class CartService
 
         if ($item) {
             $this->itemModel->update($item['id'], [
-                'quantity'        => $newQty,
-                'subtotal'        => $productPriceList['salesPrice'],
-                'discount_amount' => $productPriceList['discountAmount'],
-                'price'           => $productPriceList['unitPrice'],
-                'product_name'    => $product['product_title'],
-                'product_type'    => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-                'row_hash'        => $rowHash,
-                'updated_at'      => date('Y-m-d H:i:s'),
+                'quantity'            => $newQty,
+                'variant_id'          => $productPriceList['variantId'] ?? null,
+                'variant_name'        => $productPriceList['variantName'] ?? null,
+                'regular_price'       => $productPriceList['regularUnitPrice'] ?? $productPriceList['unitPrice'],
+                'offer_price'         => $productPriceList['offerUnitPrice'] ?? $productPriceList['unitPrice'],
+                'discount_percentage' => $productPriceList['discountPercentage'] ?? 0,
+                'installation_charge' => $productPriceList['installationCharge'] ?? 0,
+                'subtotal'            => $productPriceList['salesPrice'],
+                'discount_amount'     => $productPriceList['discountAmount'],
+                'price'               => $productPriceList['unitPrice'],
+                'product_name'        => $product['product_title'],
+                'product_type'        => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+                'row_hash'            => $rowHash,
+                'updated_at'          => date('Y-m-d H:i:s'),
             ]);
 
             $this->cartAddonItemsModel->where('cart_item_id', $item['id'])->delete();
@@ -363,16 +376,22 @@ class CartService
             }
         } else {
             $this->itemModel->insert([
-                'cart_id'         => $cartId,
-                'product_id'      => $productId,
-                'price'           => $productPriceList['unitPrice'],
-                'subtotal'        => $productPriceList['salesPrice'],
-                'discount_amount' => $productPriceList['discountAmount'],
-                'product_name'    => $product['product_title'],
-                'product_type'    => ($product['product_type'] == 1 ? 'normal' : 'custom'),
-                'row_hash'        => $rowHash,
-                'quantity'        => $newQty,
-                'created_at'      => date('Y-m-d H:i:s'),
+                'cart_id'             => $cartId,
+                'product_id'          => $productId,
+                'variant_id'          => $productPriceList['variantId'] ?? null,
+                'variant_name'        => $productPriceList['variantName'] ?? null,
+                'regular_price'       => $productPriceList['regularUnitPrice'] ?? $productPriceList['unitPrice'],
+                'offer_price'         => $productPriceList['offerUnitPrice'] ?? $productPriceList['unitPrice'],
+                'discount_percentage' => $productPriceList['discountPercentage'] ?? 0,
+                'installation_charge' => $productPriceList['installationCharge'] ?? 0,
+                'price'               => $productPriceList['unitPrice'],
+                'subtotal'            => $productPriceList['salesPrice'],
+                'discount_amount'     => $productPriceList['discountAmount'],
+                'product_name'        => $product['product_title'],
+                'product_type'        => ($product['product_type'] == 1 ? 'normal' : 'custom'),
+                'row_hash'            => $rowHash,
+                'quantity'            => $newQty,
+                'created_at'          => date('Y-m-d H:i:s'),
             ]);
             $itemId = $this->itemModel->getInsertID();
             if ($itemId) {
@@ -537,17 +556,31 @@ class CartService
 
             $category = $categories[$product['category_id']] ?? null;
 
+            $variantImg = null;
+            if (!empty($item['variant_id'])) {
+                $vRow = (new \App\Models\ProductVariantModel())->find((int) $item['variant_id']);
+                if ($vRow && !empty($vRow['variant_image'])) {
+                    $variantImg = $vRow['variant_image'];
+                }
+            }
+
             $cartItems[] = [
-                'id'            => $item['id'],
-                'product_id'    => $item['product_id'],
-                'product_title' => $product['product_title'],
-                'slug'          => $product['slug'],
-                'category_name' => $category['category'] ?? null,
-                'price'         => $item['price'],
-                'quantity'      => $item['quantity'],
-                'subtotal'      => $item['subtotal'],
-                'image'         => $product['product_image'],
-                'info'          => $this->cartItemCustomizationModel->select('cust_datas')->where('cart_item_id', $item['id'])->first()
+                'id'                  => $item['id'],
+                'product_id'          => $item['product_id'],
+                'variant_id'          => $item['variant_id'] ?? null,
+                'variant_name'        => $item['variant_name'] ?? null,
+                'regular_price'       => $item['regular_price'] ?? $item['price'],
+                'offer_price'         => $item['offer_price'] ?? $item['price'],
+                'discount_percentage' => $item['discount_percentage'] ?? 0,
+                'installation_charge' => $item['installation_charge'] ?? 0,
+                'product_title'       => $product['product_title'],
+                'slug'                => $product['slug'],
+                'category_name'       => $category['category'] ?? null,
+                'price'               => $item['price'],
+                'quantity'            => $item['quantity'],
+                'subtotal'            => $item['subtotal'],
+                'image'               => $variantImg ?: $product['product_image'],
+                'info'                => $this->cartItemCustomizationModel->select('cust_datas')->where('cart_item_id', $item['id'])->first()
             ];
         }
 

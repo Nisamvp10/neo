@@ -194,12 +194,18 @@ class CheckoutController extends Controller
                     //$order_id = $this->customerOrderModel->insert($orderData,true);
                     foreach($cartItems as $item){
                         $orderItemData = [
-                            'customer_order_id' => $order_id,
-                            'product_id' => $item['product_id'],
-                            'qty' => $item['quantity'],
-                            'price' => $item['price'],
-                            'subtotal' => $item['subtotal'],
-                            'created_at' => date('Y-m-d H:i:s')
+                            'customer_order_id'   => $order_id,
+                            'product_id'          => $item['product_id'],
+                            'variant_id'          => $item['variant_id'] ?? null,
+                            'variant_name'        => $item['variant_name'] ?? null,
+                            'regular_price'       => $item['regular_price'] ?? $item['price'],
+                            'offer_price'         => $item['offer_price'] ?? $item['price'],
+                            'discount_percentage' => $item['discount_percentage'] ?? 0,
+                            'installation_charge' => $item['installation_charge'] ?? 0,
+                            'qty'                 => $item['quantity'],
+                            'price'               => $item['price'],
+                            'subtotal'            => $item['subtotal'],
+                            'created_at'          => date('Y-m-d H:i:s')
                         ];
                         $this->customerOrderItemsModel->insert($orderItemData);
                     }
@@ -226,13 +232,19 @@ class CheckoutController extends Controller
              
                 foreach($cartItems as $item){
                     $orderItemData = [
-                        'customer_order_id' => $order_id,
-                        'product_id' => $item['product_id'],
-                        'qty' => $item['quantity'],
-                        'price' => $item['price'],
-                        'subtotal' => $item['subtotal'],
-                        'type' => $payment_method,
-                        'created_at' => date('Y-m-d H:i:s')
+                        'customer_order_id'   => $order_id,
+                        'product_id'          => $item['product_id'],
+                        'variant_id'          => $item['variant_id'] ?? null,
+                        'variant_name'        => $item['variant_name'] ?? null,
+                        'regular_price'       => $item['regular_price'] ?? $item['price'],
+                        'offer_price'         => $item['offer_price'] ?? $item['price'],
+                        'discount_percentage' => $item['discount_percentage'] ?? 0,
+                        'installation_charge' => $item['installation_charge'] ?? 0,
+                        'qty'                 => $item['quantity'],
+                        'price'               => $item['price'],
+                        'subtotal'            => $item['subtotal'],
+                        'type'                => $payment_method,
+                        'created_at'          => date('Y-m-d H:i:s')
                     ];
 
                     

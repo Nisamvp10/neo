@@ -7,8 +7,12 @@ use App\Models\SizechartModel;
 use App\Models\ProductaddonModel;
 use App\Models\ColoursModel;
 use App\Models\ProductvariantImagesModel;
-Use App\Services\ProductService;
+use App\Services\ProductService;
 use App\Models\ProductFontsModel;
+use App\Models\ProductVariantModel;
+use App\Models\ProductInstallationModel;
+use App\Models\ProductSpecificationModel;
+use App\Libraries\ProductOfferPricing;
 class ProductController extends BaseController
 {
     protected $productModel;
@@ -20,9 +24,13 @@ class ProductController extends BaseController
     protected $productVariantImagesModel;
     protected $productService;
     protected $productFontsModel;
+    protected $productVariantModel;
+    protected $productInstallationModel;
+    protected $productSpecificationModel;
 
     function __construct()
     {
+        ProductOfferPricing::ensureColumns();
         $this->productModel = new ProductManageModel();
         $this->categoryModel = new CategoryModel();
         $this->productManageModel = new ProductManageModel();
@@ -32,6 +40,9 @@ class ProductController extends BaseController
         $this->productVariantImagesModel = new ProductvariantImagesModel();
         $this->productService = new ProductService();
         $this->productFontsModel = new ProductFontsModel();
+        $this->productVariantModel = new ProductVariantModel();
+        $this->productInstallationModel = new ProductInstallationModel();
+        $this->productSpecificationModel = new ProductSpecificationModel();
     }
     public function index()
     {
@@ -88,9 +99,20 @@ class ProductController extends BaseController
         $productVariantImages = $this->productVariantImagesModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
         // product fonts
         $productFonts = $this->productFontsModel->where(['product_id' => $product['id']])->orderBy('base_price', 'ASC')->orderBy('id', 'ASC')->findAll();
-     
+        // dynamic variants, installation & specifications
+        $productVariants = $this->productVariantModel->getActiveByProduct((int) $product['id']);
+        $productInstallation = $this->productInstallationModel->getByProduct((int) $product['id']);
+        $productSpecifications = $this->productSpecificationModel->getByProduct((int) $product['id']);
 
-        return view('frontend/products/productdetials',compact('product','page','pageTitle','productSize','productAddon','productColor','productVariantImages','productFonts'));
+        // SEO Meta Data
+        $metaTitle = !empty($product['seo_title']) ? $product['seo_title'] : $pageTitle;
+        $metaDescription = $product['seo_description'] ?? '';
+        $metaKeywords = $product['seo_keywords'] ?? '';
+
+        return view('frontend/products/productdetials',compact(
+            'product','page','pageTitle','productSize','productAddon','productColor','productVariantImages','productFonts',
+            'productVariants','productInstallation','productSpecifications','metaTitle','metaDescription','metaKeywords'
+        ));
     } 
 
     public function calculateProductPrice() {
@@ -98,8 +120,13 @@ class ProductController extends BaseController
             $result = $this->productService->calculateProductPrice($this->request->getPost());
             if($result){
                 $result['success'] = true;
+                $result['rawSalesPrice'] = $result['salesPrice'];
+                $result['rawBasePrice']  = $result['basePrice'];
                 $result['salesPrice'] = money_format_custom($result['salesPrice']);
                 $result['basePrice']  = money_format_custom($result['basePrice']);
+                $result['discountBadge'] = !empty($result['hasOffer']) && (float) ($result['discountPercentage'] ?? 0) > 0
+                    ? (rtrim(rtrim(number_format((float) $result['discountPercentage'], 2), '0'), '.') . '% OFF')
+                    : '';
             }else{
                 $result['success'] = false;
                 $result['message'] = "Data not found";

@@ -40,8 +40,8 @@
                         foreach($subtotal as $res) {
                             ?>
                             <li class="bor-bottom py-2">
-                                <a href="#"><?= $res['product_title'] ?> x <?= $res['quantity'] ?></a> 
-                                <span><?= money_format_custom(($res['price'] * $res['quantity'])) ?></span>
+                                <a href="#"><?= esc($res['product_title']) ?><?= !empty($res['variant_name']) ? ' (' . esc($res['variant_name']) . ')' : '' ?> x <?= $res['quantity'] ?></a> 
+                                <span><?= money_format_custom($res['subtotal'] ?? ($res['price'] * $res['quantity'])) ?></span>
                             </li>
                             <?php
                         }

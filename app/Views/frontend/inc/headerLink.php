@@ -32,7 +32,13 @@
     ?>
 
     <!-- End Google Tag Manager -->
-    <title>Neon Stories </title>
+    <title><?= esc(!empty($metaTitle) ? $metaTitle . ' | Neon Stories' : 'Neon Stories') ?></title>
+    <?php if (!empty($metaDescription)): ?>
+    <meta name="description" content="<?= esc($metaDescription) ?>">
+    <?php endif; ?>
+    <?php if (!empty($metaKeywords)): ?>
+    <meta name="keywords" content="<?= esc($metaKeywords) ?>">
+    <?php endif; ?>
     <!-- Favicon img -->
     <link rel="shortcut icon" href="<?=base_url('public/assets/template/assets/images/favicon.png');?>">
     <!-- Bootstarp min css -->

@@ -160,6 +160,7 @@ display=swap" rel="stylesheet">
     });
 </script>
 <script src="<?=base_url('public/assets/js/productmanagement.js');?>"></script>
+<script src="<?=base_url('public/assets/js/product_extensions_admin.js');?>"></script>
 <script src="<?=base_url('public/assets/js/sweetalert.js');?>"></script>
 
 <script>

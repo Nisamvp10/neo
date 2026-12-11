@@ -168,28 +168,37 @@ if(!function_exists('GetProductList')){
 
 if (!function_exists('findProductPrice')) {
     function findProductPrice($productId) {
+        \App\Libraries\ProductOfferPricing::ensureColumns();
         $productManageModel = new ProductManageModel();
         $product = $productManageModel->find($productId);
         if (!$product) {
             return [
-                "price"          => 0,
-                "salesPrice"     => 0,
-                "discountAmount" => 0,
-                "offSymbol"      => ''
+                "price"              => 0,
+                "salesPrice"         => 0,
+                "discountAmount"     => 0,
+                "discountPercentage" => 0,
+                "hasOffer"           => false,
+                "offSymbol"          => ''
             ];
         }
 
-        $basePrice = (float) ($product['price'] ?? 0);
+        $variantModel = new \App\Models\ProductVariantModel();
+        $firstVariant = $variantModel->where(['product_id' => $productId, 'status' => 1])
+            ->orderBy('sort_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->first();
+
+        $optionsExtra = 0.0;
         $defaultSize = lowPrizesizeItem($productId);
         if (!empty($defaultSize)) {
-            $basePrice += (float) ($defaultSize['extra_price'] ?? 0);
+            $optionsExtra += (float) ($defaultSize['extra_price'] ?? 0);
         }
 
         // For custom products, include default font & lowest color price to match initial UI selection
         if ((int) ($product['product_type'] ?? 1) !== 1) {
             $defaultFont = getLowpriceFont($productId);
             if (!empty($defaultFont)) {
-                $basePrice += (float) ($defaultFont['base_price'] ?? 0);
+                $optionsExtra += (float) ($defaultFont['base_price'] ?? 0);
             }
             $db = \Config\Database::connect();
             $defaultColor = $db->table('product_colors')
@@ -199,33 +208,69 @@ if (!function_exists('findProductPrice')) {
                 ->get()
                 ->getRowArray();
             if (!empty($defaultColor)) {
-                $basePrice += (float) ($defaultColor['extra_price'] ?? 0);
+                $optionsExtra += (float) ($defaultColor['extra_price'] ?? 0);
             }
         }
 
-        $salesPrice = $basePrice;
-        $discountAmount = 0;
-        $offType = '';
-        $comparePrice = (float) ($product['compare_price'] ?? 0);
-        $offerType = (int) ($product['price_offer_type'] ?? 0);
-
-        if ($basePrice > 0 && $comparePrice > 0) {
-            if ($offerType === 1) {
-                $offType = 'RS';
-                $discountAmount = $comparePrice;
-                $salesPrice = $basePrice - $discountAmount;
-            } elseif ($offerType === 2) {
-                $offType = '%';
-                $discountAmount = ($basePrice / 100) * $comparePrice;
-                $salesPrice = $basePrice - $discountAmount;
-            }
+        if ($firstVariant) {
+            $eval = \App\Libraries\ProductOfferPricing::evaluate($firstVariant);
+            $regularPrice = round(max(0, $eval['regular_price'] + $optionsExtra), 2);
+            $salesPrice   = round(max(0, $eval['selling_price'] + $optionsExtra), 2);
+            $discAmt      = round(max(0, $regularPrice - $salesPrice), 2);
+            return [
+                "price"              => $regularPrice,
+                "salesPrice"         => $salesPrice,
+                "discountAmount"     => $discAmt,
+                "discountPercentage" => $eval['discount_percentage'],
+                "hasOffer"           => $eval['has_active_offer'],
+                "offSymbol"          => $eval['has_active_offer'] ? '%' : ''
+            ];
         }
+
+        if (!array_key_exists('offer_enabled', $product) || $product['offer_enabled'] === null) {
+            $basePrice = (float) ($product['price'] ?? 0) + $optionsExtra;
+            $salesPrice = $basePrice;
+            $discountAmount = 0;
+            $offType = '';
+            $comparePrice = (float) ($product['compare_price'] ?? 0);
+            $offerType = (int) ($product['price_offer_type'] ?? 0);
+
+            if ($basePrice > 0 && $comparePrice > 0) {
+                if ($offerType === 1) {
+                    $offType = 'RS';
+                    $discountAmount = $comparePrice;
+                    $salesPrice = $basePrice - $discountAmount;
+                } elseif ($offerType === 2) {
+                    $offType = '%';
+                    $discountAmount = ($basePrice / 100) * $comparePrice;
+                    $salesPrice = $basePrice - $discountAmount;
+                }
+            }
+            $regRound   = round(max(0, $basePrice), 2);
+            $salesRound = round(max(0, $salesPrice), 2);
+            $discPct    = $regRound > 0 ? round((max(0, $regRound - $salesRound) / $regRound) * 100, 2) : 0.00;
+            return [
+                "price"              => $regRound,
+                "salesPrice"         => $salesRound,
+                "discountAmount"     => round(max(0, $discountAmount), 2),
+                "discountPercentage" => $discPct,
+                "hasOffer"           => ($salesRound < $regRound),
+                "offSymbol"          => $offType
+            ];
+        }
+
+        $eval = \App\Libraries\ProductOfferPricing::evaluate($product);
+        $regularPrice = round(max(0, $eval['regular_price'] + $optionsExtra), 2);
+        $salesPrice   = round(max(0, $eval['selling_price'] + $optionsExtra), 2);
+        $discAmt      = round(max(0, $regularPrice - $salesPrice), 2);
 
         return [
-            "price"          => round(max(0, $basePrice), 2),
-            "salesPrice"     => round(max(0, $salesPrice), 2),
-            "discountAmount" => round(max(0, $discountAmount), 2),
-            "offSymbol"      => $offType
+            "price"              => $regularPrice,
+            "salesPrice"         => $salesPrice,
+            "discountAmount"     => $discAmt,
+            "discountPercentage" => $eval['discount_percentage'],
+            "hasOffer"           => $eval['has_active_offer'],
+            "offSymbol"          => $eval['has_active_offer'] ? '%' : ''
         ];
     }
 }

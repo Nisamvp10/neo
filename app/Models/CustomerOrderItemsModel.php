@@ -6,5 +6,5 @@ class CustomerOrderItemsModel extends Model
 {
     protected $table = 'customer_orders_items';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['customer_order_id','product_id','qty','price','subtotal','created_at'];
+    protected $allowedFields = ['customer_order_id','product_id','variant_id','variant_name','regular_price','offer_price','discount_percentage','installation_charge','qty','price','subtotal','created_at'];
 }

@@ -11,6 +11,10 @@ use App\Models\ProductaddonModel;
 use App\Models\ColoursModel;
 use App\Models\FontsModel;
 use App\Models\ProductcustomizationModel;
+use App\Models\ProductVariantModel;
+use App\Models\ProductInstallationModel;
+use App\Models\ProductSpecificationModel;
+use App\Libraries\ProductOfferPricing;
 class ProductmanagementController extends Controller
 {
     protected $categoryModel;
@@ -23,7 +27,11 @@ class ProductmanagementController extends Controller
     protected $productColorModel;
     protected $fontModel;
     protected $productcustomizationModel;
+    protected $productVariantModel;
+    protected $productInstallationModel;
+    protected $productSpecificationModel;
     function __construct() {
+        ProductOfferPricing::ensureColumns();
         $this->imgUploader = new UploadImages();
         $this->categoryModel = new CategoryModel();
         $this->productModel = new ProductModel();
@@ -34,6 +42,9 @@ class ProductmanagementController extends Controller
         $this->productColorModel = new ColoursModel();
         $this->fontModel = new FontsModel();
         $this->productcustomizationModel = new ProductcustomizationModel();
+        $this->productVariantModel = new ProductVariantModel();
+        $this->productInstallationModel = new ProductInstallationModel();
+        $this->productSpecificationModel = new ProductSpecificationModel();
     }
     public function index()
     {
@@ -90,12 +101,20 @@ class ProductmanagementController extends Controller
         if($data) {
 
             foreach($data as &$key) {
-                $key['id'] = encryptor($key['id']);
+                $rawProductId = (int) $key['id'];
+                $key['id'] = encryptor($rawProductId);
                 $key['image'] = validImg($key['product_image']);
-                $price =  dicountPrice($key['price'],$key['price_offer_type'],$key['compare_price']); // money_format_custom($key['price']);
-                $totalDiscount = totalDiscount($key['compare_price'],$key['price_offer_type'],$key['price']);
-                $key['compare_price'] = ($key['price_offer_type'] == 2) ? '<del>'.money_format_custom($totalDiscount).'%</del>' : '<del>'.money_format_custom($totalDiscount).'<del>';
-                $key['price'] = money_format_custom($price);
+
+                $firstVariant = $this->productVariantModel->where(['product_id' => $rawProductId, 'status' => 1])
+                    ->orderBy('sort_order', 'ASC')->orderBy('id', 'ASC')->first();
+                $pricing = $firstVariant
+                    ? ProductOfferPricing::evaluate($firstVariant)
+                    : ProductOfferPricing::evaluate($key);
+
+                $key['compare_price'] = $pricing['has_active_offer']
+                    ? ('<del>' . money_format_custom($pricing['regular_price']) . '</del> <span class="badge bg-success ms-1">-' . rtrim(rtrim(number_format($pricing['discount_percentage'], 2), '0'), '.') . '%</span>')
+                    : '-';
+                $key['price'] = money_format_custom($pricing['selling_price']);
             }
             $status = true;
             $validMsg = '';
@@ -400,20 +419,154 @@ class ProductmanagementController extends Controller
            $slugCounter++;
        }
 
+       $regularPriceInput = (float) $this->request->getPost('price');
+       $offerManaged      = (string) ($this->request->getPost('offer_section_loaded') ?? '0');
+       $offerEnabledInput = $this->request->getPost('offer_enabled') ? true : false;
+       $offerTypeInput    = (string) ($this->request->getPost('offer_type') ?? 'fixed');
+       $offerValueInput   = $this->request->getPost('offer_value');
+       $offerStartInput   = $this->request->getPost('offer_start_date');
+       $offerEndInput     = $this->request->getPost('offer_end_date');
+
+       $offerValidation = null;
+       if ($offerManaged === '1') {
+           $offerValidation = ProductOfferPricing::validateAdminOffer(
+               $regularPriceInput,
+               $offerEnabledInput,
+               $offerTypeInput,
+               $offerValueInput,
+               $offerStartInput,
+               $offerEndInput
+           );
+           if (!$offerValidation['valid']) {
+               return $this->response->setJSON([
+                   'success' => false,
+                   'errors'  => ['offer_value' => $offerValidation['error']],
+               ]);
+           }
+       }
+
+       // Validate Variants payload if submitted
+       $variantsLoaded       = (string) ($this->request->getPost('variants_section_loaded') ?? '0');
+       $variantRowIds        = $this->request->getPost('variant_row_id') ?? [];
+       $variantNames         = $this->request->getPost('variant_name') ?? [];
+       $variantDescs         = $this->request->getPost('variant_description') ?? [];
+       $variantFeatures      = $this->request->getPost('variant_features') ?? [];
+       $variantRegPrices     = $this->request->getPost('variant_regular_price') ?? [];
+       $variantOfferEnabled  = $this->request->getPost('variant_offer_enabled') ?? [];
+       $variantOfferTypes    = $this->request->getPost('variant_offer_type') ?? [];
+       $variantOfferValues   = $this->request->getPost('variant_offer_value') ?? [];
+       $variantOfferStarts   = $this->request->getPost('variant_offer_start') ?? [];
+       $variantOfferEnds     = $this->request->getPost('variant_offer_end') ?? [];
+       $variantSortOrders    = $this->request->getPost('variant_sort_order') ?? [];
+       $variantStatuses      = $this->request->getPost('variant_status') ?? [];
+       $variantExistingImgs  = $this->request->getPost('variant_existing_image') ?? [];
+       $variantFiles         = $this->request->getFiles()['variant_image'] ?? [];
+
+       $parsedVariants = [];
+       if (is_array($variantNames) && !empty($variantNames)) {
+           $variantErrors = [];
+           foreach ($variantNames as $vIdx => $vName) {
+               $vNameTrim = trim((string) $vName);
+               $vRegRaw   = $variantRegPrices[$vIdx] ?? '';
+               if ($vNameTrim === '' && ($vRegRaw === '' || (float) $vRegRaw === 0.0)) {
+                   continue;
+               }
+               if ($vNameTrim === '') {
+                   $variantErrors['variant_name' . $vIdx] = 'Variant name is required.';
+                   continue;
+               }
+               if ($vRegRaw === '' || !is_numeric($vRegRaw) || (float) $vRegRaw < 0) {
+                   $variantErrors['variant_regular_price' . $vIdx] = 'Variant regular price must be a non-negative number.';
+                   continue;
+               }
+               $vRegPrice    = (float) $vRegRaw;
+               $vOffEnabled  = !empty($variantOfferEnabled[$vIdx]) && (string) $variantOfferEnabled[$vIdx] === '1';
+               $vOffType     = (string) ($variantOfferTypes[$vIdx] ?? 'fixed');
+               $vOffValue    = $variantOfferValues[$vIdx] ?? '';
+               $vOffStart    = $variantOfferStarts[$vIdx] ?? null;
+               $vOffEnd      = $variantOfferEnds[$vIdx] ?? null;
+
+               $vOffRes = ProductOfferPricing::validateAdminOffer(
+                   $vRegPrice,
+                   $vOffEnabled,
+                   $vOffType,
+                   $vOffValue,
+                   $vOffStart,
+                   $vOffEnd
+               );
+               if (!$vOffRes['valid']) {
+                   $variantErrors['variant_offer_value' . $vIdx] = "Variant \"{$vNameTrim}\": " . $vOffRes['error'];
+                   continue;
+               }
+
+               $vImgPath = trim((string) ($variantExistingImgs[$vIdx] ?? ''));
+               if (!empty($variantFiles[$vIdx]) && $variantFiles[$vIdx]->isValid() && !$variantFiles[$vIdx]->hasMoved()) {
+                   $vUpload = json_decode($this->imgUploader->uploadimg($variantFiles[$vIdx], 'product_variants'), true);
+                   if (empty($vUpload['status']) || empty($vUpload['file'])) {
+                       $variantErrors['variant_image' . $vIdx] = $vUpload['message'] ?? 'Invalid variant image.';
+                       continue;
+                   }
+                   $vImgPath = $vUpload['file'];
+               }
+
+               $parsedVariants[] = [
+                   'row_id'              => !empty($variantRowIds[$vIdx]) ? (int) $variantRowIds[$vIdx] : 0,
+                   'variant_name'        => $vNameTrim,
+                   'variant_description' => trim((string) ($variantDescs[$vIdx] ?? '')),
+                   'features_specs'      => trim((string) ($variantFeatures[$vIdx] ?? '')),
+                   'regular_price'       => round($vRegPrice, 2),
+                   'offer_enabled'       => $vOffRes['offer_enabled'],
+                   'offer_type'          => $vOffRes['offer_type'],
+                   'offer_value'         => $vOffRes['offer_value'],
+                   'offer_price'         => $vOffRes['offer_price'],
+                   'discount_percentage' => $vOffRes['discount_percentage'],
+                   'offer_start_date'    => $vOffRes['offer_start_date'],
+                   'offer_end_date'      => $vOffRes['offer_end_date'],
+                   'variant_image'       => $vImgPath,
+                   'sort_order'          => (isset($variantSortOrders[$vIdx]) && $variantSortOrders[$vIdx] !== '') ? max(0, (int) $variantSortOrders[$vIdx]) : ($vIdx + 1),
+                   'status'              => (isset($variantStatuses[$vIdx]) && (string) $variantStatuses[$vIdx] === '0') ? 0 : 1,
+               ];
+           }
+           if (!empty($variantErrors)) {
+               return $this->response->setJSON(['success' => false, 'errors' => $variantErrors]);
+           }
+       }
+
+       // Validate Installation payload
+       $instRequired = $this->request->getPost('installation_required') ? 1 : 0;
+       $instTitle    = trim((string) ($this->request->getPost('installation_title') ?? ''));
+       $instDesc     = trim((string) ($this->request->getPost('installation_description') ?? ''));
+       $instInstr    = trim((string) ($this->request->getPost('installation_instructions') ?? ''));
+       $instVideo    = trim((string) ($this->request->getPost('installation_video_url') ?? ''));
+       $instCharges  = $this->request->getPost('installation_charges');
+       if ($instRequired === 1) {
+           if ($instTitle === '') {
+               return $this->response->setJSON(['success' => false, 'errors' => ['installation_title' => 'Installation Title is required when Installation Required is Yes.']]);
+           }
+           if ($instCharges !== '' && $instCharges !== null && (!is_numeric($instCharges) || (float) $instCharges < 0)) {
+               return $this->response->setJSON(['success' => false, 'errors' => ['installation_charges' => 'Installation charges cannot be negative.']]);
+           }
+           if ($instVideo !== '' && !filter_var($instVideo, FILTER_VALIDATE_URL)) {
+               return $this->response->setJSON(['success' => false, 'errors' => ['installation_video_url' => 'Please enter a valid video URL (e.g. https://...).']]);
+           }
+       }
+
        $data = [
             'product_title'           => trim((string) $this->request->getPost('title')),
             'category_id'             => $categoryId,
             'slug'                    => $uniqueSlug,
             'product_id'              => (int) $this->request->getPost('products'),
-            'price'                   => (float) $this->request->getPost('price'),
+            'price'                   => round($regularPriceInput, 2),
             'current_stock'           => (int) $this->request->getPost('current_stock'),
             'status'                  => $this->request->getPost('status') ? 1 : 0,
             'compare_price'           => ($this->request->getPost('compare_price') !== '' && $this->request->getPost('compare_price') !== null) ? (float) $this->request->getPost('compare_price') : 0,
             'price_offer_type'        => (int) ($this->request->getPost('price_offer_type') ?: 1),
             'short_description'       => trim((string) $this->request->getPost('note')),
             'description'             => (string) ($this->request->getPost('description') ?? ''),
-            'seo_title'               => (string) ($this->request->getPost('meta_title') ?? ''),
-            'seo_description'         => (string) ($this->request->getPost('meta_keywords') ?? ''),
+            'features_benefits'       => (string) ($this->request->getPost('features_benefits') ?? ''),
+            'seo_title'               => trim((string) ($this->request->getPost('meta_title') ?? '')),
+            'seo_description'         => trim((string) ($this->request->getPost('meta_description') ?? $this->request->getPost('meta_keywords') ?? '')),
+            'seo_keywords'            => trim((string) ($this->request->getPost('seo_keywords') ?? $this->request->getPost('meta_keywords') ?? '')),
             'product_status'          => $this->request->getPost('status') ? 1 : 0,
             'premium_product'         => $this->request->getPost('premium') ? 1 : 0,
             'featured_product'        => $this->request->getPost('featured') ? 1 : 0,
@@ -422,6 +575,16 @@ class ProductmanagementController extends Controller
             'product_more_info_title' => (string) ($this->request->getPost('pointtitle') ?? ''),
             'updated_at'              => date('Y-m-d H:i:s'),
         ];
+        if ($offerValidation !== null) {
+            $data['offer_enabled']       = $offerValidation['offer_enabled'];
+            $data['offer_type']          = $offerValidation['offer_type'];
+            $data['offer_value']         = $offerValidation['offer_value'];
+            $data['offer_price']         = $offerValidation['offer_price'];
+            $data['discount_percentage'] = $offerValidation['discount_percentage'];
+            $data['offer_start_date']    = $offerValidation['offer_start_date'];
+            $data['offer_end_date']      = $offerValidation['offer_end_date'];
+            $data['compare_price']       = 0;
+        }
         if (empty($id)) {
             $data['created_at'] = date('Y-m-d H:i:s');
         }
@@ -708,6 +871,9 @@ class ProductmanagementController extends Controller
             }
                               
             $this->productManageModel->update($id,$data);
+            $this->syncProductVariants((int) $id, $parsedVariants, $variantsLoaded === '1');
+            $this->syncProductInstallation((int) $id, $instRequired, $instTitle, $instDesc, $instInstr, $instVideo, $instCharges);
+            $this->syncProductSpecifications((int) $id);
              if(!empty($uploadedPaths)) {
                 foreach ($uploadedPaths as $url) {
                         
@@ -719,6 +885,9 @@ class ProductmanagementController extends Controller
         }else{
             $insertId = $this->productManageModel->insert($data,true);
            if($insertId){
+                $this->syncProductVariants((int) $insertId, $parsedVariants, true);
+                $this->syncProductInstallation((int) $insertId, $instRequired, $instTitle, $instDesc, $instInstr, $instVideo, $instCharges);
+                $this->syncProductSpecifications((int) $insertId);
 
            
                 if(is_array($addonDatas) && count($addonDatas) > 0){
@@ -804,9 +973,18 @@ class ProductmanagementController extends Controller
                         'product_status' => $row->product_status,
                         'seo_title' => $row->seo_title,
                         'seo_description' => $row->seo_description,
+                        'seo_keywords' => $row->seo_keywords ?? '',
                         'short_description' => $row->short_description,
                         'description' => $row->description,
+                        'features_benefits' => $row->features_benefits ?? '',
                         'price_offer_type' => $row->price_offer_type,
+                        'offer_enabled' => $row->offer_enabled ?? null,
+                        'offer_type' => $row->offer_type ?? 'fixed',
+                        'offer_value' => $row->offer_value ?? 0,
+                        'offer_price' => $row->offer_price ?? 0,
+                        'discount_percentage' => $row->discount_percentage ?? 0,
+                        'offer_start_date' => $row->offer_start_date ?? '',
+                        'offer_end_date' => $row->offer_end_date ?? '',
                         'premium_product' => $row->premium_product,
                         'product_type' => $row->product_type,
                         'latest_product' => $row->latest_product,
@@ -819,6 +997,9 @@ class ProductmanagementController extends Controller
                         'product_color' => [],
                         'product_addon' => [],
                         'product_fonts' => [],
+                        'product_variants' => [],
+                        'product_installation' => null,
+                        'product_specifications' => [],
                     ];
                 }
                 if($row->variantimages) {
@@ -854,6 +1035,9 @@ class ProductmanagementController extends Controller
                 }
                 $product[$productId]['product_fonts'] = $savedFonts;
                 $product[$productId]['available_fonts'] = $masterFonts;
+                $product[$productId]['product_variants'] = $this->productVariantModel->getAllByProduct((int) $productId);
+                $product[$productId]['product_installation'] = $this->productInstallationModel->getByProduct((int) $productId);
+                $product[$productId]['product_specifications'] = $this->productSpecificationModel->getByProduct((int) $productId);
             }
         }
 
@@ -918,6 +1102,152 @@ class ProductmanagementController extends Controller
             $msg = '!Opps try agian';
         }
         return $this->response->setJSON(['success' => $status , 'message' => $msg]);
+    }
+
+    private function syncProductVariants(int $productId, array $variants, bool $variantsSectionLoaded): void
+    {
+        if (!$variantsSectionLoaded && empty($variants)) {
+            return;
+        }
+
+        $existingRows = $this->productVariantModel->where('product_id', $productId)->findAll();
+        $existingIds  = array_column($existingRows, 'id');
+        $keptIds      = [];
+        $now          = date('Y-m-d H:i:s');
+
+        foreach ($variants as $v) {
+            $rowId = (int) ($v['row_id'] ?? 0);
+            unset($v['row_id']);
+            $v['product_id'] = $productId;
+            $v['updated_at'] = $now;
+
+            if ($rowId > 0 && in_array($rowId, $existingIds, true)) {
+                $oldRow = null;
+                foreach ($existingRows as $er) {
+                    if ((int) $er['id'] === $rowId) {
+                        $oldRow = $er;
+                        break;
+                    }
+                }
+                if ($oldRow && !empty($oldRow['variant_image']) && $oldRow['variant_image'] !== $v['variant_image']) {
+                    $this->safeUnlinkUpload($oldRow['variant_image'], 'uploads/product_variants/');
+                }
+                $this->productVariantModel->update($rowId, $v);
+                $keptIds[] = $rowId;
+            } else {
+                $v['created_at'] = $now;
+                $this->productVariantModel->insert($v);
+            }
+        }
+
+        $deletedIds = array_diff($existingIds, $keptIds);
+        if (!empty($deletedIds)) {
+            foreach ($existingRows as $er) {
+                if (in_array((int) $er['id'], $deletedIds, true) && !empty($er['variant_image'])) {
+                    $this->safeUnlinkUpload($er['variant_image'], 'uploads/product_variants/');
+                }
+            }
+            $this->productVariantModel->where('product_id', $productId)->whereIn('id', $deletedIds)->delete();
+        }
+    }
+
+    private function syncProductInstallation(int $productId, int $required, string $title, string $desc, string $instr, string $videoUrl, $charges): void
+    {
+        if ((string) ($this->request->getPost('installation_section_loaded') ?? '0') !== '1' && $required === 0 && $title === '') {
+            return;
+        }
+
+        $existing      = $this->productInstallationModel->where('product_id', $productId)->first();
+        $oldImages     = $existing ? (json_decode((string) ($existing['installation_images'] ?? '[]'), true) ?: []) : [];
+        $keptImagesRaw = $this->request->getPost('existing_installation_images') ?? [];
+        $keptImages    = is_array($keptImagesRaw) ? array_values(array_filter(array_map('trim', $keptImagesRaw))) : [];
+
+        // Clean up removed installation images safely
+        foreach ($oldImages as $oldImg) {
+            if (!in_array($oldImg, $keptImages, true)) {
+                $this->safeUnlinkUpload($oldImg, 'uploads/product_installations/');
+            }
+        }
+
+        $instFiles = $this->request->getFiles()['installation_images'] ?? [];
+        if (is_array($instFiles)) {
+            foreach ($instFiles as $file) {
+                if ($file && $file->isValid() && !$file->hasMoved()) {
+                    $upload = json_decode($this->imgUploader->uploadimg($file, 'product_installations'), true);
+                    if (!empty($upload['status']) && !empty($upload['file'])) {
+                        $keptImages[] = $upload['file'];
+                    }
+                }
+            }
+        }
+
+        $now  = date('Y-m-d H:i:s');
+        $save = [
+            'product_id'                => $productId,
+            'installation_required'     => $required,
+            'installation_title'        => $title,
+            'installation_description'  => $desc,
+            'installation_instructions' => $instr,
+            'installation_images'       => json_encode(array_values(array_unique($keptImages))),
+            'installation_video_url'    => $videoUrl,
+            'installation_charges'      => ($charges !== '' && $charges !== null && is_numeric($charges)) ? round(max(0, (float) $charges), 2) : 0.00,
+            'updated_at'                => $now,
+        ];
+
+        if ($existing) {
+            $this->productInstallationModel->update($existing['id'], $save);
+        } else {
+            $save['created_at'] = $now;
+            $this->productInstallationModel->insert($save);
+        }
+    }
+
+    private function syncProductSpecifications(int $productId): void
+    {
+        if ((string) ($this->request->getPost('specs_section_loaded') ?? '0') !== '1') {
+            return;
+        }
+
+        $specNames  = $this->request->getPost('spec_name') ?? [];
+        $specValues = $this->request->getPost('spec_value') ?? [];
+        $specOrders = $this->request->getPost('spec_sort_order') ?? [];
+
+        $this->productSpecificationModel->where('product_id', $productId)->delete();
+
+        $rows = [];
+        $now  = date('Y-m-d H:i:s');
+        if (is_array($specNames)) {
+            foreach ($specNames as $idx => $name) {
+                $n = trim((string) $name);
+                $v = trim((string) ($specValues[$idx] ?? ''));
+                if ($n === '' || $v === '') {
+                    continue;
+                }
+                $rows[] = [
+                    'product_id' => $productId,
+                    'spec_name'  => $n,
+                    'spec_value' => $v,
+                    'sort_order' => (isset($specOrders[$idx]) && $specOrders[$idx] !== '') ? max(0, (int) $specOrders[$idx]) : ($idx + 1),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+        if (!empty($rows)) {
+            $this->productSpecificationModel->insertBatch($rows);
+        }
+    }
+
+    private function safeUnlinkUpload(string $path, string $allowedPrefix): void
+    {
+        $clean = ltrim(str_replace('\\', '/', $path), '/');
+        if (strpos($clean, $allowedPrefix) !== 0) {
+            return;
+        }
+        $full = FCPATH . $clean;
+        if (is_file($full)) {
+            @unlink($full);
+        }
     }
 
 }

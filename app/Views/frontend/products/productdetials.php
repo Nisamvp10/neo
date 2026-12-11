@@ -31,63 +31,115 @@ display=swap" rel="stylesheet">
             <div class="container">
                 <!-- product-details area start here -->
                  <?php if( $product['product_type'] == 1): ?>
-                    <?= view('frontend/products/product_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages]); ?>
+                    <?= view('frontend/products/product_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages,'productVariants' => $productVariants ?? [],'productInstallation' => $productInstallation ?? null,'productSpecifications' => $productSpecifications ?? []]); ?>
                 <?php else: ?>
                      <?= view('frontend/products/product_custom_detail', ['product' => $product,'productSize' => $productSize,'productAddon' => $productAddon,'productColor' => $productColor,'productVariantImages' => $productVariantImages,'productFonts' => $productFonts ?? []]); ?>
                 <?php endif ?>
                 <!-- product-details area end here -->
 
                 <!-- description review area start here -->
+                <?php
+                    $hasInstallation = !empty($productInstallation) && (int) ($productInstallation['installation_required'] ?? 0) === 1;
+                    $hasSpecs = !empty($productSpecifications);
+                ?>
                 <div class="shop-singe-tab pt-4">
-                    <ul class="nav nav-pills mb-4 bor-top bor-bottom py-2 gap-3">
+                    <ul class="nav nav-pills mb-4 bor-top bor-bottom py-2 gap-3 flex-wrap">
                         <li class="nav-item">
                             <a href="#description" data-bs-toggle="tab" class="nav-link ps-0 pe-3 active">
-                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">Description</h4>
+                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">Description &amp; Features</h4>
                             </a>
                         </li>
+                        <?php if ($hasSpecs): ?>
                         <li class="nav-item">
-                            <a href="#review" data-bs-toggle="tab" class="nav-link">
-                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">What&rsquo;s in the box?</h4>
+                            <a href="#specifications" data-bs-toggle="tab" class="nav-link">
+                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">Specifications</h4>
                             </a>
                         </li>
+                        <?php endif; ?>
+                        <?php if ($hasInstallation): ?>
+                        <li class="nav-item">
+                            <a href="#installation" data-bs-toggle="tab" class="nav-link">
+                                <h4 class="mb-0" style="font-size: 18px; font-weight: 600; text-transform: none;">Installation Guide</h4>
+                            </a>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                     <div class="tab-content">
                         <div id="description" class="tab-pane fade show active">
-                            <p class="pb-4 text-justify">
-                                Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-                            </p>
-                            <p class="pb-4 text-justify"> Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
+                            <?php if (!empty($product['description'])): ?>
+                                <div class="pb-3"><?= $product['description']; ?></div>
+                            <?php elseif (!empty($product['short_description'])): ?>
+                                <p class="pb-3"><?= esc($product['short_description']); ?></p>
+                            <?php else: ?>
+                                <p class="pb-3">Handcrafted custom LED neon signage built on precision-cut acrylic backing.</p>
+                            <?php endif; ?>
 
- Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-</p>
-                            <p class="text-justify">Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-</p>
+                            <?php if (!empty($product['features_benefits'])): ?>
+                                <div class="mt-3 pt-3 border-top">
+                                    <h5 class="mb-2 fw-semibold">Features &amp; Benefits</h5>
+                                    <div><?= $product['features_benefits']; ?></div>
+                                </div>
+                            <?php endif; ?>
                         </div>
-                        <div id="review" class="tab-pane fade">
-                          
-                                                      <p class="pb-4 text-justify">
-                                Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
 
-
-
-                            </p>
-                            <p class="pb-4 text-justify"> Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
- Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-</p>
-                            <p class="text-justify">Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-quality 6MM transparent acrylic. Energy-efficient, durable, and easy to install—perfect for any space!
-
-</p>
+                        <?php if ($hasSpecs): ?>
+                        <div id="specifications" class="tab-pane fade">
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle mb-0">
+                                    <tbody>
+                                        <?php foreach ($productSpecifications as $spec): ?>
+                                        <tr>
+                                            <th style="width: 32%; font-weight: 600;"><?= esc($spec['spec_name']) ?></th>
+                                            <td><?= esc($spec['spec_value']) ?></td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
+                        <?php endif; ?>
+
+                        <?php if ($hasInstallation): ?>
+                        <div id="installation" class="tab-pane fade">
+                            <div class="p-3 rounded-3 border">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <h4 class="mb-0"><?= esc($productInstallation['installation_title'] ?: 'Installation Information') ?></h4>
+                                    <?php if ((float) ($productInstallation['installation_charges'] ?? 0) > 0): ?>
+                                        <span class="badge bg-info text-dark">Optional Installation Charge: <?= money_format_custom($productInstallation['installation_charges']) ?></span>
+                                    <?php else: ?>
+                                        <span class="badge bg-success">DIY / Free Installation Support</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <?php if (!empty($productInstallation['installation_description'])): ?>
+                                    <p class="mb-3"><?= nl2br(esc($productInstallation['installation_description'])) ?></p>
+                                <?php endif; ?>
+
+                                <?php if (!empty($productInstallation['installation_instructions'])): ?>
+                                    <div class="mb-3">
+                                        <h6 class="fw-semibold mb-1">Step-by-Step Instructions</h6>
+                                        <p class="mb-0"><?= nl2br(esc($productInstallation['installation_instructions'])) ?></p>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if (!empty($productInstallation['images_list'])): ?>
+                                    <div class="d-flex flex-wrap gap-3 mb-3">
+                                        <?php foreach ($productInstallation['images_list'] as $instImg): ?>
+                                            <a href="<?= esc(validImg($instImg)) ?>" target="_blank" rel="noopener">
+                                                <img src="<?= esc(validImg($instImg)) ?>" alt="Installation guide" class="rounded border" style="width: 140px; height: 105px; object-fit: cover;">
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if (!empty($productInstallation['installation_video_url'])): ?>
+                                    <a href="<?= esc($productInstallation['installation_video_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
+                                        <i class="fa-solid fa-play me-1"></i> Watch Installation Video
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -172,19 +224,55 @@ function initNormalProductGallery(images) {
     });
 }
 
-function updateNormalColorGallery(colorId) {
+function updateNormalColorGallery(colorId, variantImageOverride) {
     var galleryCfg = window.NEO_NORMAL_COLOR_GALLERY || null;
     if (!galleryCfg) {
         return;
     }
 
     var key = String(colorId || '');
-    var selectedImgs = (galleryCfg.colorImages && Array.isArray(galleryCfg.colorImages[key]) && galleryCfg.colorImages[key].length > 0)
+    var baseImgs = (galleryCfg.colorImages && Array.isArray(galleryCfg.colorImages[key]) && galleryCfg.colorImages[key].length > 0)
         ? galleryCfg.colorImages[key]
         : (galleryCfg.defaultImages || []);
 
+    var selectedImgs = baseImgs.slice();
+    if (variantImageOverride) {
+        selectedImgs = [{ image: variantImageOverride, alt: 'Selected variant' }].concat(
+            baseImgs.filter(function (img) { return img && img.image !== variantImageOverride; })
+        );
+    }
+
     initNormalProductGallery(selectedImgs);
 }
+
+// VARIANT SELECTION (Normal Product)
+$(document).on('click', '#neoNormalDetailRoot .variantItem', function () {
+    $('#neoNormalDetailRoot .variantItem').removeClass('active');
+    $(this).addClass('active');
+
+    var vId = $(this).data('variant-id') || '';
+    var vDesc = $(this).data('variant-desc') || '';
+    var vFeat = $(this).data('variant-features') || '';
+    var vImg = $(this).data('variant-image') || '';
+
+    $('#selectedVariantInput').val(vId);
+
+    var $meta = $('#neoActiveVariantMeta');
+    if ($meta.length) {
+        $('#neoActiveVariantDesc').text(vDesc);
+        $('#neoActiveVariantFeatures').text(vFeat);
+        $meta.toggleClass('d-none', !vDesc && !vFeat);
+    }
+
+    var activeColorId = $('#neoNormalDetailRoot .colorRadio:checked').val() || '';
+    updateNormalColorGallery(activeColorId, vImg);
+    calculatePrice();
+});
+
+// INSTALLATION OPTION TOGGLE
+$(document).on('change', '#includeInstallationChk', function () {
+    calculatePrice();
+});
 
 // SIZE
 $(document).on('click', '.sizeItem', function () {
@@ -218,7 +306,8 @@ $(document).on('click', '#neoNormalDetailRoot .color_list', function (e) {
         $('#neoSelectedColorName').text(colorName);
     }
 
-    updateNormalColorGallery(colorId);
+    var activeVariantImg = $('#neoNormalDetailRoot .variantItem.active').data('variant-image') || '';
+    updateNormalColorGallery(colorId, activeVariantImg);
     calculatePrice();
 });
 
@@ -284,6 +373,8 @@ $('#typeofGrapgy').on('keyup change',function(){
 function calculatePrice(){
     // PRODUCT ID
     let productId = <?= $product['id'] ?>;
+    // VARIANT
+    let variantId = $('#selectedVariantInput').val() || '';
     // SIZE
     let sizeId = $('.sizeRadio:checked').val();
     // COLOR
@@ -295,9 +386,9 @@ function calculatePrice(){
     });
     // FONT
     let fontId = $('.font_id:checked').val();
-    console.log(fontId);
     //lters
     let text = $('#typeofGrapgy').val();
+    let includeInstallation = $('#includeInstallationChk').is(':checked') ? 1 : 0;
     
     let qty = parseInt($('.qty').val()) || 1;
     $.ajax({
@@ -305,18 +396,25 @@ function calculatePrice(){
         type : "POST",
         data : {
             product_id : productId,
+            variant_id : variantId,
             size_id : sizeId,
             color_id : colorId,
             addon_ids : addonIds,
             font_id : fontId,
             text : text,
+            include_installation : includeInstallation,
             qty : qty,
         },
         dataType : "json",
         success:function(response){
            if(response.success == true){
                $('#productSellingPrice').html(response.salesPrice);
-               $('#productPrice').html(response.basePrice);
+               $('#productPrice').html(response.basePrice).toggleClass('d-none', !response.hasOffer);
+               if ($('#productDiscountBadge').length) {
+                   $('#productDiscountBadge')
+                       .text(response.discountBadge || '')
+                       .toggleClass('d-none', !response.hasOffer || !response.discountBadge);
+               }
             }
         }
     });
@@ -368,8 +466,9 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
         {
             if ($('#neoNormalDetailRoot').length) {
                 var galleryCfg = window.NEO_NORMAL_COLOR_GALLERY || null;
+                var initialVariantImg = $('#neoNormalDetailRoot .variantItem.active').data('variant-image') || '';
                 if (galleryCfg) {
-                    updateNormalColorGallery(galleryCfg.defaultColorId || '');
+                    updateNormalColorGallery(galleryCfg.defaultColorId || '', initialVariantImg);
                 } else {
                     initNormalProductGallery(null);
                 }

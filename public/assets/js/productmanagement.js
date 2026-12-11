@@ -1,5 +1,5 @@
 tinymce.init({
-    selector: '#description',
+    selector: '#description, #features_benefits',
     plugins: 'lists link image table code',
     toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
     height: 300,
@@ -50,6 +50,9 @@ function openModal(id = false) {
     $('#addonContainer').empty();
     $('#fontContainer').empty();
     $('#fontsSectionLoaded').val('0');
+    if (typeof window.resetProductExtensions === 'function') {
+        window.resetProductExtensions();
+    }
     let html = '';
     preview.html(html)
 
@@ -106,6 +109,9 @@ function openModal(id = false) {
                     }
                     if (typeof updatePreviewOptions === 'function') {
                         updatePreviewOptions();
+                    }
+                    if (typeof window.populateProductExtensions === 'function') {
+                        window.populateProductExtensions(result);
                     }
 
 

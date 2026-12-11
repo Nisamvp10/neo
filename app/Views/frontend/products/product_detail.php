@@ -137,7 +137,23 @@ $initialColorImgs   = ($defaultColorId !== '' && !empty($colorImagesById[(string
     ? $colorImagesById[(string) $defaultColorId]
     : $defaultProductImages;
 
-$mainProductImages = ['images' => $initialColorImgs];
+// Determine initial active variant (if product has active variants)
+$defaultVariant   = !empty($productVariants) ? $productVariants[0] : null;
+$defaultVariantId = $defaultVariant['id'] ?? '';
+
+$initialGalleryImgs = $initialColorImgs;
+if ($defaultVariant && !empty($defaultVariant['variant_image'])) {
+    $vImgUrl = $resolveExistingImgUrl($defaultVariant['variant_image']);
+    if ($vImgUrl !== null) {
+        $vAlt = trim((string) ($defaultVariant['variant_name'] ?? $productTitleSafe));
+        $initialGalleryImgs = array_merge([['image' => $vImgUrl, 'alt' => $vAlt]], array_values(array_filter(
+            $initialColorImgs,
+            static fn($row) => ($row['image'] ?? '') !== $vImgUrl
+        )));
+    }
+}
+
+$mainProductImages = ['images' => $initialGalleryImgs];
 
 // Product Price
 $productPrice = $product['price'] ?? 0;
@@ -146,19 +162,10 @@ $priceInfo = lowPrizesizeItem($product['id']);
 $defaultitemPrice = $priceInfo['extra_price'] ?? 0;
 $defaultSizeId = $priceInfo['id'] ?? ($productSize[0]['id'] ?? '');
 
-$totalPrice = $productPrice+$defaultitemPrice ?? 0;
-// discount calculation 
-$comparePrice = $product['compare_price'] ?? 0;
-$discountPercent = 0;
-$sellingPrice = 0;
-
-if ($comparePrice > 0) {
-    $discountPercent = ($totalPrice / 100) * $comparePrice;
-    $sellingPrice = $totalPrice - $discountPercent;
-}else{
-    $sellingPrice = $totalPrice;
-}
 $pricedata = findProductPrice($product['id']);
+$hasOffer  = !empty($pricedata['hasOffer']) && (float) ($pricedata['salesPrice'] ?? 0) < (float) ($pricedata['price'] ?? 0);
+$discPctVal = (float) ($pricedata['discountPercentage'] ?? 0);
+$discBadge  = ($hasOffer && $discPctVal > 0) ? (rtrim(rtrim(number_format($discPctVal, 2), '0'), '.') . '% OFF') : '';
 ?>
 
 <style>
@@ -271,6 +278,35 @@ $pricedata = findProductPrice($product['id']);
         object-fit: cover;
         display: block;
     }
+    .neo-variant-card {
+        padding: 10px 14px;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        min-width: 118px;
+        background: transparent;
+    }
+    .neo-variant-card.active {
+        background: #0C9F9F;
+        border-color: #1CE8E8;
+        color: #FFFFFF;
+        box-shadow: 0 0 16px rgba(28, 232, 232, 0.3);
+    }
+    .neo-variant-card.active small,
+    .neo-variant-card.active .neo-variant-oldprice {
+        color: rgba(255, 255, 255, 0.85) !important;
+    }
+    .neo-offer-badge {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.16);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+    }
     @media (max-width: 575px) {
         .neo-normal-gallery .shop-slider-thumb .slide-smoll img {
             height: 68px;
@@ -317,22 +353,59 @@ $pricedata = findProductPrice($product['id']);
                                     <span><i class="fa-solid fa-star sm-font"></i></span>
                                     <span><i class="fa-solid fa-star-half-stroke sm-font"></i></span>
                                 </div>
-                                <div class="d-flex align-items-center justify-content-between">
-
-                                    <h2 class="custTitle" id="productSellingPrice"><?= money_format_custom($pricedata['salesPrice']); ?></h2>
-                                    <?=($pricedata['discountAmount'] >0 ?'<span class="pb-3 text-decoration-line-through total_price" id="productPrice">'.money_format_custom($pricedata['price']).'</span>'  :'') ;?>
+                                <div class="d-flex flex-wrap align-items-center gap-3 pb-2">
+                                    <h2 class="custTitle mb-0" id="productSellingPrice"><?= money_format_custom($pricedata['salesPrice']); ?></h2>
+                                    <span class="text-decoration-line-through total_price <?= $hasOffer ? '' : 'd-none' ?>" id="productPrice"><?= money_format_custom($pricedata['price']); ?></span>
+                                    <span class="neo-offer-badge <?= $discBadge !== '' ? '' : 'd-none' ?>" id="productDiscountBadge"><?= esc($discBadge) ?></span>
                                 </div>
-                                <!-- <h4 class="pb-2 primary-color">Product Description</h4> -->
-                                <p class="text-justify mb-10 d-none">
-                                    <?= $product['short_description'] ?? ''; ?>
-                                 </p>
+                                <?php if (!empty($product['short_description'])): ?>
+                                <p class="text-justify mb-3 mt-1" style="opacity: 0.88;">
+                                    <?= esc($product['short_description']); ?>
+                                </p>
+                                <?php endif; ?>
                               
                             </div>
                             <div class="row">
                                 <form id='cartForm' method='POST' accept-charset="UTF-8" class='' action="<?= site_url('cart/add') ?>">
                                     <input type="hidden" name="product_id" value="<?= $product['id'] ?? ''; ?>">
+                                    <input type="hidden" name="variant_id" id="selectedVariantInput" value="<?= esc((string) $defaultVariantId) ?>">
                                 <div class="col-lg-12">
                                     <div class="details-area align-items-center">
+                                        <?php if (!empty($productVariants)): ?>
+                                        <div class="py-3 bor-top bor-bottom">
+                                            <h4 class="pe-3 text-sm mb-2">Choose Variant</h4>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <?php foreach ($productVariants as $variant):
+                                                    $vEval   = \App\Libraries\ProductOfferPricing::evaluate($variant);
+                                                    $isDefV  = ((string) $defaultVariantId === (string) $variant['id']);
+                                                    $vImgUrl = !empty($variant['variant_image']) ? ($resolveExistingImgUrl($variant['variant_image']) ?? '') : '';
+                                                ?>
+                                                <div class="neo-variant-card variantItem <?= $isDefV ? 'active' : '' ?>"
+                                                     data-variant-id="<?= (int) $variant['id'] ?>"
+                                                     data-variant-name="<?= esc($variant['variant_name']) ?>"
+                                                     data-variant-desc="<?= esc($variant['variant_description'] ?? '') ?>"
+                                                     data-variant-features="<?= esc($variant['features_specs'] ?? '') ?>"
+                                                     data-variant-image="<?= esc($vImgUrl) ?>">
+                                                    <div class="fw-semibold text-sm"><?= esc($variant['variant_name']) ?></div>
+                                                    <div class="d-flex align-items-center gap-2 mt-1">
+                                                        <small class="fw-bold"><?= money_format_custom($vEval['selling_price']) ?></small>
+                                                        <?php if ($vEval['has_active_offer']): ?>
+                                                            <small class="text-decoration-line-through neo-variant-oldprice opacity-75"><?= money_format_custom($vEval['regular_price']) ?></small>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                            <?php
+                                                $defVDesc = trim((string) ($defaultVariant['variant_description'] ?? ''));
+                                                $defVFeat = trim((string) ($defaultVariant['features_specs'] ?? ''));
+                                            ?>
+                                            <div id="neoActiveVariantMeta" class="mt-2 p-2 rounded border border-secondary-subtle <?= ($defVDesc === '' && $defVFeat === '') ? 'd-none' : '' ?>">
+                                                <div id="neoActiveVariantDesc" class="small"><?= esc($defVDesc) ?></div>
+                                                <div id="neoActiveVariantFeatures" class="small opacity-75 mt-1"><?= nl2br(esc($defVFeat)) ?></div>
+                                            </div>
+                                        </div>
+                                        <?php endif; ?>
                                         <?php if(!empty($productSize)):?>
                                         <div class="category flex-wrap mt-4 d-flex py-3 bor-top bor-bottom align-items-center">
                                             <h4 class="pe-3 text-sm mb-0">Size</h4>
@@ -396,6 +469,14 @@ $pricedata = findProductPrice($product['id']);
                                             </div>
                                         </div>
                                         <?php endif;?>
+                                        <?php if (!empty($productInstallation) && (int) ($productInstallation['installation_required'] ?? 0) === 1 && (float) ($productInstallation['installation_charges'] ?? 0) > 0): ?>
+                                        <div class="py-3 bor-bottom">
+                                            <label class="d-flex align-items-center gap-2 cursor-pointer mb-0">
+                                                <input type="checkbox" name="include_installation" id="includeInstallationChk" value="1" class="form-check-input mt-0">
+                                                <span class="text-sm fw-medium">Add Professional Installation (+<?= money_format_custom($productInstallation['installation_charges']) ?>)</span>
+                                            </label>
+                                        </div>
+                                        <?php endif; ?>
                                         <div class="d-flex flex-wrap align-items-center py-3 bor-bottom">
                                             <h4 class="pe-3 text-sm mb-0">Share</h4>
                                             <div class="social-media">
