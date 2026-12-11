@@ -76,7 +76,7 @@
 
             var textEl = btn.querySelector('.theme-mode-text');
             if (textEl) {
-                textEl.textContent = isLight ? 'Day' : 'Dark';
+                textEl.textContent = isLight ? '' : '';
             }
 
             var tooltipEl = btn.querySelector('.floating-theme-tooltip');

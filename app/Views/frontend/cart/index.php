@@ -3,7 +3,7 @@
       
    
     <!-- Breadcrumb End -->
-<section class=" main-section bg-light-gray  breadcrumb__area breadcrumb__bg">
+<section class="   breadcrumb__area breadcrumb__bg ">
      <div class="cart-wrapper  section-padding fix pt-50 pb-50">
         <div class="container">
             <div class="row">

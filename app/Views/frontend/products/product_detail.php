@@ -1,37 +1,150 @@
 <?php
 
-$mainProductImages = [];
+$resolveExistingImgUrl = static function ($rawPath): ?string {
+    $rawPath = trim((string) $rawPath);
+    if ($rawPath === '') {
+        return null;
+    }
 
-if (!empty($product['product_image'])) {
-    $mainProductImages['images'][] =[
-        'image'=>     validImg($product['product_image']),
-        'alt'=>'product',
+    if (filter_var($rawPath, FILTER_VALIDATE_URL)) {
+        $parsed = parse_url($rawPath);
+        $relativePath = ltrim((string) ($parsed['path'] ?? ''), '/');
+    } else {
+        $relativePath = ltrim($rawPath, '/');
+    }
+
+    if ($relativePath === '') {
+        return null;
+    }
+
+    $filePath = FCPATH . $relativePath;
+    if (is_file($filePath)) {
+        return base_url($relativePath);
+    }
+
+    return null;
+};
+
+$extractColorImagePaths = static function ($rawValue): array {
+    $rawValue = trim((string) $rawValue);
+    if ($rawValue === '') {
+        return [];
+    }
+
+    $decoded = json_decode($rawValue, true);
+    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+        return array_values(array_filter(array_map(static fn($v) => trim((string) $v), $decoded)));
+    }
+
+    if (strpos($rawValue, ',') !== false) {
+        return array_values(array_filter(array_map('trim', explode(',', $rawValue))));
+    }
+
+    return [$rawValue];
+};
+
+$appendUniqueGalleryImage = static function (array &$list, array &$seen, ?string $url, string $alt): void {
+    if ($url === null || $url === '' || isset($seen[$url])) {
+        return;
+    }
+    $seen[$url] = true;
+    $list[] = [
+        'image' => $url,
+        'alt'   => $alt,
     ];
+};
+
+// 1. Default / Fallback Product Images (from product_management.product_image + product_variant_images)
+$defaultProductImages = [];
+$defaultSeenUrls      = [];
+$productTitleSafe     = trim((string) ($product['product_title'] ?? 'Product'));
+
+$mainImgUrl = $resolveExistingImgUrl($product['product_image'] ?? '');
+if ($mainImgUrl !== null) {
+    $appendUniqueGalleryImage($defaultProductImages, $defaultSeenUrls, $mainImgUrl, $productTitleSafe);
 }
 
 if (!empty($productVariantImages)) {
     foreach ($productVariantImages as $index => $variantImage) {
-        $mainProductImages['images'][] = [
-            'image'=>validImg($variantImage['image']),
-            'alt'=>'gallery'.$index,
-        ];
+        if (!empty($variantImage['color_id'])) {
+            continue;
+        }
+        $variantUrl = $resolveExistingImgUrl($variantImage['image'] ?? '');
+        $appendUniqueGalleryImage($defaultProductImages, $defaultSeenUrls, $variantUrl, $productTitleSafe . ' - View ' . ($index + 1));
     }
 }
 
+if (empty($defaultProductImages)) {
+    $defaultProductImages[] = [
+        'image' => validImg($product['product_image'] ?? ''),
+        'alt'   => $productTitleSafe,
+    ];
+}
+
+// 2. Collect Color-Specific Images mapped to each color_id (supports single path, comma-separated, JSON array, sibling same-color rows, and color_id-tagged variant images)
+$siblingImagesByKey = [];
 if (!empty($productColor)) {
-    foreach ($productColor as $color) {
-        $mainProductImages['images'][] = [
-            'image'=>validImg($color['preview_image']),
-            'alt'=> $color['color_name']
-        ];
+    foreach ($productColor as $colorRow) {
+        $colorKey = strtolower(trim((string) ($colorRow['color_name'] ?? ''))) . '|' . strtolower(trim((string) ($colorRow['color_code'] ?? '')));
+        if (!isset($siblingImagesByKey[$colorKey])) {
+            $siblingImagesByKey[$colorKey] = [];
+        }
+        foreach ($extractColorImagePaths($colorRow['preview_image'] ?? '') as $pathItem) {
+            $resolved = $resolveExistingImgUrl($pathItem);
+            if ($resolved !== null && !in_array($resolved, $siblingImagesByKey[$colorKey], true)) {
+                $siblingImagesByKey[$colorKey][] = $resolved;
+            }
+        }
     }
 }
+
+$colorImagesById = [];
+if (!empty($productColor)) {
+    foreach ($productColor as $colorRow) {
+        $cId       = (string) ($colorRow['id'] ?? '');
+        $cName     = trim((string) ($colorRow['color_name'] ?? 'Color'));
+        $cKey      = strtolower($cName) . '|' . strtolower(trim((string) ($colorRow['color_code'] ?? '')));
+        $list      = [];
+        $seenColor = [];
+
+        foreach ($extractColorImagePaths($colorRow['preview_image'] ?? '') as $pathItem) {
+            $appendUniqueGalleryImage($list, $seenColor, $resolveExistingImgUrl($pathItem), $cName);
+        }
+
+        if (!empty($productVariantImages)) {
+            foreach ($productVariantImages as $variantImage) {
+                if ((string) ($variantImage['color_id'] ?? '') === $cId && $cId !== '') {
+                    $appendUniqueGalleryImage($list, $seenColor, $resolveExistingImgUrl($variantImage['image'] ?? ''), $cName);
+                }
+            }
+        }
+
+        if (!empty($siblingImagesByKey[$cKey])) {
+            foreach ($siblingImagesByKey[$cKey] as $siblingUrl) {
+                $appendUniqueGalleryImage($list, $seenColor, $siblingUrl, $cName);
+            }
+        }
+
+        $colorImagesById[$cId] = $list;
+    }
+}
+
+// 3. Default / Preselected Color on initial page load
+$defaultColor       = $productColor[0] ?? null;
+$defaultColorId     = $defaultColor['id'] ?? '';
+$defaultColorName   = trim((string) ($defaultColor['color_name'] ?? ''));
+$initialColorImgs   = ($defaultColorId !== '' && !empty($colorImagesById[(string) $defaultColorId]))
+    ? $colorImagesById[(string) $defaultColorId]
+    : $defaultProductImages;
+
+$mainProductImages = ['images' => $initialColorImgs];
+
 // Product Price
 $productPrice = $product['price'] ?? 0;
 // product size first showing low size price
 $priceInfo = lowPrizesizeItem($product['id']);
-$defaultitemPrice = $priceInfo['extra_price'];
-$defaultSizeId = $priceInfo['id'];
+$defaultitemPrice = $priceInfo['extra_price'] ?? 0;
+$defaultSizeId = $priceInfo['id'] ?? ($productSize[0]['id'] ?? '');
 
 $totalPrice = $productPrice+$defaultitemPrice ?? 0;
 // discount calculation 
@@ -87,36 +200,107 @@ $pricedata = findProductPrice($product['id']);
         border-radius: 99px;
         border: 2px solid #CBD5E1;
         transition: all 0.25s ease-in-out;
+        position: relative;
     }
     .color-wrap .color_list.active {
         border-color: #1CE8E8;
-        box-shadow: 0 0 12px rgba(28, 232, 232, 0.35);
+        outline: 2px solid #0C9F9F;
+        outline-offset: 2px;
+        transform: scale(1.1);
+        box-shadow: 0 0 12px rgba(28, 232, 232, 0.45);
     }
     .sizeItem,
     .addonBox,
     .color_list {
         cursor: pointer;
     }
+    .neo-normal-gallery {
+        position: relative;
+    }
+    .neo-normal-gallery .shop-single-slide {
+        border-radius: 16px;
+        overflow: hidden;
+        position: relative;
+    }
+    .neo-normal-gallery .shop-single-slide .swiper-slide img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        display: block;
+        border-radius: 16px;
+    }
+    .neo-gallery-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        width: 38px;
+        height: 38px;
+        border-radius: 99px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(5, 8, 13, 0.7);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .neo-gallery-nav:hover {
+        background: #0C9F9F;
+        border-color: #1CE8E8;
+    }
+    .neo-gallery-prev { left: 12px; }
+    .neo-gallery-next { right: 12px; }
+    .neo-normal-gallery .shop-slider-thumb .slide-smoll {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        opacity: 0.65;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .neo-normal-gallery .shop-slider-thumb .slide-smoll.swiper-slide-thumb-active,
+    .neo-normal-gallery .shop-slider-thumb .slide-smoll:hover {
+        border-color: #1CE8E8;
+        opacity: 1;
+    }
+    .neo-normal-gallery .shop-slider-thumb .slide-smoll img {
+        width: 100%;
+        height: 86px;
+        object-fit: cover;
+        display: block;
+    }
+    @media (max-width: 575px) {
+        .neo-normal-gallery .shop-slider-thumb .slide-smoll img {
+            height: 68px;
+        }
+    }
 </style>
-<div class="product-details-single pb-40 d-none">
+<div id="neoNormalDetailRoot" class="product-details-single pb-40">
     <div class="row g-4">
         <div class="col-lg-5">
-            <div class="image img">
-                <div class="swiper shop-single-slide">
+            <div class="image img neo-normal-gallery">
+                <div class="swiper shop-single-slide" id="neoNormalMainSwiper">
                     <div class="swiper-wrapper">
                         <?php foreach($mainProductImages['images'] as $image):?>
-                        <div class="swiper-slide" data-color="<?= strtolower($image['alt']) ?>">
-                            <img src="<?= $image['image'] ?>" alt="<?= $image['alt'] ?>">
+                        <div class="swiper-slide" data-color="<?= esc(strtolower($image['alt'])) ?>">
+                            <img src="<?= esc($image['image']) ?>" alt="<?= esc($image['alt']) ?>">
                         </div>
                         <?php endforeach;?>
-                       
                     </div>
+                    <button type="button" class="neo-gallery-nav neo-gallery-prev<?= count($mainProductImages['images']) <= 1 ? ' d-none' : '' ?>" aria-label="Previous image">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" class="neo-gallery-nav neo-gallery-next<?= count($mainProductImages['images']) <= 1 ? ' d-none' : '' ?>" aria-label="Next image">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
-                <div class="mt-3 swiper shop-slider-thumb">
+                <div class="mt-3 swiper shop-slider-thumb" id="neoNormalThumbSwiper">
                     <div class="swiper-wrapper">
                          <?php foreach($mainProductImages['images'] as $image):?>
-                        <div class="swiper-slide slide-smoll" data-color="<?= strtolower($image['alt']) ?>">
-                            <img src="<?= $image['image'] ?>" alt="<?= $image['alt'] ?>" style="height: 100px;">
+                        <div class="swiper-slide slide-smoll" data-color="<?= esc(strtolower($image['alt'])) ?>">
+                            <img src="<?= esc($image['image']) ?>" alt="<?= esc($image['alt']) ?>">
                         </div>
                         <?php endforeach;?>
                     </div>
@@ -125,7 +309,7 @@ $pricedata = findProductPrice($product['id']);
         </div>
         <div class="col-lg-7">
             <div class="content h24">
-                <h3 class="pb-2 primary-color"><?= $product['product_title'] ?? ''; ?> 123 </h3>
+                <h3 class="pb-2 primary-color"><?= esc($product['product_title'] ?? ''); ?></h3>
                 <div class="star primary-color pb-2">
                     <span><i class="fa-solid fa-star sm-font"></i></span>
                     <span><i class="fa-solid fa-star sm-font"></i></span>
@@ -154,8 +338,8 @@ $pricedata = findProductPrice($product['id']);
                                             <h4 class="pe-3 text-sm mb-0">Size</h4>
                                             <?php foreach($productSize as $key=> $size):?>
                                                 <div class="board-size-list sizeItem <?=($defaultSizeId == $size['id']) ? 'active' : '' ?> ">
-                                                <input class="sizeRadio visually-hidden" type="radio" name="size_id" value="<?= $size['id'] ?? ''; ?>" id=""  <?= ($key == 0) ? 'checked' : '' ?>>
-                                                <label class="" for=""><?= $size['width'].' X '.$size['height'] ?? ''; ?></label></div>
+                                                <input class="sizeRadio visually-hidden" type="radio" name="size_id" value="<?= $size['id'] ?? ''; ?>" <?= ($defaultSizeId == $size['id']) ? 'checked' : '' ?>>
+                                                <label class="mb-0"><?= esc($size['width'].' X '.$size['height'] ?? ''); ?></label></div>
                                             <?php endforeach;?>
                                         </div>
                                         <?php endif;?>
@@ -186,12 +370,27 @@ $pricedata = findProductPrice($product['id']);
                                         </div>
                                         <?php endif; ?>
                                         <?php if(!empty($productColor)):?>
-                                        <div class=" py-3 bor-bottom">
-                                            <h4 class="pe-3 text-sm mb-0">Color</h4>
+                                        <div class="py-3 bor-bottom">
+                                            <div class="d-flex align-items-center">
+                                                <h4 class="pe-2 text-sm mb-0">Color:</h4>
+                                                <span id="neoSelectedColorName" class="text-sm fw-medium primary-color"><?= esc($defaultColorName) ?></span>
+                                            </div>
                                             <div class="d-grid color-wrap">
-                                           <?php foreach($productColor as $color): ?>
-                                                <label class="color_list m-0 primary-hover" style="background-color: <?= $color['color_code'] ?>" data-color="<?= strtolower($color['color_name']) ?>" >
-                                                    <input type="radio" class="colorRadio visually-hidden" name="color_id" value="<?= $color['id'] ?>">
+                                           <?php foreach($productColor as $color):
+                                                $isDefaultColor = ((string) $defaultColorId === (string) ($color['id'] ?? ''));
+                                           ?>
+                                                <label class="color_list m-0 primary-hover <?= $isDefaultColor ? 'active' : '' ?>"
+                                                       style="background-color: <?= esc($color['color_code']) ?>"
+                                                       title="<?= esc($color['color_name']) ?>"
+                                                       aria-label="<?= esc($color['color_name']) ?>"
+                                                       data-color-id="<?= (int) ($color['id'] ?? 0) ?>"
+                                                       data-color-name="<?= esc($color['color_name']) ?>"
+                                                       data-color="<?= esc(strtolower($color['color_name'])) ?>">
+                                                    <input type="radio"
+                                                           class="colorRadio visually-hidden"
+                                                           name="color_id"
+                                                           value="<?= (int) ($color['id'] ?? 0) ?>"
+                                                           <?= $isDefaultColor ? 'checked' : '' ?>>
                                                 </label>
                                             <?php endforeach; ?>
                                             </div>
@@ -235,3 +434,10 @@ $pricedata = findProductPrice($product['id']);
                         </div>
                     </div>
                 </div>
+<script>
+window.NEO_NORMAL_COLOR_GALLERY = <?= json_encode([
+    'defaultImages'  => $defaultProductImages,
+    'colorImages'    => $colorImagesById,
+    'defaultColorId' => $defaultColorId,
+], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+</script>

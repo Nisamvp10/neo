@@ -51,7 +51,7 @@
                 <?php endforeach; ?>
             <?php else: ?>
                 <!-- Fallback Banner Slide if no dynamic banners in DB -->
-                <div class="hero-banner-slide banner__item">
+                <div class="hero-banner-slide banner__item " >
                     <div class="hero-slide-bg">
                         <img class="hero-bg-img" src="<?= base_url('public/assets/template/assets/images/banner.png') ?>" alt="Neon Stories">
                         <div class="hero-slide-overlay"></div>
@@ -85,7 +85,14 @@
     </section>
     <!-- Full-Width Hero Banner Area End -->
 
-    <!-- Premium Products Showcase Section Start -->
+   
+
+        <!-- Explore Our Products Section Start -->
+        <?= view('frontend/sections/explore_products', ['exploreProducts' => $exploreProducts ?? []]); ?>
+        <!-- Explore Our Products Section End -->
+
+
+         <!-- Premium Products Showcase Section Start -->
     <?php
     $getProductList = getProductList('premium');
     if (!empty($getProductList)):
@@ -100,11 +107,11 @@
                         <span>EXCLUSIVE SELECTION</span>
                         <span class="title-icon"></span>
                     </div>
-                    <h2 class="premium-section-title mb-0">
-                        Trending <span class="primary-color">Premium Neon</span>
+                    <h2 class="premium-section-title mb-0 text-black">
+                        Most <span class="primary-color">Loved</span>
                     </h2>
                 </div>
-                <div class="premium-controls-wrap mt-3 mt-md-0">
+                <div class="premium-controls-wrap mt-3 mt-md-0 ">
                     <button type="button" class="premium-swiper-btn premium-prev" aria-label="Previous Product">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
@@ -130,7 +137,7 @@
                         }
                     ?>
                     <div class="swiper-slide">
-                        <div class="premium-product-card">
+                        <div class="premium-product-card background-day-light">
                             <div class="card-badges">
                                 <span class="badge-premium-pill">
                                     <i class="fa-solid fa-bolt"></i> PREMIUM
@@ -150,10 +157,10 @@
 
                             <div class="premium-card-body">
                                 <h4 class="premium-card-title ">
-                                    <a class="heading" href="<?= base_url().'product-details/'.$row->slug;?>"><?=esc($row->product_title)?></a>
+                                    <a class="heading text-white" href="<?= base_url().'product-details/'.$row->slug;?>"><?=esc($row->product_title)?></a>
                                 </h4>
                                 <div class="premium-price-box">
-                                    <span class="premium-sales-price"><?=money_format_custom($priceData['salesPrice'])?></span>
+                                    <span class="premium-sales-price text-white"><?=money_format_custom($priceData['salesPrice'])?></span>
                                     <?php if (!empty($priceData['price']) && $priceData['price'] > $priceData['salesPrice']): ?>
                                         <del class="premium-regular-price"><?=money_format_custom($priceData['price'])?></del>
                                     <?php endif; ?>
@@ -184,31 +191,114 @@
     <?php endif; ?>
     <!-- Premium Products Showcase Section End -->
 
+
+    
+
+     <section class="gallery-area pt-130 pb-130">
+          <div class="container"> 
+            <div class="swiper gallery__slider2">
+                <div class="swiper-wrapper">
+                    
+                    <div class="swiper-slide">
+                       
+                           <div class="gallery__item">
+                           
+                            <div class="gallery__image image">
+                                <video autoplay loop muted playsinline width="100%" height="600">
+                                <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 1.mp4" type="video/mp4">
+                                </video>
+
+                            </div>
+                            <div class="gallery__content">
+                                <h3 class="mb-10"><a href="javascript:void(0)">
+                      Turn Your Logo 
+                    </a></h3>
+                               
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                      
+                           <div class="gallery__item">
+                         
+                            <div class="gallery__image image">
+<video autoplay loop muted playsinline width="100%" height="600">
+  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 2.mp4" type="video/mp4">
+</video>
+
+
+                            </div>
+                            <div class="gallery__content">
+                                <h3 class="mb-10"><a href="javascript:void(0)">
+                     Multi-Color Signs 
+                    </a></h3>
+                       
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                      
+                           <div class="gallery__item">
+                         
+                            <div class="gallery__image image">
+
+<video autoplay loop muted playsinline width="100%" height="600">
+  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 3.mp4" type="video/mp4">
+</video>
+
+                            </div>
+                            <div class="gallery__content">
+                                <h3 class="mb-10"><a href="javascript:void(0)">
+                    Shop Our Bestsellers
+                    </a></h3>
+                              
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                            
+                           <div class="gallery__item">
+                          
+                            <div class="gallery__image image">
+<video autoplay loop muted playsinline width="100%" height="600">
+  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 4.mp4" type="video/mp4">
+</video>
+
+                            </div>
+                            <div class="gallery__content">
+                                <h3 class="mb-10"><a href="javascript:void(0)">Customise Your Own</a></h3>
+                            
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+
+
         <!-- Category area start here -->
         <!-- call section categories from section/categories.php -->
-        <?= view('frontend/sections/categories'); ?>
+        <?= view('frontend/category/explorecategory'); ?>
         <!-- Category area end here -->
 
-        <!-- Ad banner area start here -->
-
-        <!-- Ad banner area end here -->
+        <!-- Order WhatsApp CTA Section Start -->
+        <?= view('frontend/sections/order_cta', ['orderCta' => $orderCta ?? null]); ?>
+        <!-- Order WhatsApp CTA Section End -->
 
         <!-- Product area start here -->
      
-                <section class="product-area pt-70 pb-70 ">
+                <section class="product-area pt-30 pb-30 ">
             <div class="container">
                 <div
-                    class="product__wrp pb-30 mb-65 bor-bottom d-flex flex-wrap align-items-center justify-content-xl-between justify-content-center">
+                    class="product__wrp pb-10 mb-65 bor-bottom d-flex flex-wrap align-items-center justify-content-xl-between justify-content-center">
                     <div class="section-header d-flex align-items-center wow fadeInUp" data-wow-delay=".1s">
                         <span class="title-icon mr-10"></span>
-                        <h3 class="premium-section-title mb-0">latest arrival products</h3>
+                        <h2 class="premium-section-title  mb-0">Trending</h3>
                     </div>
                     <ul class="nav nav-pills mt-4 mt-xl-0">
-                        <li class="nav-item wow fadeInUp" data-wow-delay=".1s">
-                            <a href="#latest-item" data-bs-toggle="tab" class="nav-link px-4 active">
-                                latest item
-                            </a>
-                        </li>
+                       
                         <li class="nav-item wow fadeInUp" data-wow-delay=".2s">
                             <a href="<?= base_url('products'); ?>" class="nav-link px-4 bor-left bor-right">
                                 View All Products
@@ -318,7 +408,7 @@
 
 
 
-        <section class="discount-area about-area  pt-70 pb-70 bg-light-dark" >
+        <section class="discount-area about-area  pt-30 pb-30 bg-light-dark" >
             <div class="container">
                 <div class="row align-items-center main-border">
                     <div class="col-lg-6">
@@ -342,93 +432,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
-
-
-     <section class="gallery-area pt-130 pb-130">
-          <div class="container"> 
-            <div class="swiper gallery__slider2">
-                <div class="swiper-wrapper">
-                    
-                    <div class="swiper-slide">
-                       
-                           <div class="gallery__item">
-                            <div class="off-tag">50% <br>
-                                off</div>
-                            <div class="gallery__image image">
-<video autoplay loop muted playsinline width="100%" height="600">
-  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 1.mp4" type="video/mp4">
-</video>
-
-                            </div>
-                            <div class="gallery__content">
-                                <h3 class="mb-10"><a href="customize.html">
-                      Turn Your Logo 
-                    </a></h3>
-                               
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide">
-                      
-                           <div class="gallery__item">
-                            <div class="off-tag">50% <br>
-                                off</div>
-                            <div class="gallery__image image">
-<video autoplay loop muted playsinline width="100%" height="600">
-  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 2.mp4" type="video/mp4">
-</video>
-
-
-                            </div>
-                            <div class="gallery__content">
-                                <h3 class="mb-10"><a href="customize.html">
-                     Multi-Color Signs 
-                    </a></h3>
-                       
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide">
-                      
-                           <div class="gallery__item">
-                            <div class="off-tag">50% <br>
-                                off</div>
-                            <div class="gallery__image image">
-
-<video autoplay loop muted playsinline width="100%" height="600">
-  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 3.mp4" type="video/mp4">
-</video>
-
-                            </div>
-                            <div class="gallery__content">
-                                <h3 class="mb-10"><a href="customize.html">
-                    Shop Our Bestsellers
-                    </a></h3>
-                              
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide">
-                            
-                           <div class="gallery__item">
-                            <div class="off-tag">50% <br>
-                                off</div>
-                            <div class="gallery__image image">
-<video autoplay loop muted playsinline width="100%" height="600">
-  <source src="<?=base_url('public/assets/template/');?>assets/video/neon stories 4.mp4" type="video/mp4">
-</video>
-
-                            </div>
-                            <div class="gallery__content">
-                                <h3 class="mb-10"><a href="customize.html">Customise Your Own</a></h3>
-                            
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
             </div>
         </section>
 
@@ -876,7 +879,7 @@
                 </div>
 
                 <!-- Neon VIP Perks Banner -->
-                <div class="service-promo-card mt-45 wow fadeInUp" data-wow-delay=".5s">
+                <div class="service-promo-card mt-45 wow fadeInUp d-none" data-wow-delay=".5s">
                     <div class="row align-items-center justify-content-between g-4">
                         <div class="col-lg-7 col-md-8">
                             <div class="service-promo-content">
@@ -905,6 +908,8 @@
             </div>
         </section>
         <!-- Service & Trust Badges Area End -->
+
+      
 
     
     </main>

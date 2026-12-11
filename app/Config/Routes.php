@@ -176,6 +176,25 @@ $routes->get('dashboard','admin\AuthController::login');
         $routes->delete('chatbot/document/(:any)','ChatbotController::deleteDocument/$1');
         $routes->get('chatbot/settings','ChatbotController::getSettings');
         $routes->post('chatbot/settings/save','ChatbotController::saveSettings');
+        //explore products management
+        $routes->get('explore-products','ExploreProductsController::index');
+        $routes->post('explore-products/list','ExploreProductsController::list');
+        $routes->post('explore-products/save','ExploreProductsController::save');
+        $routes->get('explore-products/edit/(:any)','ExploreProductsController::getInfo/$1');
+        $routes->post('explore-products/toggle/(:any)','ExploreProductsController::toggleStatus/$1');
+        $routes->post('explore-products/reorder','ExploreProductsController::updateOrder');
+        $routes->delete('explore-products/delete/(:any)','ExploreProductsController::delete/$1');
+        //order whatsapp cta section
+        $routes->get('order-cta','OrderCtaController::index');
+        $routes->post('order-cta/save','OrderCtaController::save');
+        //website faq management
+        $routes->get('website-faqs','WebsiteFaqController::index');
+        $routes->post('website-faqs/list','WebsiteFaqController::list');
+        $routes->post('website-faqs/save','WebsiteFaqController::save');
+        $routes->get('website-faqs/edit/(:any)','WebsiteFaqController::getInfo/$1');
+        $routes->post('website-faqs/toggle/(:any)','WebsiteFaqController::toggleStatus/$1');
+        $routes->post('website-faqs/reorder','WebsiteFaqController::updateOrder');
+        $routes->delete('website-faqs/delete/(:any)','WebsiteFaqController::delete/$1');
           
 });
 $routes->group('', ['filter' => 'auth'], function($routes)

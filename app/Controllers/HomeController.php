@@ -45,8 +45,10 @@ class HomeController extends BaseController {
         $feedback = $this->feedbackModel->where(['status' => 1])->orderBy('id','DESC')->get()->getResult();
         $news  = $this->newsModel->where(['status' => 1])->orderBy('id','DESC')->limit(3)->get()->getResult();
         $srevices  = $this->serviceModel->getMysubcategoryItems('',9);
-        $industries  = $this->industyModel->where(['status' => 1])->orderBy('id','ASC')->limit(3)->get()->getResult();    
-        return view('frontend/index',compact('page','banner','tagline','industries','feedback','news','srevices','itemCategories','premiumProducts','featuredProducts','latestProducts'));
+        $industries  = $this->industyModel->where(['status' => 1])->orderBy('id','ASC')->limit(3)->get()->getResult();
+        $exploreProducts = (new \App\Models\ExploreProductModel())->getActiveCards();
+        $orderCta = (new \App\Models\OrderCtaSectionModel())->getActiveSection();
+        return view('frontend/index',compact('page','banner','tagline','industries','feedback','news','srevices','itemCategories','premiumProducts','featuredProducts','latestProducts','exploreProducts','orderCta'));
 
     }
 }

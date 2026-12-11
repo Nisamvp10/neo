@@ -5,7 +5,7 @@
 <section class="banner-area hero-banner-section">
 </section>
    
-<?= view('frontend/sections/categories'); ?>
+<?= view('frontend/category/category'); ?>
  
 
     <section class="product-area pt-50 pb-50">

@@ -1,3 +1,27 @@
+<?php
+    $faqCurrentPath = trim(strtolower((string) uri_string()), '/');
+    $faqSkipPrefixes = [
+        'cart',
+        'checkout',
+        'login',
+        'register',
+        'forgot-password',
+        'otp-verification',
+        'reset-password',
+        'my-account',
+        'faq',
+    ];
+    $showFooterFaq = true;
+    foreach ($faqSkipPrefixes as $prefix) {
+        if ($faqCurrentPath === $prefix || strpos($faqCurrentPath, $prefix . '/') === 0) {
+            $showFooterFaq = false;
+            break;
+        }
+    }
+    if ($showFooterFaq):
+?>
+ <?= view('frontend/sections/faq_section') ?>
+<?php endif; ?>
  <?= view('frontend/inc/footer') ?>
         <!-- JS here -->
        <script src="<?=base_url('public/assets/template/');?>assets/js/jquery-3.7.1.min.js"></script>

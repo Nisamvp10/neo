@@ -176,6 +176,24 @@ if (!empty($userData)){
                             <span>AI Sales Chatbot</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/explore-products') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/explore-products') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-grid-1x2"></i></span>
+                            <span>Explore Products</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/order-cta') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/order-cta') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-whatsapp"></i></span>
+                            <span>Order WhatsApp CTA</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/website-faqs') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/website-faqs') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-question-circle"></i></span>
+                            <span>Website FAQs</span>
+                        </a>
+                    </li>
                     
                 <?php 
                 if(haspermission('','news')) { ?>

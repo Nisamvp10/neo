@@ -179,6 +179,51 @@
 		},
 	});
 
+	var gallerySwiper = new Swiper(".category__exp_slider", {
+		spaceBetween: 24,
+		speed: 500,
+		loop: true,
+		autoplay: {
+			delay: 4500,
+			disableOnInteraction: false,
+			pauseOnMouseEnter: true,
+		},
+		navigation: {
+			nextEl: ".gallery-next",
+			prevEl: ".gallery-prev",
+		},
+		pagination: {
+			el: ".gallery__dot",
+			clickable: true,
+		},
+		breakpoints: {
+			320: {
+				slidesPerView: 2,
+				spaceBetween: 15,
+				centeredSlides: false,
+			},
+			576: {
+				slidesPerView: 2,
+				spaceBetween: 15,
+				centeredSlides: false,
+			},
+			992: {
+				slidesPerView: 3,
+				spaceBetween: 15,
+				centeredSlides: false,
+			},
+			1200: {
+				slidesPerView: 4,
+				spaceBetween: 15,
+				centeredSlides: false,
+			},
+			1400: {
+				slidesPerView: 5,
+				spaceBetween: 15,
+				centeredSlides: false,
+			},
+		},
+	});
 
 
 	var swiper = new Swiper(".gallery__slider2", {
@@ -214,24 +259,31 @@
 			disableOnInteraction: false,
 		},
 		breakpoints: {
-			1440: {
-				slidesPerView: 6,
-			},
-			1300: {
-				slidesPerView: 5,
-			},
-			991: {
-				slidesPerView: 4,
-			},
-			768: {
-				slidesPerView: 3,
-			},
-			500: {
-				slidesPerView: 2,
-			},
 			320: {
 				slidesPerView: 2,
+				spaceBetween: 10,
 			},
+			576: {
+				slidesPerView: 3,
+				spaceBetween: 10,
+			},
+			768: {
+				slidesPerView: 5,
+				spaceBetween: 10,
+			},
+			992: {
+				slidesPerView: 8,
+				spaceBetween: 10,
+			},
+			1200: {
+				slidesPerView: 10,
+				spaceBetween: 10,
+			},
+			1400: {
+				slidesPerView: 12,
+				spaceBetween: 10,
+			},
+
 		},
 	});
 	// Category slider area end here ***

@@ -97,32 +97,94 @@ Neon Attack’s neon signs are handcrafted with advanced 2nd gen LED on high-qua
 <?= view('frontend/inc/footerLink') ?>
 <script src="<?=base_url('public/assets/js/cart.js')?>"></script>
 <script>
-var thumbSwiper = new Swiper(".shop-slider-thumb", {
-    spaceBetween: 10,
-    slidesPerView: 4,
-    watchSlidesProgress: true,
-});
+var thumbSwiper = null;
+var shopSwiper = null;
 
-var shopSwiper = new Swiper(".shop-single-slide", {
-    spaceBetween: 10,
-    thumbs: {
-        swiper: thumbSwiper,
-    },
-});
+function escapeNormalGalleryAttr(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
 
-document.querySelectorAll('.color_list').forEach(btn => {
+function initNormalProductGallery(images) {
+    var mainEl = document.getElementById('neoNormalMainSwiper');
+    var thumbEl = document.getElementById('neoNormalThumbSwiper');
+    if (!mainEl || !thumbEl) {
+        return;
+    }
 
-    btn.addEventListener('click', function () {
-        let color = this.dataset.color;
-        let slides = document.querySelectorAll('.shop-single-slide .swiper-slide');
-        slides.forEach((slide, index) => {
-            if (slide.dataset.color === color) {
-                // move swiper to matched slide
-                shopSwiper.slideTo(index);
-            }
+    if (mainEl.swiper) {
+        mainEl.swiper.destroy(true, true);
+    }
+    if (thumbEl.swiper) {
+        thumbEl.swiper.destroy(true, true);
+    }
+
+    if (Array.isArray(images) && images.length > 0) {
+        var mainSlidesHtml = '';
+        var thumbSlidesHtml = '';
+        images.forEach(function (item) {
+            var imgUrl = escapeNormalGalleryAttr(item.image || '');
+            var altText = escapeNormalGalleryAttr(item.alt || 'Product image');
+            var colorKey = escapeNormalGalleryAttr(String(item.alt || '').toLowerCase());
+            mainSlidesHtml += '<div class="swiper-slide" data-color="' + colorKey + '"><img src="' + imgUrl + '" alt="' + altText + '"></div>';
+            thumbSlidesHtml += '<div class="swiper-slide slide-smoll" data-color="' + colorKey + '"><img src="' + imgUrl + '" alt="' + altText + '"></div>';
         });
+
+        var mainWrapper = mainEl.querySelector('.swiper-wrapper');
+        var thumbWrapper = thumbEl.querySelector('.swiper-wrapper');
+        if (mainWrapper) mainWrapper.innerHTML = mainSlidesHtml;
+        if (thumbWrapper) thumbWrapper.innerHTML = thumbSlidesHtml;
+
+        var navBtns = mainEl.querySelectorAll('.neo-gallery-nav');
+        navBtns.forEach(function (btn) {
+            btn.classList.toggle('d-none', images.length <= 1);
+        });
+    }
+
+    thumbSwiper = new Swiper('#neoNormalThumbSwiper', {
+        loop: false,
+        spaceBetween: 10,
+        slidesPerView: 4,
+        centerInsufficientSlides: true,
+        watchSlidesProgress: true,
+        breakpoints: {
+            0: { slidesPerView: 3, spaceBetween: 8 },
+            480: { slidesPerView: 4, spaceBetween: 10 }
+        }
     });
-});
+
+    shopSwiper = new Swiper('#neoNormalMainSwiper', {
+        loop: false,
+        spaceBetween: 10,
+        grabCursor: true,
+        navigation: {
+            nextEl: '#neoNormalMainSwiper .neo-gallery-next',
+            prevEl: '#neoNormalMainSwiper .neo-gallery-prev',
+        },
+        thumbs: {
+            swiper: thumbSwiper,
+        },
+    });
+}
+
+function updateNormalColorGallery(colorId) {
+    var galleryCfg = window.NEO_NORMAL_COLOR_GALLERY || null;
+    if (!galleryCfg) {
+        return;
+    }
+
+    var key = String(colorId || '');
+    var selectedImgs = (galleryCfg.colorImages && Array.isArray(galleryCfg.colorImages[key]) && galleryCfg.colorImages[key].length > 0)
+        ? galleryCfg.colorImages[key]
+        : (galleryCfg.defaultImages || []);
+
+    initNormalProductGallery(selectedImgs);
+}
 
 // SIZE
 $(document).on('click', '.sizeItem', function () {
@@ -141,12 +203,22 @@ $(document).on('click', '.addonBox', function () {
     calculatePrice();
 });
 
-// COLOR
-$(document).on('click', '.color_list', function () {
-
-    $('.color_list').removeClass('active');
+// COLOR (Normal Product ONLY — strictly separate from custom product .color_list_btn)
+$(document).on('click', '#neoNormalDetailRoot .color_list', function (e) {
+    e.preventDefault();
+    $('#neoNormalDetailRoot .color_list').removeClass('active');
     $(this).addClass('active');
-    $(this).find('.colorRadio').prop('checked', true);
+
+    var $radio = $(this).find('.colorRadio');
+    $radio.prop('checked', true);
+
+    var colorId = $(this).data('color-id') || $radio.val() || '';
+    var colorName = $(this).data('color-name') || '';
+    if (colorName) {
+        $('#neoSelectedColorName').text(colorName);
+    }
+
+    updateNormalColorGallery(colorId);
     calculatePrice();
 });
 
@@ -272,8 +344,7 @@ $('.addonCheckbox').change(function(){
 // COLOR CLICK
 // =========================
 
-$('.colorRadio').change(function(){
-   $(this).find('.colorRadio').prop('checked',true).trigger('change');
+$('#neoCustomDetailRoot .colorRadio').change(function(){
     calculatePrice();
 });
 
@@ -295,16 +366,28 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
 
         $(document).ready(function()
         {
+            if ($('#neoNormalDetailRoot').length) {
+                var galleryCfg = window.NEO_NORMAL_COLOR_GALLERY || null;
+                if (galleryCfg) {
+                    updateNormalColorGallery(galleryCfg.defaultColorId || '');
+                } else {
+                    initNormalProductGallery(null);
+                }
+                calculatePrice();
+            }
+
             let firstImage =  '<?=base_url('public/assets/template/assets/images/custbg.png'); ?>';
             // ' validImg($product['product_image'])??''; ?>';
 
-            if(firstImage)
-            {
-                loadBackground(firstImage);
-            }
-            else
-            {
-                drawText();
+            if ($('#canvas').length) {
+                if(firstImage)
+                {
+                    loadBackground(firstImage);
+                }
+                else
+                {
+                    drawText();
+                }
             }
 
             if ($('#neoCustomDetailRoot').length) {
@@ -364,11 +447,14 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
   // ================= CANVAS PREVIEW =================
 
     const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas ? canvas.getContext("2d") : null;
 
 
     function drawText()
     {
+        if (!canvas || !ctx) {
+            return;
+        }
         let text =
             $('#typeofGrapgy').val().trim() || 'Neon Preview';
 

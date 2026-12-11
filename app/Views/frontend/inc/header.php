@@ -11,12 +11,33 @@
                     <img src="<?=base_url('public/assets/template/');?>assets/images/logo.png" alt="logo__image">
                 </a>
 
-                <form action="<?=base_url('products/search');?>" class="search__wrp" method="GET">
+                <!-- <form action="<?=base_url('products/search');?>" class="search__wrp" method="GET">
                     <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
                     <input type="text" name="search" placeholder="Search for neon signs..." aria-label="Search">
-                </form>
+                </form> -->
+
+                <ul class="main-menu">
+                        <li>
+                            <a href="<?=base_url('collections/customize')?>">Customise Your Neon Light</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('collections/category/neon-sign')?>">Neon Sign</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('collections/all')?>">Best Seller</a>
+                        </li>
+                        <li>
+                            <a href="<?=base_url('for-business');?>">Business Logo</a>
+                        </li>
+                    </ul>
 
                 <div class="account__wrap">
+                    <a class="cart d-flex align-items-center" aria-label="Search">
+                        <span class="cart__icon">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                    </a>
+
                     <?php $accountUrl = (function_exists('isUserLoggedIn') && isUserLoggedIn()) ? base_url('my-account') : base_url('login'); ?>
                     <div class="account d-flex align-items-center">
                         <div class="user__icon">
@@ -24,10 +45,10 @@
                                 <i class="fa-regular fa-user"></i>
                             </a>
                         </div>
-                        <a href="<?= $accountUrl ?>" class="acc__cont">
+                        <!-- <a href="<?= $accountUrl ?>" class="acc__cont">
                             <small class="acc-welcome">Welcome</small>
                             <span class="acc-title">My Account</span>
-                        </a>
+                        </a> -->
                     </div>
 
                     <span class="header-v-divider d-none d-md-inline-block" aria-hidden="true"></span>
@@ -54,6 +75,18 @@
                         </button>
                     </div>
 
+                       <div class="d-flex align-items-center gap-3 justify-content-between w-100 d-lg-none">
+                        <div class="header-bar-wrap d-flex align-items-center gap-2">
+                            <div class="header-bar" role="button" tabindex="0" aria-label="Toggle Mobile Navigation">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span class="menu-btn-label-mobile" onclick="document.querySelector('.header-bar').click()"></span>
+                        </div>
+                    </div>
+
+
                     <div class="flag__wrap d-none">
                         <div class="flag">
                             <img src="<?=base_url('public/assets/template/');?>assets/images/us.png" alt="flag">
@@ -70,7 +103,7 @@
         </div>
     </div>
 
-    <header class="header-section neo-nav-header">
+    <header class="header-section neo-nav-header d-none">
         <div class="container">
             <div class="header-wrapper">
                 <div class="header-nav-left w-100 d-flex align-items-center">
@@ -144,7 +177,7 @@
                         <i class="fa-solid fa-sun icon-light"></i>
                     </span>
                 </span>
-                <span class="theme-mode-text">Dark</span>
+                <!-- <span class="theme-mode-text">Dark</span> -->
             </button>
         </div>
         <p class="text-justify">All our products are handmade in India with flawless finishing
