@@ -130,10 +130,21 @@
                 <div class="swiper-wrapper">
                     <?php
                     foreach ($getProductList as $row) {
-                        $priceData = findProductPrice($row->id);
-                        $discountPercent = 0;
-                        if (!empty($priceData['price']) && !empty($priceData['salesPrice']) && $priceData['price'] > $priceData['salesPrice']) {
-                            $discountPercent = round((($priceData['price'] - $priceData['salesPrice']) / $priceData['price']) * 100);
+                        $isCustomRow = ((int) ($row->product_type ?? 1) !== 1);
+                        if ($isCustomRow) {
+                            $cCard           = getCustomCardBasicPrice($row);
+                            $cardRegular     = $cCard['regular_price'];
+                            $cardSales       = $cCard['selling_price'];
+                            $discountLabel   = $cCard['discount_badge'];
+                        } else {
+                            $priceData = findProductPrice($row->id);
+                            $cardRegular   = (float) ($priceData['price'] ?? 0);
+                            $cardSales     = (float) ($priceData['salesPrice'] ?? 0);
+                            $discountPercent = 0;
+                            if ($cardRegular > 0 && $cardRegular > $cardSales) {
+                                $discountPercent = round((($cardRegular - $cardSales) / $cardRegular) * 100);
+                            }
+                            $discountLabel = $discountPercent > 0 ? ('-' . $discountPercent . '%') : '';
                         }
                     ?>
                     <div class="swiper-slide">
@@ -142,8 +153,8 @@
                                 <span class="badge-premium-pill">
                                     <i class="fa-solid fa-bolt"></i> PREMIUM
                                 </span>
-                                <?php if ($discountPercent > 0): ?>
-                                    <span class="badge-discount-pill">-<?= $discountPercent ?>%</span>
+                                <?php if ($discountLabel !== '' && $cardRegular > $cardSales): ?>
+                                    <span class="badge-discount-pill"><?= esc($discountLabel) ?></span>
                                 <?php endif; ?>
                             </div>
 
@@ -160,9 +171,9 @@
                                     <a class="heading text-white" href="<?= base_url().'product-details/'.$row->slug;?>"><?=esc($row->product_title)?></a>
                                 </h4>
                                 <div class="premium-price-box">
-                                    <span class="premium-sales-price text-white"><?=money_format_custom($priceData['salesPrice'])?></span>
-                                    <?php if (!empty($priceData['price']) && $priceData['price'] > $priceData['salesPrice']): ?>
-                                        <del class="premium-regular-price"><?=money_format_custom($priceData['price'])?></del>
+                                    <span class="premium-sales-price text-white"><?=money_format_custom($cardSales)?></span>
+                                    <?php if ($cardRegular > 0 && $cardRegular > $cardSales): ?>
+                                        <del class="premium-regular-price"><?=money_format_custom($cardRegular)?></del>
                                     <?php endif; ?>
                                 </div>
                                 <div class="premium-card-rating">
@@ -326,20 +337,27 @@
                                     echo '<div class="row g-3 g-sm-4">';
 
                                     foreach ($getProductList as $row) {
-
-                                    $priceData = findProductPrice($row->id);
+                                        $isCustomLatest = ((int) ($row->product_type ?? 1) !== 1);
+                                        if ($isCustomLatest) {
+                                            $cLatest        = getCustomCardBasicPrice($row);
+                                            $latestRegular  = $cLatest['regular_price'];
+                                            $latestSales    = $cLatest['selling_price'];
+                                            $latestBadge    = $cLatest['discount_badge'];
+                                        } else {
+                                            $priceData      = findProductPrice($row->id);
+                                            $latestRegular  = (float) ($priceData['price'] ?? 0);
+                                            $latestSales    = (float) ($priceData['salesPrice'] ?? 0);
+                                            $disc = ($latestRegular > 0 && $latestRegular > $latestSales)
+                                                ? round((($latestRegular - $latestSales) / $latestRegular) * 100)
+                                                : 0;
+                                            $latestBadge = $disc > 0 ? ('-' . $disc . '%') : '';
+                                        }
                             ?>
                                         <div class="col-xxl-3 col-xl-4 col-md-6 d-flex col-6">
                                             <div class="premium-product-card w-100">
                                                 <div class="card-badges">
-                                                    <?php 
-                                                        $disc = 0;
-                                                        if (!empty($priceData['price']) && !empty($priceData['salesPrice']) && $priceData['price'] > $priceData['salesPrice']) {
-                                                            $disc = round((($priceData['price'] - $priceData['salesPrice']) / $priceData['price']) * 100);
-                                                        }
-                                                    ?>
-                                                    <?php if ($disc > 0): ?>
-                                                        <span class="badge-discount-pill">-<?= $disc ?>%</span>
+                                                    <?php if ($latestBadge !== '' && $latestRegular > $latestSales): ?>
+                                                        <span class="badge-discount-pill"><?= esc($latestBadge) ?></span>
                                                     <?php else: ?>
                                                         <span class="badge-premium-pill">
                                                             <i class="fa-solid fa-bolt"></i> HOT
@@ -361,9 +379,9 @@
                                                     </h4>
 
                                                     <div class="premium-price-box">
-                                                        <span class="premium-sales-price"><?=money_format_custom($priceData['salesPrice'])?></span>
-                                                        <?php if (!empty($priceData['price']) && $priceData['price'] > $priceData['salesPrice']): ?>
-                                                            <del class="premium-regular-price"><?=money_format_custom($priceData['price'])?></del>
+                                                        <span class="premium-sales-price"><?=money_format_custom($latestSales)?></span>
+                                                        <?php if ($latestRegular > 0 && $latestRegular > $latestSales): ?>
+                                                            <del class="premium-regular-price"><?=money_format_custom($latestRegular)?></del>
                                                         <?php endif; ?>
                                                     </div>
 
@@ -561,13 +579,26 @@
                     $getFeaturedProductList = getProductList('featured');
                     if (!empty($getFeaturedProductList)) {
                         foreach ($getFeaturedProductList as $row) {
-                            $priceData = findProductPrice($row->id);
+                            $isCustomFeat = ((int) ($row->product_type ?? 1) !== 1);
+                            if ($isCustomFeat) {
+                                $cFeat       = getCustomCardBasicPrice($row);
+                                $featRegular = $cFeat['regular_price'];
+                                $featSales   = $cFeat['selling_price'];
+                                $featBadge   = $cFeat['discount_badge'];
+                            } else {
+                                $priceData   = findProductPrice($row->id);
+                                $featRegular = (float) ($priceData['price'] ?? 0);
+                                $featSales   = (float) ($priceData['salesPrice'] ?? 0);
+                                $featBadge   = (!empty($priceData['discountAmount']) && $priceData['discountAmount'] > 0)
+                                    ? ('-' . ($row->compare_price ?? 0) . ($priceData['offSymbol'] ?? ''))
+                                    : '';
+                            }
                     ?>
                         <div class="swiper-slide">
                             <div class="gallery__item main-border">
-                                <?php if (!empty($priceData['discountAmount']) && $priceData['discountAmount'] > 0) { ?>
+                                <?php if ($featBadge !== '' && $featRegular > $featSales) { ?>
                                     <div class="gallery__off-tag">
-                                        <span>-<?=$row->compare_price?><?=$priceData['offSymbol']?></span>
+                                        <span><?= esc($featBadge) ?></span>
                                     </div>
                                 <?php } ?>
 
@@ -589,9 +620,9 @@
 
                                     <div class="gallery__content-bottom">
                                         <div class="gallery__item-price">
-                                            <span class="price-sales"><?=money_format_custom($priceData['salesPrice'])?></span>
-                                            <?php if (!empty($priceData['price']) && $priceData['price'] > $priceData['salesPrice']): ?>
-                                                <del class="price-regular ms-2"><?=money_format_custom($priceData['price'])?></del>
+                                            <span class="price-sales"><?=money_format_custom($featSales)?></span>
+                                            <?php if ($featRegular > 0 && $featRegular > $featSales): ?>
+                                                <del class="price-regular ms-2"><?=money_format_custom($featRegular)?></del>
                                             <?php endif; ?>
                                         </div>
 

@@ -9,29 +9,36 @@
            if($i % $cols == 0){
             //$html .= '<div class="row g-4">';
            }
-           $productPrice = $product->price ?? 0;
-           $sizePrice    = $product->extra_price ?? 0;
-           $fontPrice    = $product->font_price ?? 0;
-           $colorPrice   = $product->color_price ?? 0;
+           $isCustomProduct = ((int) ($product->product_type ?? 1) !== 1);
+           if ($isCustomProduct) {
+               // Customized Product Card: show Basic Price & Discounted Basic Price without customization charges
+               $customCardPrice = getCustomCardBasicPrice($product);
+               $lowSalePrice    = $customCardPrice['regular_price'];
+               $sellingPrice    = $customCardPrice['selling_price'];
+               $discountBadge   = $customCardPrice['has_discount'] ? $customCardPrice['discount_badge'] : '';
+           } else {
+               // Normal Product Card: preserve existing pricing & display logic
+               $productPrice = $product->price ?? 0;
+               $sizePrice    = $product->extra_price ?? 0;
+               $fontPrice    = $product->font_price ?? 0;
+               $colorPrice   = $product->color_price ?? 0;
 
-           // Customized default price = base + lowest size + lowest font + lowest color
-           $lowSalePrice = $productPrice + $sizePrice + $fontPrice + $colorPrice;
-           $sellingPrice = $lowSalePrice;
-           $comparePrice = $product->compare_price ?? 0;
-           $priceOfferType = $product->price_offer_type ?? 2;
-           $discountBadge = '';
+               $lowSalePrice = $productPrice + $sizePrice + $fontPrice + $colorPrice;
+               $sellingPrice = $lowSalePrice;
+               $comparePrice = $product->compare_price ?? 0;
+               $priceOfferType = $product->price_offer_type ?? 2;
+               $discountBadge = '';
 
-           if ($lowSalePrice > 0 && $comparePrice > 0) {
-               if ($priceOfferType == 1) {
-                   // Flat discount in Rs
-                   $discountAmount = $comparePrice;
-                   $sellingPrice = max(0, $lowSalePrice - $discountAmount);
-                   $discountBadge = '-' . money_format_custom($comparePrice);
-               } else {
-                   // Percentage discount (%)
-                   $discountAmount = ($lowSalePrice / 100) * $comparePrice;
-                   $sellingPrice = max(0, $lowSalePrice - $discountAmount);
-                   $discountBadge = '-' . round($comparePrice) . '%';
+               if ($lowSalePrice > 0 && $comparePrice > 0) {
+                   if ($priceOfferType == 1) {
+                       $discountAmount = $comparePrice;
+                       $sellingPrice = max(0, $lowSalePrice - $discountAmount);
+                       $discountBadge = '-' . money_format_custom($comparePrice);
+                   } else {
+                       $discountAmount = ($lowSalePrice / 100) * $comparePrice;
+                       $sellingPrice = max(0, $lowSalePrice - $discountAmount);
+                       $discountBadge = '-' . round($comparePrice) . '%';
+                   }
                }
            }
        ?>
@@ -40,7 +47,7 @@
             <div class="premium-product-card w-100">
                 <div class="card-badges">
                     <?php if (!empty($discountBadge) && $lowSalePrice > $sellingPrice): ?>
-                        <span class="badge-discount-pill"><?= $discountBadge ?></span>
+                        <span class="badge-discount-pill"><?= esc($discountBadge) ?></span>
                     <?php else: ?>
                         <span class="badge-premium-pill">
                             <i class="fa-solid fa-bolt"></i> HOT

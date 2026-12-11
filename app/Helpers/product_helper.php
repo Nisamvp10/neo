@@ -261,8 +261,13 @@ if (!function_exists('findProductPrice')) {
 
         $eval = \App\Libraries\ProductOfferPricing::evaluate($product);
         $regularPrice = round(max(0, $eval['regular_price'] + $optionsExtra), 2);
-        $salesPrice   = round(max(0, $eval['selling_price'] + $optionsExtra), 2);
-        $discAmt      = round(max(0, $regularPrice - $salesPrice), 2);
+        if ((int) ($product['product_type'] ?? 1) !== 1 && $eval['has_active_offer'] && $eval['offer_type'] === 'percentage') {
+            $discAmt    = round(($regularPrice * $eval['discount_percentage']) / 100, 2);
+            $salesPrice = round(max(0, $regularPrice - $discAmt), 2);
+        } else {
+            $salesPrice = round(max(0, $eval['selling_price'] + $optionsExtra), 2);
+            $discAmt    = round(max(0, $regularPrice - $salesPrice), 2);
+        }
 
         return [
             "price"              => $regularPrice,
@@ -271,6 +276,58 @@ if (!function_exists('findProductPrice')) {
             "discountPercentage" => $eval['discount_percentage'],
             "hasOffer"           => $eval['has_active_offer'],
             "offSymbol"          => $eval['has_active_offer'] ? '%' : ''
+        ];
+    }
+}
+
+if (!function_exists('getCustomCardBasicPrice')) {
+    /**
+     * Computes only the Default Basic Price + product discount for Customized Product listing cards,
+     * excluding optional customer-selected customization charges (size/font/color/addons).
+     */
+    function getCustomCardBasicPrice($productOrId): array {
+        \App\Libraries\ProductOfferPricing::ensureColumns();
+
+        $product = null;
+        if (is_array($productOrId)) {
+            $product = $productOrId;
+        } elseif (is_object($productOrId)) {
+            $id = (int) ($productOrId->id ?? 0);
+            if ($id > 0) {
+                $product = (new ProductManageModel())->find($id);
+            }
+            if (!$product) {
+                $product = (array) $productOrId;
+            }
+        } elseif (is_numeric($productOrId) && (int) $productOrId > 0) {
+            $product = (new ProductManageModel())->find((int) $productOrId);
+        }
+
+        if (empty($product)) {
+            return [
+                'regular_price'       => 0.0,
+                'selling_price'       => 0.0,
+                'discount_amount'     => 0.0,
+                'discount_percentage' => 0.0,
+                'has_discount'        => false,
+                'discount_badge'      => '',
+            ];
+        }
+
+        $eval        = \App\Libraries\ProductOfferPricing::evaluate($product);
+        $hasDiscount = !empty($eval['has_active_offer']) && ($eval['selling_price'] < $eval['regular_price']);
+        $pct         = (float) ($eval['discount_percentage'] ?? 0);
+        $badge       = ($hasDiscount && $pct > 0)
+            ? (rtrim(rtrim(number_format($pct, 2), '0'), '.') . '% OFF')
+            : '';
+
+        return [
+            'regular_price'       => $eval['regular_price'],
+            'selling_price'       => $eval['selling_price'],
+            'discount_amount'     => $eval['discount_amount'],
+            'discount_percentage' => $pct,
+            'has_discount'        => $hasDiscount,
+            'discount_badge'      => $badge,
         ];
     }
 }

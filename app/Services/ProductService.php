@@ -202,7 +202,14 @@ class ProductService
 
        $eval            = ProductOfferPricing::evaluate($targetEntity);
        $regularUnit     = round(max(0, $eval['regular_price'] + $optionsExtra + $installCharge), 2);
-       $sellingUnit     = round(max(0, $eval['selling_price'] + $optionsExtra + $installCharge), 2);
+       // For Customized Products with percentage discount, apply discount percentage to updated basic price (basic + customization charges)
+       if ((int) ($productInfo['product_type'] ?? 1) !== 1 && !$variant && $eval['has_active_offer'] && $eval['offer_type'] === 'percentage') {
+           $customizableBase = round(max(0, $eval['regular_price'] + $optionsExtra), 2);
+           $discOnUpdated    = round(($customizableBase * $eval['discount_percentage']) / 100, 2);
+           $sellingUnit      = round(max(0, $customizableBase - $discOnUpdated + $installCharge), 2);
+       } else {
+           $sellingUnit = round(max(0, $eval['selling_price'] + $optionsExtra + $installCharge), 2);
+       }
        $discountPerUnit = round(max(0, $regularUnit - $sellingUnit), 2);
 
        $basePrice      = round($regularUnit * $quantity, 2);
