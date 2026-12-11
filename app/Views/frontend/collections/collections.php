@@ -2,7 +2,7 @@
 
 <main>
     <!-- Full-Width Hero Banner Area Start -->
-<section class="banner-area hero-banner-section">
+<section class=" mt-40 pt-30">
 </section>
    
 <?= view('frontend/category/category'); ?>
