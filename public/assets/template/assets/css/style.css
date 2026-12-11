@@ -13031,7 +13031,7 @@ select {
   }
 
   .top__header.neo-top-header .top__wrapper .main__logo img {
-    max-width: 112px;
+    max-width: 102px;
     height: 70px;
   }
 
@@ -13384,7 +13384,7 @@ select {
   }
 
   .checkout-area {
-    padding-top: 160px !important;
+    padding-top: 100px !important;
     padding-bottom: 48px !important;
   }
 
@@ -13522,6 +13522,50 @@ select {
   .team-members {
     grid-template-columns: 1fr;
   }
+
+  .top__header .top__wrapper .main-menu li a {
+    padding: 0px 0;
+    font-size: 13.5px;
+    font-weight: normal;
+    color: var(--white);
+    white-space: nowrap;
+  }
+
+  .header-bar {
+    position: relative;
+    width: 30px;
+    height: 20px;
+  }
+
+  .header-bar span:nth-child(2) {
+    top: 44%;
+    width: 20px;
+    background: var(--white);
+  }
+
+  .header-bar span:last-child {
+    bottom: 0;
+    width: 15px;
+    background: var(--white);
+  }
+
+  .header-bar.active span:last-child {
+    transform: rotate(-45deg) translate(3px, -9px);
+    width: 30px;
+  }
+
+  .top__header.neo-top-header .top__wrapper .account__wrap .account .user__icon {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 5px !important;
+  }
+
+  .main-menu li a {
+    display: block;
+    padding: 5px 10px;
+    text-transform: capitalize;
+    font-size: 12px !important;
+  }
 }
 
 @media (max-width: 375px) {
@@ -13531,7 +13575,7 @@ select {
 
   .top__header.neo-top-header .top__wrapper .main__logo img {
     max-width: 98px;
-    height: 28px;
+    /* height: 28px; */
   }
 
   .top__header.neo-top-header .top__wrapper .account__wrap .cart {
@@ -13540,22 +13584,24 @@ select {
   }
 
   .top__header.neo-top-header .top__wrapper .account__wrap .cart .cart__icon {
-    width: 32px !important;
-    height: 32px !important;
+    width: 25px !important;
+    height: 25px !important;
   }
 
   .top__header.neo-top-header .top__wrapper .account__wrap .cart .badge-count {
-    min-width: 28px !important;
-    height: 28px !important;
-    font-size: 12px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    font-size: 11px !important;
+    display: inline-flex;
   }
 
   .header-section.neo-nav-header {
     top: 94px;
   }
 
+
   .breadcrumb__area {
-    margin-top: 144px;
+    margin-top: 34px;
   }
 
   .hero-banner-section {
