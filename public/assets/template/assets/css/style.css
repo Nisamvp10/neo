@@ -12365,7 +12365,7 @@ select {
 
 .neo-custom-shop-single {
   padding: 48px 0 70px !important;
-  margin-top: 0 !important;
+  margin-top: 6em !important;
 }
 
 .option-title h3 {
@@ -13822,6 +13822,7 @@ select,
   object-fit: cover;
   display: block;
   transition: transform 0.35s ease-in-out;
+  max-height: 30em;
 }
 
 .neo-explore-card__arrow {
