@@ -51,7 +51,7 @@ class ProductmanagementController extends Controller
        $page = (haspermission('','product_management')) ? ucwords(getappdata('product_management')) : lang('Custom.permissiondenied');
        $route = (haspermission('','product_management')) ? 'admin/productmanagement/index' : 'admin/pages-error-404';
        $categories = $this->categoryModel->where('is_active',1)->findAll();
-       $fonts = $this->fontModel->findAll();
+       $fonts = $this->fontModel->getActiveFonts();
        //$products = 
        return view($route,compact('page','categories','fonts'));
     }
@@ -620,16 +620,23 @@ class ProductmanagementController extends Controller
                 }
 
                 $fontFilePath = '';
-                if (!empty($fontFiles[$key]) && $fontFiles[$key]->isValid() && !$fontFiles[$key]->hasMoved()) {
+                $hasExplicitUpload = !empty($fontFiles[$key]) && $fontFiles[$key]->isValid() && !$fontFiles[$key]->hasMoved();
+                if ($hasExplicitUpload) {
                     $uploadFont = json_decode($this->imgUploader->uploadimg($fontFiles[$key], 'fonts'), true);
                     if (!empty($uploadFont['status']) && !empty($uploadFont['file'])) {
                         $fontFilePath = $uploadFont['file'];
                     }
+                } elseif (!empty($fontRow['font_file'])) {
+                    // Inherit font file uploaded in Admin -> Fonts library when no per-product override is uploaded
+                    $fontFilePath = $fontRow['font_file'];
+                } elseif (!empty($id) && !empty($rowId) && !empty($existingSavedFont['font_file'])) {
+                    $fontFilePath = $existingSavedFont['font_file'];
                 }
                 $customizationData[] = [
                     'row_id'             => $rowId,
                     'font_name'          => $resolvedFontName,
                     'font_file'          => $fontFilePath,
+                    'font_has_upload'    => $hasExplicitUpload,
                     'base_price'         => (isset($font_base[$key]) && $font_base[$key] !== '') ? (float) $font_base[$key] : 0,
                     'extra_letter_price' => (isset($font_extra[$key]) && $font_extra[$key] !== '') ? (float) $font_extra[$key] : 0,
                     'status'             => 1,
@@ -835,8 +842,9 @@ class ProductmanagementController extends Controller
 
             if (!empty($customizationData)) {
                 foreach ($customizationData as $fontItemData) {
-                    $rowId = (int) ($fontItemData['row_id'] ?? 0);
-                    unset($fontItemData['row_id']);
+                    $rowId            = (int) ($fontItemData['row_id'] ?? 0);
+                    $hasExplicitFile  = !empty($fontItemData['font_has_upload']);
+                    unset($fontItemData['row_id'], $fontItemData['font_has_upload']);
 
                     $existingFontRow = null;
                     if ($rowId > 0) {
@@ -859,7 +867,9 @@ class ProductmanagementController extends Controller
                             'extra_letter_price' => $fontItemData['extra_letter_price'],
                             'status'             => 1,
                         ];
-                        if (!empty($fontItemData['font_file'])) {
+                        if ($hasExplicitFile && !empty($fontItemData['font_file'])) {
+                            $fontUpdate['font_file'] = $fontItemData['font_file'];
+                        } elseif (empty($existingFontRow['font_file']) && !empty($fontItemData['font_file'])) {
                             $fontUpdate['font_file'] = $fontItemData['font_file'];
                         }
                         $this->productcustomizationModel->update($existingFontRow['id'], $fontUpdate);
@@ -925,7 +935,7 @@ class ProductmanagementController extends Controller
                     $fontInsertRows = [];
                     $seenFontNames = [];
                     foreach ($customizationData as $customization) {
-                        unset($customization['row_id']);
+                        unset($customization['row_id'], $customization['font_has_upload']);
                         $normKey = strtolower(trim((string) ($customization['font_name'] ?? '')));
                         if ($normKey === '' || isset($seenFontNames[$normKey])) {
                             continue;
@@ -1023,7 +1033,7 @@ class ProductmanagementController extends Controller
                 }
                 $product[$productId]['product_addon'] = $addonsList;
                 // product fonts (attach matching master font ID so edit dropdown pre-selects cleanly)
-                $masterFonts = $this->fontModel->orderBy('font_name', 'ASC')->findAll();
+                $masterFonts = $this->fontModel->getActiveFonts();
                 $fontIdByName = [];
                 foreach ($masterFonts as $mf) {
                     $fontIdByName[strtolower(trim((string) ($mf['font_name'] ?? '')))] = $mf['id'];

@@ -483,6 +483,38 @@ class Mimes
             'application/vnd.ms-pki.stl',
             'application/x-navistyle',
         ],
+        'ttf' => [
+            'font/ttf',
+            'font/sfnt',
+            'application/font-sfnt',
+            'application/x-font-ttf',
+            'application/x-font-truetype',
+            'application/octet-stream',
+        ],
+        'otf' => [
+            'font/otf',
+            'font/sfnt',
+            'application/font-sfnt',
+            'application/x-font-opentype',
+            'application/vnd.ms-opentype',
+            'application/octet-stream',
+        ],
+        'woff' => [
+            'font/woff',
+            'application/font-woff',
+            'application/x-font-woff',
+            'application/octet-stream',
+        ],
+        'woff2' => [
+            'font/woff2',
+            'application/font-woff2',
+            'application/x-font-woff2',
+            'application/octet-stream',
+        ],
+        'eot' => [
+            'application/vnd.ms-fontobject',
+            'application/octet-stream',
+        ],
     ];
 
     /**

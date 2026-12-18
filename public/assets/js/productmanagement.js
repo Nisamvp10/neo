@@ -344,6 +344,40 @@ function renderProductColor(colors) {
 
 }
 
+function injectAdminMasterFontFaces(fontRows) {
+    if (!Array.isArray(fontRows) || fontRows.length === 0) return;
+    let styleEl = document.getElementById('adminProductMasterFontsStyle');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'adminProductMasterFontsStyle';
+        document.head.appendChild(styleEl);
+    }
+    const siteBase = (typeof App !== 'undefined' && App.getSiteurl) ? App.getSiteurl() : '/';
+    let css = '';
+    const seen = new Set();
+    fontRows.forEach((f) => {
+        const name = String(f.font_name || '').replace(/['"\\]/g, '').trim();
+        const file = String(f.font_file || '').trim();
+        if (!name || !file || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        const url = /^https?:\/\//i.test(file) ? file : (siteBase + file.replace(/^\/+/, ''));
+        css += `@font-face { font-family: '${name}'; src: url('${url}'); font-display: swap; }\n`;
+    });
+    styleEl.textContent = css;
+}
+
+$(document).on('change', '.font-item .font-name', function () {
+    const $item = $(this).closest('.font-item');
+    const selectedFile = $(this).find(':selected').attr('data-font-file') || '';
+    const $hint = $item.find('.font-library-hint');
+    if ($hint.length) {
+        $hint.text(selectedFile ? ('Library file: ' + selectedFile.split('/').pop()) : '');
+    }
+    if (typeof updatePreviewOptions === 'function') {
+        updatePreviewOptions();
+    }
+});
+
 function renderProductFonts(savedFonts, availableFonts) {
     let escapeHtmlAttr = function (val) {
         if (val === null || val === undefined) return '';
@@ -359,31 +393,38 @@ function renderProductFonts(savedFonts, availableFonts) {
         ? availableFonts
         : (Array.isArray(window.ADMIN_PRODUCT_FONTS) ? window.ADMIN_PRODUCT_FONTS : []);
 
+    injectAdminMasterFontFaces(masterList);
+    injectAdminMasterFontFaces(savedFonts);
+
     let html = '';
     if (Array.isArray(savedFonts) && savedFonts.length > 0) {
         savedFonts.forEach((item) => {
             let savedName = String(item.font_name ?? '').trim();
             let savedMasterId = item.master_font_id ? String(item.master_font_id) : '';
             let matchedMaster = false;
+            let matchedMasterFile = '';
 
             let optionsHtml = '<option value="">Select Font</option>';
             masterList.forEach((font) => {
                 let fId = String(font.id ?? '');
                 let fName = String(font.font_name ?? '').trim();
+                let fFile = String(font.font_file ?? '').trim();
                 let isSelected = (savedMasterId !== '' && savedMasterId === fId)
                     || (savedName !== '' && fName.toLowerCase() === savedName.toLowerCase());
                 if (isSelected) {
                     matchedMaster = true;
+                    matchedMasterFile = fFile;
                 }
-                optionsHtml += `<option data-font="${escapeHtmlAttr(fName)}" value="${escapeHtmlAttr(fId)}" ${isSelected ? 'selected' : ''}>${escapeHtmlAttr(fName)}</option>`;
+                optionsHtml += `<option data-font="${escapeHtmlAttr(fName)}" data-font-file="${escapeHtmlAttr(fFile)}" value="${escapeHtmlAttr(fId)}" ${isSelected ? 'selected' : ''}>${escapeHtmlAttr(fName)}${fFile ? ' ✓' : ''}</option>`;
             });
 
             if (!matchedMaster && savedName !== '') {
-                optionsHtml += `<option data-font="${escapeHtmlAttr(savedName)}" value="0" selected>${escapeHtmlAttr(savedName)}</option>`;
+                optionsHtml += `<option data-font="${escapeHtmlAttr(savedName)}" data-font-file="${escapeHtmlAttr(item.font_file ?? '')}" value="0" selected>${escapeHtmlAttr(savedName)}</option>`;
             }
 
             let basePrice = item.base_price !== undefined && item.base_price !== null ? item.base_price : '';
             let extraPrice = item.extra_letter_price !== undefined && item.extra_letter_price !== null ? item.extra_letter_price : '';
+            let effectiveFile = item.font_file || matchedMasterFile || '';
 
             html += `
             <div class="grid grid-cols-5 gap-3 border p-4 rounded-2xl font-item">
@@ -396,7 +437,7 @@ function renderProductFonts(savedFonts, availableFonts) {
                 <input type="number" step="any" name="font_extra[]" value="${escapeHtmlAttr(extraPrice)}" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
                 <div class="flex flex-col justify-center">
                     <input type="file" name="font_file[]" class="border rounded-xl p-2">
-                    ${item.font_file ? `<small class="text-xs text-gray-500 mt-1 truncate" title="${escapeHtmlAttr(item.font_file)}">${escapeHtmlAttr(item.font_file.split('/').pop())}</small>` : ''}
+                    <small class="text-xs text-gray-500 mt-1 truncate font-library-hint" title="${escapeHtmlAttr(effectiveFile)}">${effectiveFile ? escapeHtmlAttr(effectiveFile.split('/').pop()) : ''}</small>
                 </div>
                 <button type="button" class="remove-btn remove">Remove</button>
             </div>`;
@@ -436,68 +477,6 @@ function renderProductAddon(addons) {
     return html;
 
 }
-
-function renderProductFonts(savedFonts, availableFonts) {
-    let escapeHtmlAttr = function (val) {
-        if (val === null || val === undefined) return '';
-        return String(val)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    };
-
-    let masterList = Array.isArray(availableFonts) && availableFonts.length > 0
-        ? availableFonts
-        : (Array.isArray(window.ADMIN_PRODUCT_FONTS) ? window.ADMIN_PRODUCT_FONTS : []);
-
-    let html = '';
-    if (Array.isArray(savedFonts) && savedFonts.length > 0) {
-        savedFonts.forEach((item) => {
-            let savedName = String(item.font_name ?? '').trim();
-            let savedMasterId = item.master_font_id ? String(item.master_font_id) : '';
-            let matchedMaster = false;
-
-            let optionsHtml = '<option value="">Select Font</option>';
-            masterList.forEach((font) => {
-                let fId = String(font.id ?? '');
-                let fName = String(font.font_name ?? '').trim();
-                let isSelected = (savedMasterId !== '' && savedMasterId === fId)
-                    || (savedName !== '' && fName.toLowerCase() === savedName.toLowerCase());
-                if (isSelected) {
-                    matchedMaster = true;
-                }
-                optionsHtml += `<option data-font="${escapeHtmlAttr(fName)}" value="${escapeHtmlAttr(fId)}" ${isSelected ? 'selected' : ''}>${escapeHtmlAttr(fName)}</option>`;
-            });
-
-            if (!matchedMaster && savedName !== '') {
-                optionsHtml += `<option data-font="${escapeHtmlAttr(savedName)}" value="0" selected>${escapeHtmlAttr(savedName)}</option>`;
-            }
-
-            let basePrice = item.base_price !== undefined && item.base_price !== null ? item.base_price : '';
-            let extraPrice = item.extra_letter_price !== undefined && item.extra_letter_price !== null ? item.extra_letter_price : '';
-
-            html += `
-            <div class="grid grid-cols-5 gap-3 border p-4 rounded-2xl font-item">
-                <input type="hidden" name="font_row_id[]" value="${escapeHtmlAttr(item.id ?? '')}">
-                <input type="hidden" name="font_name_fallback[]" value="${escapeHtmlAttr(savedName)}">
-                <select name="fonts[]" class="w-full border p-3 rounded border rounded-xl p-3 font-name">
-                    ${optionsHtml}
-                </select>
-                <input type="number" step="any" name="font_base[]" value="${escapeHtmlAttr(basePrice)}" placeholder="Base Price" class="border rounded-xl p-3 font-base">
-                <input type="number" step="any" name="font_extra[]" value="${escapeHtmlAttr(extraPrice)}" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
-                <div class="flex flex-col justify-center">
-                    <input type="file" name="font_file[]" class="border rounded-xl p-2">
-                    ${item.font_file ? `<small class="text-xs text-gray-500 mt-1 truncate" title="${escapeHtmlAttr(item.font_file)}">${escapeHtmlAttr(item.font_file.split('/').pop())}</small>` : ''}
-                </div>
-                <button type="button" class="remove-btn remove">Remove</button>
-            </div>`;
-        });
-    }
-    return html;
-}
-
 
 function initWdescEditors() {
     // Initialize TinyMCE

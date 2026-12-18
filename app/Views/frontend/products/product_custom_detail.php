@@ -117,10 +117,15 @@ $formatDimension = static function ($val): string {
         $fName = trim((string) ($fontItem['font_name'] ?? ''));
         if ($uploadedFont !== '' && $fName !== ''):
             $fontUrl = filter_var($uploadedFont, FILTER_VALIDATE_URL) ? $uploadedFont : base_url(ltrim($uploadedFont, '/'));
+            $safeFontFamily = str_replace(["'", '"', "\\", "\r", "\n"], '', $fName);
+            $safeFontUrl = str_replace(["'", '"', "\\", "(", ")", "\r", "\n", " "], ['', '', '', '', '', '', '', '%20'], $fontUrl);
+            $cssFormat = \App\Models\FontsModel::detectCssFormat($uploadedFont);
     ?>
     @font-face {
-        font-family: '<?= esc($fName, 'css') ?>';
-        src: url('<?= esc($fontUrl, 'url') ?>');
+        font-family: '<?= $safeFontFamily ?>';
+        src: url('<?= $safeFontUrl ?>') format('<?= esc($cssFormat) ?>');
+        font-weight: normal;
+        font-style: normal;
         font-display: swap;
     }
     <?php endif; endforeach; ?>

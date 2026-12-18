@@ -195,6 +195,13 @@ $routes->get('dashboard','admin\AuthController::login');
         $routes->post('website-faqs/toggle/(:any)','WebsiteFaqController::toggleStatus/$1');
         $routes->post('website-faqs/reorder','WebsiteFaqController::updateOrder');
         $routes->delete('website-faqs/delete/(:any)','WebsiteFaqController::delete/$1');
+        //fonts management
+        $routes->get('fonts','FontsController::index');
+        $routes->post('fonts/list','FontsController::list');
+        $routes->post('fonts/save','FontsController::save');
+        $routes->get('fonts/edit/(:any)','FontsController::getInfo/$1');
+        $routes->post('fonts/toggle/(:any)','FontsController::toggleStatus/$1');
+        $routes->delete('fonts/delete/(:any)','FontsController::delete/$1');
           
 });
 $routes->group('', ['filter' => 'auth'], function($routes)

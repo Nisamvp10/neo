@@ -194,6 +194,12 @@ if (!empty($userData)){
                             <span>Website FAQs</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= strpos(uri_string(), 'admin/fonts') === 0 ? 'active' : '' ?>" href="<?= base_url('admin/fonts') ?>">
+                            <span class="flex-shrink-0"><i class="bi bi-fonts"></i></span>
+                            <span>Fonts</span>
+                        </a>
+                    </li>
                     
                 <?php 
                 if(haspermission('','news')) { ?>

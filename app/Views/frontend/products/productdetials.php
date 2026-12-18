@@ -491,6 +491,11 @@ $(document).on('click', '.qtyplus, .qtyminus', function () {
 
             if ($('#neoCustomDetailRoot').length) {
                 calculatePrice();
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(function () {
+                        drawText();
+                    });
+                }
             }
         });
 

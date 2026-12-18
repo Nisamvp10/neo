@@ -97,8 +97,28 @@ class ProductController extends BaseController
         $productColor = $this->productColorModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
         // product variant images
         $productVariantImages = $this->productVariantImagesModel->where(['product_id' => $product['id']])->orderBy('id', 'ASC')->findAll();
-        // product fonts
+        // product fonts (attach master Fonts library font_file fallback if per-product font_file is empty)
         $productFonts = $this->productFontsModel->where(['product_id' => $product['id']])->orderBy('base_price', 'ASC')->orderBy('id', 'ASC')->findAll();
+        if (!empty($productFonts)) {
+            $masterFonts = (new \App\Models\FontsModel())->findAll();
+            $masterFileByName = [];
+            foreach ($masterFonts as $mf) {
+                $mName = strtolower(trim((string) ($mf['font_name'] ?? '')));
+                $mFile = trim((string) ($mf['font_file'] ?? ''));
+                if ($mName !== '' && $mFile !== '') {
+                    $masterFileByName[$mName] = $mFile;
+                }
+            }
+            foreach ($productFonts as &$pf) {
+                if (empty($pf['font_file'])) {
+                    $pfKey = strtolower(trim((string) ($pf['font_name'] ?? '')));
+                    if (isset($masterFileByName[$pfKey])) {
+                        $pf['font_file'] = $masterFileByName[$pfKey];
+                    }
+                }
+            }
+            unset($pf);
+        }
         // dynamic variants, installation & specifications
         $productVariants = $this->productVariantModel->getActiveByProduct((int) $product['id']);
         $productInstallation = $this->productInstallationModel->getByProduct((int) $product['id']);

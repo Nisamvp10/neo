@@ -165,6 +165,9 @@ display=swap" rel="stylesheet">
 
 <script>
     window.ADMIN_PRODUCT_FONTS = <?= json_encode($fonts ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    if (typeof injectAdminMasterFontFaces === 'function') {
+        injectAdminMasterFontFaces(window.ADMIN_PRODUCT_FONTS);
+    }
     if ($('#custom_section').length && !$('#fontsSectionLoaded').length) {
         $('#custom_section').append('<input type="hidden" id="fontsSectionLoaded" name="fonts_section_loaded" value="0">');
     }
@@ -276,7 +279,7 @@ $('#addAddon').click(function () {
                         <option value="">Select Font</option>
                         <?php if(!empty($fonts)) { ?>
                             <?php foreach($fonts as $font) { ?>
-                                <option data-font="<?= $font['font_name'] ?>"  value="<?php echo $font['id']; ?>"><?php echo $font['font_name']; ?></option>
+                                <option data-font="<?= esc($font['font_name']) ?>" data-font-file="<?= esc($font['font_file'] ?? '') ?>" value="<?= esc($font['id']); ?>"><?= esc($font['font_name']); ?><?= !empty($font['font_file']) ? ' ✓' : '' ?></option>
                             <?php } ?>
                         <?php } ?>
                     </select>
@@ -285,7 +288,10 @@ $('#addAddon').click(function () {
 
                 <input type="number" step="any" name="font_extra[]" placeholder="Extra Letter Price" class="border rounded-xl p-3 font-extra">
 
-                <input type="file" name="font_file[]" class="border rounded-xl p-2">
+                <div class="flex flex-col justify-center">
+                    <input type="file" name="font_file[]" class="border rounded-xl p-2">
+                    <small class="text-xs text-gray-500 mt-1 font-library-hint"></small>
+                </div>
 
                 <button type="button" class="remove-btn remove">Remove</button>
 
