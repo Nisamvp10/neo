@@ -7494,25 +7494,45 @@ textarea.form-control-neon {
 
 /* Card Image */
 .premium-card-image-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 220px;
-  /* padding: 20px 15px; */
-  text-align: center;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.05) 0%, transparent 70%);
-  border-radius: 12px;
+position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    /* padding: 20px 15px; */
+    text-align: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.05) 0%, transparent 70%);
+    border-radius: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease !important;
 }
-
+ 
 .premium-card-img {
-  width: 100%;
-  max-width: 100%;
-  object-fit: contain;
-  margin: 0 auto;
-  display: block;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease !important;
 }
 
 .premium-product-card:hover .premium-card-img {
